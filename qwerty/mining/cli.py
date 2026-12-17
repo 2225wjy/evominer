@@ -206,7 +206,10 @@ def cmd_rules(args: argparse.Namespace) -> int:
     """导出判定规则表，报告附录直接引用，避免文档与代码漂移。"""
     lines = ["| 规则 | 作用域 | 正则原文 |", "|---|---|---|"]
     for name, pattern, scope in rule_manifest():
-        lines.append(f"| `{name}` | {scope} | `{pattern.replace('|', '\\|')}` |")
+        # 反斜杠不能出现在 f-string 的表达式里：Python 3.12 (PEP 701) 才放开这条
+        # 限制，3.11 直接 SyntaxError，连带整个测试模块收集失败（CI 实测过）。
+        escaped = pattern.replace("|", "\\|")
+        lines.append(f"| `{name}` | {scope} | `{escaped}` |")
     out = "\n".join(lines)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -247,10 +250,10 @@ def _markdown(data: dict) -> str:
     iss = data["issues"]
     out = [f"## {data['project']}\n"]
     out.append("| 指标 | 值 |\n|---|---|")
-    out.append(f"| 非合并提交 | {b["non_merge"]} |")
-    out.append(f"| 缺陷修复提交（宽松口径） | {b["bugfix"]} ({b["ratio"]:.1%}) |")
-    out.append(f"| 缺陷修复提交（仅强规则） | {b["strict"]} ({b["strict_ratio"]:.1%}) |")
-    out.append(f"| 其中仅靠裸 fix 弱规则 | {b["weak_only"]} |")
+    out.append(f"| 非合并提交 | {b['non_merge']} |")
+    out.append(f"| 缺陷修复提交（宽松口径） | {b['bugfix']} ({b['ratio']:.1%}) |")
+    out.append(f"| 缺陷修复提交（仅强规则） | {b['strict']} ({b['strict_ratio']:.1%}) |")
+    out.append(f"| 其中仅靠裸 fix 弱规则 | {b['weak_only']} |")
     out.append(f"| issue 总数 | {iss['total']} |")
     out.append(f"| 缺陷报告 | {iss['bug_reports']} ({iss['bug_share']:.1%}) |")
     p50 = iss["lifetime_p50"]
