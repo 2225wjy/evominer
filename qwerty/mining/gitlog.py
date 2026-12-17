@@ -201,6 +201,8 @@ def scan_history(
             files=tuple(files),
             is_merge=len(parents) > 1,
             parent_count=len(parents),
+            bugfix_strong=judgement.is_bugfix and judgement.strong_only,
+            bugfix_rules=judgement.matched,
         )
 
 

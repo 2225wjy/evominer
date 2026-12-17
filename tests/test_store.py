@@ -130,5 +130,37 @@ def test_ts_stored_as_utc_epoch(store):
     assert row["ts_iso"] == "2026-01-02T03:04:05Z"
 
 
-def test_schema_version_constant_is_exported():
-    assert SCHEMA_VERSION == 1
+def test_schema_version_is_positive_and_recorded_on_creation(tmp_path):
+    """不硬编码具体数字（每次演进都要改测试），但必须验证"代码期望的版本"
+    与"新建库写入的版本"一致 —— 不一致意味着迁移逻辑漏了写入。"""
+    assert isinstance(SCHEMA_VERSION, int) and SCHEMA_VERSION >= 1
+    with QwertyStore(tmp_path / "v.db") as s:
+        row = s.conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+        assert int(row["value"]) == SCHEMA_VERSION
+
+
+def test_bugfix_audit_columns_round_trip(store):
+    store.commit_facts([
+        _fact(sha="b" * 40, bugfix_strong=True, bugfix_rules=("verb-defect", "bare-fix-imperative")),
+        _fact(sha="c" * 40, is_bugfix=False, bugfix_strong=False, bugfix_rules=()),
+    ])
+    rows = {r["sha"]: r for r in store.conn.execute("SELECT sha, bugfix_strong, bugfix_rules FROM commit_fact")}
+    assert rows["b" * 40]["bugfix_strong"] == 1
+    assert rows["b" * 40]["bugfix_rules"] == "verb-defect,bare-fix-imperative"
+    # 无命中规则时存 NULL 而不是空串，`COUNT(bugfix_rules)` 才有意义
+    assert rows["c" * 40]["bugfix_rules"] is None
+
+
+def test_strict_and_loose_bugfix_counts_can_both_be_read(store):
+    """报告第 6 章要同时给两个口径，二者必须能从同一张表算出且大小关系正确。"""
+    store.commit_facts([
+        _fact(sha="d" * 40, bugfix_strong=True),
+        _fact(sha="e" * 40, bugfix_strong=True),
+        _fact(sha="f" * 40, bugfix_strong=False),  # 仅裸 fix 弱规则
+        _fact(sha="g" * 40, is_bugfix=False, bugfix_strong=False),
+    ])
+    loose = store.counts("demo")["bugfix_commits"]
+    strict = store.conn.execute(
+        "SELECT COUNT(*) AS n FROM commit_fact WHERE project='demo' AND bugfix_strong=1"
+    ).fetchone()["n"]
+    assert (loose, strict) == (3, 2)
