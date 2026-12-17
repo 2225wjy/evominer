@@ -114,13 +114,24 @@ class _BodyVisitor(ast.NodeVisitor):
         self._depth -= 1
 
 
-def analyze_function(node: ast.FunctionDef | ast.AsyncFunctionDef, path: str = "<string>") -> FunctionMetrics:
-    """计算单个函数的静态指标。"""
+def analyze_function(
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+    path: str = "<string>",
+    *,
+    is_method: bool = False,
+) -> FunctionMetrics:
+    """计算单个函数的静态指标。
+
+    ``is_method`` 为真时把首参 ``self``/``cls`` 从注解覆盖率的分子里剔除：
+    方法按惯例不给 self 写注解，计入会让任何方法的覆盖率永远到不了 1.0
+    （PR #1 评审在 jinja 上实测 542/759 个函数因此被误罚）。模块级函数的
+    同名参数是普通参数，不能剔除——所以判据是"是不是方法"，不是参数名。
+    """
     visitor = _BodyVisitor()
     for stmt in node.body:
         visitor.visit(stmt)
 
-    params, annotated, has_return = _signature_hints(node)
+    params, annotated, has_return = _signature_hints(node, is_method)
     coverage = (annotated + has_return) / (params + 1)
     return FunctionMetrics(
         path=path,
@@ -138,24 +149,37 @@ def analyze_function(node: ast.FunctionDef | ast.AsyncFunctionDef, path: str = "
 
 def analyze_module(tree: ast.Module, path: str = "<string>") -> list[FunctionMetrics]:
     """计算模块内全部函数（含类方法与嵌套函数）的静态指标。"""
-    results: list[FunctionMetrics] = []
+    # 只遍历 Module/Class/Function 的 body 会漏掉写在 if / try / else 分支里的
+    # 函数定义（版本兼容层里很常见）。ast.walk 会命中所有节点，而
+    # analyze_function 本身跳过嵌套定义的函数体，所以每个 def 仍只统计一次。
+    parents: dict[ast.AST, ast.AST] = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
 
-    def walk(body: list[ast.stmt]) -> None:
-        for node in body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                results.append(analyze_function(node, path))
-                walk(node.body)  # 嵌套函数也统计，但不并入外层
-            elif isinstance(node, ast.ClassDef):
-                walk(node.body)
+    defs = [
+        node for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    # ast.walk 是 BFS，顺序与源码不一致；按 lineno/col_offset 排回源码顺序，
+    # 保证输出稳定（否则同样的代码两次分析给出的候选清单顺序会不同，无法复现）。
+    defs.sort(key=lambda n: (n.lineno, n.col_offset))
+    return [
+        analyze_function(n, path, is_method=isinstance(parents.get(n), ast.ClassDef))
+        for n in defs
+    ]
 
-    walk(tree.body)
-    return results
 
-
-def _signature_hints(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[int, int, bool]:
+def _signature_hints(
+    node: ast.FunctionDef | ast.AsyncFunctionDef, is_method: bool
+) -> tuple[int, int, bool]:
     """返回 (参数个数, 已注解参数个数, 返回值是否注解)。"""
     args = node.args
     positional = list(args.posonlyargs) + list(args.args)
+    # 方法的 self / cls 按惯例不写注解，计入会让任何方法的覆盖率永远到不了 1.0。
+    # 只在方法里剔除：模块级函数的 self 是普通参数，要计入分母。
+    if is_method and positional and positional[0].arg in ("self", "cls"):
+        positional = positional[1:]
     keyword_only = list(args.kwonlyargs)
     all_args = positional + keyword_only  # *args/**kwargs 不计入
     annotated = sum(1 for a in all_args if a.annotation is not None)
