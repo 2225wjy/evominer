@@ -1,0 +1,18 @@
+# 课程课堂清单
+jupyter
+lolviz
+coddpiece
+coverage
+icontract
+crosshair-tool   # 注意：PyPI 上的 crosshair 是无关占位包，真正的符号执行工具叫 crosshair-tool
+beautifulsoup4
+
+# 课程"鼓励使用"清单
+libcst
+pysnooper
+z3-solver
+
+# 工程支撑
+GitPython
+requests
+pytest
