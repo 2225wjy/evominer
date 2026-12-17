@@ -5,11 +5,19 @@
 """
 
 import subprocess
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
-from qwerty.mining.gitlog import GitError, count_commits, head_sha, repo_is_valid, scan_history
+from qwerty.mining.gitlog import (
+    GitError,
+    _parse_iso,
+    count_commits,
+    head_sha,
+    repo_is_valid,
+    scan_history,
+)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -160,6 +168,7 @@ def test_churn_property_sums_both_sides(synthetic: Path):
 # --- 真实仓库冒烟测试：本地已克隆才跑，CI 上自动跳过 ---
 
 _REAL = Path(__file__).resolve().parents[1] / "data" / "repos" / "jinja"
+_REAL_REQUESTS = Path(__file__).resolve().parents[1] / "data" / "repos" / "requests"
 
 
 @pytest.mark.skipif(not repo_is_valid(_REAL), reason="本地未克隆 jinja")
@@ -170,3 +179,43 @@ def test_real_repo_full_scan_completes_and_is_sane():
     assert sum(f.is_bugfix for f in facts) > 100
     assert all(len(f.sha) == 40 for f in facts)
     assert all(f.author for f in facts)
+
+
+# --- 脏时间戳回归：psf/requests 真实存在作者时区 +518:00 的提交 ---
+
+def test_valid_offset_passes_through_untouched():
+    assert _parse_iso("2026-05-01T12:34:56+08:00").utcoffset() == timedelta(hours=8)
+
+
+def test_invalid_three_digit_offset_degrades_and_reports_sha():
+    seen: list[tuple[str, str]] = []
+    sha = "5e6ecdad" + "0" * 32
+    parsed = _parse_iso("2011-09-08T02:38:50+518:00",
+                        on_anomaly=lambda kind, detail: seen.append((kind, detail)), sha=sha)
+    assert (parsed.year, parsed.month, parsed.day, parsed.hour) == (2011, 9, 8, 2)
+    assert parsed.utcoffset() == timedelta(0), "非法偏移被丢弃后按 UTC 记录"
+    assert seen == [("invalid-offset", f"5e6ecdad 2011-09-08T02:38:50+518:00")]
+
+
+def test_out_of_range_minutes_follow_gits_own_normalisation():
+    """`+05:99` 不降级：fromisoformat 把它归一化成 +06:39（5*60+99 分钟），
+    而 git 自己也是这么解释作者时区的。只有 Python 直接拒绝的写法
+    （如三位小时 "+518:00"）才走降级分支。"""
+    parsed = _parse_iso("2020-01-01T00:00:00+05:99")
+    assert parsed.utcoffset() == timedelta(hours=6, minutes=39)
+
+
+def test_hopeless_value_raises_instead_of_inventing_a_date():
+    with pytest.raises(ValueError, match="无法解析提交时间"):
+        _parse_iso("not-a-date")
+
+
+@pytest.mark.skipif(not repo_is_valid(_REAL_REQUESTS), reason="本地未克隆 requests")
+def test_one_dirty_timestamp_no_longer_aborts_the_scan():
+    """曾经一条 +518:00 就让 6497 条提交整批中断，这里必须全量跑完。"""
+    anomalies: list[tuple[str, str]] = []
+    facts = list(scan_history(_REAL_REQUESTS, "psf/requests",
+                              on_anomaly=lambda k, d: anomalies.append((k, d))))
+    assert len(facts) == count_commits(_REAL_REQUESTS)
+    assert anomalies, "确实存在脏时间戳，说明这个回归用例仍在盯着真实数据"
+    assert all(kind == "invalid-offset" for kind, _ in anomalies)

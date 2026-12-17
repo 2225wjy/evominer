@@ -73,7 +73,13 @@ def cmd_commits(args: argparse.Namespace) -> int:
         store.start_run(args.run_id, tool_versions=_tool_versions(), notes=f"commits {full}")
         batch: list = []
         total = 0
-        for fact in scan_history(repo_dir, full, max_commits=args.max_commits, since=args.since):
+        anomalies: dict[str, list[str]] = {}
+
+        def note(kind: str, detail: str) -> None:
+            anomalies.setdefault(kind, []).append(detail)
+
+        for fact in scan_history(repo_dir, full, max_commits=args.max_commits,
+                                 since=args.since, on_anomaly=note):
             batch.append(fact)
             if len(batch) >= BATCH:
                 total += store.commit_facts(batch)
@@ -86,6 +92,11 @@ def cmd_commits(args: argparse.Namespace) -> int:
         print(f"{full}: 写入 {total} 条提交（HEAD {head_sha(repo_dir)[:8]}，共 {count_commits(repo_dir)}）")
         print(f"  非合并 {stats.non_merge}，缺陷修复 {stats.bugfix} ({stats.ratio:.1%})，"
               f"仅强规则 {stats.strict} ({stats.strict_ratio:.1%})，弱规则补 {stats.weak_only}")
+        for kind, details in anomalies.items():
+            print(f"  数据异常 {kind}: {len(details)} 条，例 {details[0]}"
+                  "（已按墙上时间记为 UTC，详见 stderr）", file=sys.stderr)
+            for d in details[1:5]:
+                print(f"    {d}", file=sys.stderr)
         store.finish_run(args.run_id)
     return 0
 
