@@ -1,3 +1,7 @@
+# 前置：Python >= 3.10（coddpiece 元数据 requires_python >=3.10；3.9 上整条安装会解析失败）
+# 前置：系统 graphviz 提供 dot 二进制（lolviz 渲染需要，pip 装不到）
+# 实测通过版本见 docs/分工方案.md §7.1（2026-12-17，macOS arm64 / Python 3.12.14）
+
 # 课程课堂清单
 jupyter
 lolviz
@@ -7,10 +11,9 @@ icontract
 crosshair-tool   # 注意：PyPI 上的 crosshair 是无关占位包，真正的符号执行工具叫 crosshair-tool
 beautifulsoup4
 
-# 课程"鼓励使用"清单
+# 课程"鼓励使用"清单（z3-solver 随 crosshair-tool 自动安装，实测 5.5.0.0）
 libcst
 pysnooper
-z3-solver
 
 # 工程支撑
 GitPython

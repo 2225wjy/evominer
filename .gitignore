@@ -1,5 +1,6 @@
-# 虚拟环境（课程文档里 venv 目录名就叫 pyenv）
+# 虚拟环境（课程文档里 venv 目录名就叫 pyenv；各组内可能不同名）
 pyenv/
+py3*/
 .venv/
 venv/
 

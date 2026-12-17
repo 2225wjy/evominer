@@ -18,18 +18,25 @@
 | `qwerty.contracts` | 契约注入与符号执行挖 bug | icontract, crosshair-tool, z3-solver |
 | `qwerty.quality` | 覆盖率度量、关系代数分析、实证报告 | coverage, coddpiece, pytest, jupyter |
 
+## 环境要求
+
+**Python ≥ 3.10**（`coddpiece` 元数据硬性要求；用 3.9 会让整条 `pip install` 在解析阶段失败，
+一个包都装不上）。另需系统 **graphviz**（提供 `dot`），否则 lolviz 能 import 但渲染即崩。
+
 ## 快速开始
 
 ```bash
+python3 --version                  # 必须 >= 3.10
 pip config set global.index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
-python -m venv pyenv
+python3 -m venv pyenv
 source pyenv/bin/activate          # Windows: pyenv\Scripts\activate
 pip install -r requirements.txt
-pytest                            # 跑测试
+brew install graphviz              # macOS；Windows/Linux 见分工方案 §7
+pytest                             # 跑测试
 coverage run -m pytest && coverage report -m
 ```
 
-依赖版本与三个已知安装坑（`crosshair` 包名、crosshair 的操作系统要求、Python 版本区间）见
+实测通过的版本清单与四个安装坑见
 [分工方案 §7](docs/分工方案.md#7-环境准备全组统一避免在我机器上能跑)。
 
 ## 命名说明
