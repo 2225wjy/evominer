@@ -52,6 +52,23 @@ def top_level(source: str) -> str: ...
 
 修法：`positional[0].arg in ("self", "cls")` 时剔除首参。
 
+对 **main 上已合并的代码**复测（`pallets/jinja` 抽样 33 个生产源码文件）：
+
+| 指标 | 实测 |
+|---|---|
+| `analyze_module` 找到的函数定义 | 732 |
+| 被判「注解不完整」 | **555（75.8%）** |
+| 因条件定义被整体漏掉 | 27（3.7%） |
+
+被高估最严重的真实例子 —— `jinja2/lexer.py` 的 `tokeniter(self, ...)`，注解其实写得很完整：
+
+```
+params(含 self) = 5      coverage = 0.833     has_type_hints = False
+现状 score = 80.62   →   剔除 self 后 score = 60.62
+```
+
+**凭空多出 20 分（1.33 倍）**，而且这个函数本身就会排在候选清单很前面，M3 的预算会优先砸在它身上，理由却是"它是个方法"。
+
 ## 2. `analyze_module` 漏掉条件定义
 
 `walk` 只下钻 Module / ClassDef / FunctionDef 的 body，写在 `if` / `else` / `try` 里的 `def` 找不到。jinja 实测漏 **27 / 759（3.6%）**，版本兼容层正好是这个写法。
