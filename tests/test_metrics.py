@@ -81,10 +81,35 @@ def test_hotspots_order_by_churn_and_report_bugfix_share(seeded):
     assert abs(cold["bugfix_share"] - 0.5) < 1e-9
 
 
-def test_merge_commit_is_not_counted_in_hotspots(seeded):
-    """"合并 + 一条只碰 docs 的提交"里，docs/readme.md 的 commits 应只算非合并那条。"""
-    rows = {r["path"]: r for r in metrics.hotspot_table(seeded, "p/x", top_n=10)}
-    assert rows["docs/readme.md"]["commits"] == 1
+def test_merge_commit_files_are_excluded_from_hotspots(tmp_path):
+    """合并提交本身不该有 numstat，但若上游塞进了 first-parent 差分，
+    一次大分支合并会把热点文件整个顶上去 —— SQL 侧必须再挡一道。"""
+    with QwertyStore(tmp_path / "m.db") as store:
+        store.commit_facts([
+            _c("a1", author="alice <a@x>", paths=[("pkg/x.py", 100, 100)], days=0),
+            _c("a2", author="bob <b@x>", paths=[("pkg/y.py", 9000, 9000)], days=1, merge=True),
+        ])
+        rows = {r["path"]: r for r in metrics.hotspot_table(store, "p/x", top_n=5)}
+        assert set(rows) == {"pkg/x.py"}
+
+
+def test_code_only_filter_drops_changelogs_and_docs(seeded):
+    """实测踩到的坑：CHANGES 里满是 "Fix bug X"，会霸占"反复出问题的文件"榜首。"""
+    seeded.commit_facts([
+        _c("ch1", author="alice <a@x>", bugfix=True, days=0, paths=[("CHANGES", 20, 1)]),
+        _c("ch2", author="bob <b@x>", bugfix=True, days=45, paths=[("CHANGES", 18, 2)]),
+        _c("ch3", author="bob <b@x>", bugfix=True, days=120, paths=[("CHANGES", 22, 3)]),
+    ])
+    default = {r["path"] for r in metrics.hotspot_table(seeded, "p/x", top_n=10)}
+    assert "docs/readme.md" not in default
+    assert "pkg/hot.py" in default
+    everything = {r["path"] for r in metrics.hotspot_table(seeded, "p/x", top_n=10, code_only=False)}
+    assert {"docs/readme.md", "pkg/hot.py"} <= everything
+
+    rec_default = {r["path"] for r in metrics.recurring_files(seeded, "p/x", 2, 2)}
+    assert rec_default == {"pkg/hot.py"}, "变更日志不该出现在「反复出问题」清单里"
+    rec_all = {r["path"] for r in metrics.recurring_files(seeded, "p/x", 2, 2, code_only=False)}
+    assert "CHANGES" in rec_all
 
 
 def test_recurring_files_need_bugs_spread_across_months(seeded):

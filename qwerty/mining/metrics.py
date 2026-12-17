@@ -21,6 +21,13 @@ import statistics
 from dataclasses import dataclass
 from typing import Any
 
+# 生产 Python 源码过滤。实测发现 CHANGES / setup.py 会占据"反复出问题的文件"榜首
+# —— 变更日志里满是 "Fix bug X" 字样，按文件聚合时它们不是缺陷载体而是修复说明，
+# 会让第 6 章的热点结论完全失真。因此这几个指标默认只看生产 .py 源码。
+_CODE_SQL = ("cf.path LIKE '%.py' AND cf.path NOT LIKE 'tests/%' "
+             r"AND cf.path NOT LIKE '%/tests/%' AND cf.path NOT LIKE 'test\_%'")
+
+
 def _month(col: str) -> str:
     """按 UTC epoch 列生成月份桶表达式。调用方负责传对别名（如 `c.ts`）。"""
     return f"strftime('%Y-%m', {col}, 'unixepoch')"
@@ -80,10 +87,14 @@ def bugfix_stats(store, project: str) -> BugfixStats:
     )
 
 
-def hotspot_table(store, project: str, top_n: int = 20) -> list[dict[str, Any]]:
-    """变更热点 + 缺陷修复密度。M2 的候选函数加权就用这张表。"""
+def hotspot_table(store, project: str, top_n: int = 20, *, code_only: bool = True) -> list[dict[str, Any]]:
+    """变更热点 + 缺陷修复密度。M2 的候选函数加权就用这张表。
+
+    `code_only=True` 只看生产 .py 源码；关掉后会把 CHANGES / docs 一起算进来，
+    用于"文档维护投入"这类另一类问题。
+    """
     rows = store.conn.execute(
-        """
+        f"""
         SELECT cf.path AS path,
                SUM(cf.added + cf.deleted) AS churn,
                COUNT(DISTINCT cf.sha) AS commits,
@@ -91,7 +102,7 @@ def hotspot_table(store, project: str, top_n: int = 20) -> list[dict[str, Any]]:
                COUNT(DISTINCT c.author) AS authors
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
-        WHERE cf.project = ? AND c.is_merge = 0
+        WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
         GROUP BY cf.path
         ORDER BY churn DESC
         LIMIT ?
@@ -106,7 +117,8 @@ def hotspot_table(store, project: str, top_n: int = 20) -> list[dict[str, Any]]:
     return out
 
 
-def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4) -> list[dict[str, Any]]:
+def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4,
+                    *, code_only: bool = True) -> list[dict[str, Any]]:
     """反复出问题的文件：缺陷修复分布在 ≥min_months 个不同月份。
 
     这是"演化现象"里最有说服力的一类证据 —— 不是偶发，而是长期回归。
@@ -122,6 +134,7 @@ def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4)
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
         WHERE cf.project = ? AND c.is_bugfix = 1 AND c.is_merge = 0
+          AND {_CODE_SQL if code_only else "1 = 1"}
         GROUP BY cf.path
         HAVING months >= ? AND bugfix_commits >= ?
         ORDER BY bugfix_commits DESC, months DESC
@@ -132,7 +145,7 @@ def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4)
     return [dict(r) for r in rows]
 
 
-def code_age(store, project: str, top_n: int = 20) -> list[dict[str, Any]]:
+def code_age(store, project: str, top_n: int = 20, *, code_only: bool = True) -> list[dict[str, Any]]:
     """代码年龄：热点文件的首次/末次改动与跨度。
 
     "高 churn + 高年龄"是腐化的典型信号；"高 churn + 低年龄"通常是新代码不稳定。
@@ -145,7 +158,7 @@ def code_age(store, project: str, top_n: int = 20) -> list[dict[str, Any]]:
                SUM(cf.added + cf.deleted) AS churn
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
-        WHERE cf.project = ? AND c.is_merge = 0
+        WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
         GROUP BY cf.path
         HAVING churn >= 200
         ORDER BY churn DESC
@@ -284,21 +297,22 @@ def issue_stats(store, project: str) -> dict[str, Any]:
     }
 
 
-def hotspot_vs_bugfix_correlation(store, project: str, top_n: int = 50) -> dict[str, Any]:
+def hotspot_vs_bugfix_correlation(store, project: str, top_n: int = 50, *,
+                                  code_only: bool = True) -> dict[str, Any]:
     """研究问题：高 churn 文件的缺陷修复密度是否显著高于低 churn 文件。
 
     按 churn 把文件分成高/低两半，比较各自的 bug-fix commit 占比。这是个诚实的
     描述性对比，不是因果结论 —— 报告里必须这么写。
     """
     rows = store.conn.execute(
-        """
+        f"""
         SELECT cf.path AS path,
                SUM(cf.added + cf.deleted) AS churn,
                COUNT(DISTINCT cf.sha) AS commits,
                COUNT(DISTINCT CASE WHEN c.is_bugfix = 1 THEN cf.sha END) AS bugfix
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
-        WHERE cf.project = ? AND c.is_merge = 0
+        WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
         GROUP BY cf.path
         HAVING commits >= 3
         ORDER BY churn DESC

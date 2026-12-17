@@ -299,7 +299,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     i = sub.add_parser("issues", help="通过 GitHub REST 采集 issue")
     i.add_argument("--project", required=True)
-    i.add_argument("--max-issues", type=int, default=500)
+    # 上限统计的是 API 返回的原始条数（含 PR），入库数会更少：jinja 抓 600 条
+    # 原始记录里只有 322 条是真正的 issue。写成"入库条数"会让人以为漏抓了。
+    i.add_argument("--max-issues", type=int, default=500,
+                   help="最多抓取多少条原始 issue（含 PR，入库数会更少）")
     i.add_argument("--labels", default=None, help="按标签过滤，如 bug")
     i.add_argument("--timelines", type=int, default=0, help="为最近 N 条已关闭缺陷补 closing_pr")
     i.add_argument("--token", default=None, help="留空则读环境变量 GITHUB_TOKEN")

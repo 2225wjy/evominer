@@ -1,0 +1,2216 @@
+{
+  "project": "pallets/flask",
+  "bugfix": {
+    "total": 5566,
+    "merges": 1734,
+    "non_merge": 3832,
+    "bugfix": 425,
+    "strict": 242,
+    "weak_only": 183
+  },
+  "issues": {
+    "total": 207,
+    "bug_reports": 26,
+    "bug_share": 0.12560386473429952,
+    "closed": 207,
+    "lifetime_p50": 2.6485185185185185,
+    "lifetime_p90": 1359.6401041666666,
+    "bug_lifetime_p50": 0.653587962962963,
+    "bug_lifetime_p90": 1298.5342939814814,
+    "never_closed": 0
+  },
+  "hotspots": [
+    {
+      "path": "src/flask/app.py",
+      "churn": 10202,
+      "commits": 141,
+      "bugfix_commits": 10,
+      "authors": 31,
+      "bugfix_share": 0.07092198581560284
+    },
+    {
+      "path": "flask/app.py",
+      "churn": 8823,
+      "commits": 355,
+      "bugfix_commits": 57,
+      "authors": 108,
+      "bugfix_share": 0.16056338028169015
+    },
+    {
+      "path": "flask.py",
+      "churn": 4274,
+      "commits": 104,
+      "bugfix_commits": 22,
+      "authors": 11,
+      "bugfix_share": 0.21153846153846154
+    },
+    {
+      "path": "flask/cli.py",
+      "churn": 4190,
+      "commits": 118,
+      "bugfix_commits": 14,
+      "authors": 45,
+      "bugfix_share": 0.11864406779661017
+    },
+    {
+      "path": "flask/helpers.py",
+      "churn": 4091,
+      "commits": 205,
+      "bugfix_commits": 33,
+      "authors": 67,
+      "bugfix_share": 0.16097560975609757
+    },
+    {
+      "path": "flask/testsuite/basic.py",
+      "churn": 3899,
+      "commits": 62,
+      "bugfix_commits": 14,
+      "authors": 13,
+      "bugfix_share": 0.22580645161290322
+    },
+    {
+      "path": "src/flask/sansio/app.py",
+      "churn": 3863,
+      "commits": 21,
+      "bugfix_commits": 2,
+      "authors": 6,
+      "bugfix_share": 0.09523809523809523
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "churn": 3582,
+      "commits": 90,
+      "bugfix_commits": 3,
+      "authors": 22,
+      "bugfix_share": 0.03333333333333333
+    },
+    {
+      "path": "src/flask/scaffold.py",
+      "churn": 3026,
+      "commits": 48,
+      "bugfix_commits": 2,
+      "authors": 17,
+      "bugfix_share": 0.041666666666666664
+    },
+    {
+      "path": "src/flask/blueprints.py",
+      "churn": 2746,
+      "commits": 61,
+      "bugfix_commits": 12,
+      "authors": 17,
+      "bugfix_share": 0.19672131147540983
+    },
+    {
+      "path": "src/flask/cli.py",
+      "churn": 2585,
+      "commits": 68,
+      "bugfix_commits": 4,
+      "authors": 18,
+      "bugfix_share": 0.058823529411764705
+    },
+    {
+      "path": "docs/conf.py",
+      "churn": 2023,
+      "commits": 78,
+      "bugfix_commits": 7,
+      "authors": 16,
+      "bugfix_share": 0.08974358974358974
+    },
+    {
+      "path": "flask/testsuite/blueprints.py",
+      "churn": 1928,
+      "commits": 27,
+      "bugfix_commits": 6,
+      "authors": 7,
+      "bugfix_share": 0.2222222222222222
+    },
+    {
+      "path": "flask/sessions.py",
+      "churn": 1828,
+      "commits": 58,
+      "bugfix_commits": 3,
+      "authors": 23,
+      "bugfix_share": 0.05172413793103448
+    },
+    {
+      "path": "flask/testsuite/helpers.py",
+      "churn": 1700,
+      "commits": 55,
+      "bugfix_commits": 7,
+      "authors": 11,
+      "bugfix_share": 0.12727272727272726
+    },
+    {
+      "path": "src/flask/ctx.py",
+      "churn": 1669,
+      "commits": 44,
+      "bugfix_commits": 3,
+      "authors": 8,
+      "bugfix_share": 0.06818181818181818
+    },
+    {
+      "path": "src/flask/json/__init__.py",
+      "churn": 1644,
+      "commits": 28,
+      "bugfix_commits": 2,
+      "authors": 9,
+      "bugfix_share": 0.07142857142857142
+    },
+    {
+      "path": "flask/blueprints.py",
+      "churn": 1504,
+      "commits": 55,
+      "bugfix_commits": 11,
+      "authors": 25,
+      "bugfix_share": 0.2
+    },
+    {
+      "path": "flask/wrappers.py",
+      "churn": 1473,
+      "commits": 80,
+      "bugfix_commits": 4,
+      "authors": 30,
+      "bugfix_share": 0.05
+    },
+    {
+      "path": "flask/ctx.py",
+      "churn": 1384,
+      "commits": 71,
+      "bugfix_commits": 9,
+      "authors": 22,
+      "bugfix_share": 0.1267605633802817
+    }
+  ],
+  "recurring": [
+    {
+      "path": "flask/app.py",
+      "bugfix_commits": 57,
+      "months": 37,
+      "first_bug": "2010-07-06",
+      "last_bug": "2019-05-31",
+      "fixers": 30
+    },
+    {
+      "path": "flask/helpers.py",
+      "bugfix_commits": 33,
+      "months": 25,
+      "first_bug": "2010-07-04",
+      "last_bug": "2019-07-01",
+      "fixers": 15
+    },
+    {
+      "path": "flask.py",
+      "bugfix_commits": 22,
+      "months": 4,
+      "first_bug": "2010-04-10",
+      "last_bug": "2010-07-02",
+      "fixers": 2
+    },
+    {
+      "path": "flask/cli.py",
+      "bugfix_commits": 14,
+      "months": 11,
+      "first_bug": "2014-04-28",
+      "last_bug": "2019-05-31",
+      "fixers": 14
+    },
+    {
+      "path": "flask/testsuite/basic.py",
+      "bugfix_commits": 14,
+      "months": 11,
+      "first_bug": "2011-08-26",
+      "last_bug": "2015-07-14",
+      "fixers": 7
+    },
+    {
+      "path": "src/flask/blueprints.py",
+      "bugfix_commits": 12,
+      "months": 5,
+      "first_bug": "2020-08-23",
+      "last_bug": "2024-08-06",
+      "fixers": 6
+    },
+    {
+      "path": "flask/blueprints.py",
+      "bugfix_commits": 11,
+      "months": 10,
+      "first_bug": "2011-07-06",
+      "last_bug": "2018-05-01",
+      "fixers": 7
+    },
+    {
+      "path": "src/flask/app.py",
+      "bugfix_commits": 10,
+      "months": 8,
+      "first_bug": "2021-04-11",
+      "last_bug": "2026-10-07",
+      "fixers": 6
+    },
+    {
+      "path": "flask/ctx.py",
+      "bugfix_commits": 9,
+      "months": 8,
+      "first_bug": "2010-07-17",
+      "last_bug": "2018-11-12",
+      "fixers": 5
+    },
+    {
+      "path": "flask/testing.py",
+      "bugfix_commits": 9,
+      "months": 7,
+      "first_bug": "2011-09-24",
+      "last_bug": "2019-05-31",
+      "fixers": 6
+    },
+    {
+      "path": "setup.py",
+      "bugfix_commits": 9,
+      "months": 7,
+      "first_bug": "2010-04-11",
+      "last_bug": "2018-04-27",
+      "fixers": 4
+    },
+    {
+      "path": "docs/conf.py",
+      "bugfix_commits": 7,
+      "months": 5,
+      "first_bug": "2010-04-10",
+      "last_bug": "2018-09-17",
+      "fixers": 3
+    },
+    {
+      "path": "flask/testsuite/helpers.py",
+      "bugfix_commits": 7,
+      "months": 4,
+      "first_bug": "2011-08-26",
+      "last_bug": "2014-02-08",
+      "fixers": 2
+    },
+    {
+      "path": "flask/_compat.py",
+      "bugfix_commits": 6,
+      "months": 6,
+      "first_bug": "2013-05-30",
+      "last_bug": "2019-05-31",
+      "fixers": 6
+    },
+    {
+      "path": "flask/templating.py",
+      "bugfix_commits": 6,
+      "months": 5,
+      "first_bug": "2010-07-06",
+      "last_bug": "2019-05-31",
+      "fixers": 3
+    },
+    {
+      "path": "flask/testsuite/blueprints.py",
+      "bugfix_commits": 6,
+      "months": 4,
+      "first_bug": "2011-08-26",
+      "last_bug": "2014-03-21",
+      "fixers": 3
+    },
+    {
+      "path": "flask/__init__.py",
+      "bugfix_commits": 5,
+      "months": 5,
+      "first_bug": "2010-07-04",
+      "last_bug": "2018-02-08",
+      "fixers": 2
+    },
+    {
+      "path": "flask/testsuite/templating.py",
+      "bugfix_commits": 5,
+      "months": 5,
+      "first_bug": "2011-08-26",
+      "last_bug": "2014-09-03",
+      "fixers": 2
+    },
+    {
+      "path": "scripts/make-release.py",
+      "bugfix_commits": 5,
+      "months": 4,
+      "first_bug": "2011-06-28",
+      "last_bug": "2019-05-31",
+      "fixers": 3
+    },
+    {
+      "path": "flask/testsuite/testing.py",
+      "bugfix_commits": 5,
+      "months": 3,
+      "first_bug": "2011-08-26",
+      "last_bug": "2014-02-08",
+      "fixers": 2
+    },
+    {
+      "path": "flask/config.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2012-03-01",
+      "last_bug": "2018-02-08",
+      "fixers": 4
+    },
+    {
+      "path": "flask/views.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2011-09-14",
+      "last_bug": "2018-02-08",
+      "fixers": 4
+    },
+    {
+      "path": "flask/wrappers.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2011-06-27",
+      "last_bug": "2019-05-31",
+      "fixers": 3
+    },
+    {
+      "path": "src/flask/cli.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2021-06-22",
+      "last_bug": "2024-08-06",
+      "fixers": 4
+    },
+    {
+      "path": "flask/json.py",
+      "bugfix_commits": 4,
+      "months": 3,
+      "first_bug": "2012-10-17",
+      "last_bug": "2016-06-15",
+      "fixers": 2
+    }
+  ],
+  "ages": [
+    {
+      "path": "src/flask/app.py",
+      "first_ts": 1559401225,
+      "last_ts": 1793372603,
+      "commits": 141,
+      "churn": 10202,
+      "age_days": 2708.0
+    },
+    {
+      "path": "flask/app.py",
+      "first_ts": 1278094858,
+      "last_ts": 1561584740,
+      "commits": 355,
+      "churn": 8823,
+      "age_days": 3281.1
+    },
+    {
+      "path": "flask.py",
+      "first_ts": 1270552377,
+      "last_ts": 1278234984,
+      "commits": 104,
+      "churn": 4274,
+      "age_days": 88.9
+    },
+    {
+      "path": "flask/cli.py",
+      "first_ts": 1398684383,
+      "last_ts": 1562159063,
+      "commits": 118,
+      "churn": 4190,
+      "age_days": 1892.1
+    },
+    {
+      "path": "flask/helpers.py",
+      "first_ts": 1278094858,
+      "last_ts": 1561990983,
+      "commits": 205,
+      "churn": 4091,
+      "age_days": 3285.8
+    },
+    {
+      "path": "flask/testsuite/basic.py",
+      "first_ts": 1314354086,
+      "last_ts": 1436916039,
+      "commits": 62,
+      "churn": 3899,
+      "age_days": 1418.5
+    },
+    {
+      "path": "src/flask/sansio/app.py",
+      "first_ts": 1686397344,
+      "last_ts": 1791381774,
+      "commits": 21,
+      "churn": 3863,
+      "age_days": 1215.1
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "first_ts": 1559401225,
+      "last_ts": 1791380834,
+      "commits": 90,
+      "churn": 3582,
+      "age_days": 2684.9
+    },
+    {
+      "path": "src/flask/scaffold.py",
+      "first_ts": 1594065266,
+      "last_ts": 1686397344,
+      "commits": 48,
+      "churn": 3026,
+      "age_days": 1068.7
+    },
+    {
+      "path": "src/flask/blueprints.py",
+      "first_ts": 1559401225,
+      "last_ts": 1722984375,
+      "commits": 61,
+      "churn": 2746,
+      "age_days": 1893.3
+    },
+    {
+      "path": "src/flask/cli.py",
+      "first_ts": 1559401225,
+      "last_ts": 1791380834,
+      "commits": 68,
+      "churn": 2585,
+      "age_days": 2684.9
+    },
+    {
+      "path": "docs/conf.py",
+      "first_ts": 1270562534,
+      "last_ts": 1749761209,
+      "commits": 78,
+      "churn": 2023,
+      "age_days": 5546.3
+    },
+    {
+      "path": "flask/testsuite/blueprints.py",
+      "first_ts": 1314354086,
+      "last_ts": 1409514501,
+      "commits": 27,
+      "churn": 1928,
+      "age_days": 1101.4
+    },
+    {
+      "path": "flask/sessions.py",
+      "first_ts": 1310034325,
+      "last_ts": 1561234149,
+      "commits": 58,
+      "churn": 1828,
+      "age_days": 2907.4
+    },
+    {
+      "path": "flask/testsuite/helpers.py",
+      "first_ts": 1314354086,
+      "last_ts": 1409514501,
+      "commits": 55,
+      "churn": 1700,
+      "age_days": 1101.4
+    },
+    {
+      "path": "src/flask/ctx.py",
+      "first_ts": 1551045297,
+      "last_ts": 1777691843,
+      "commits": 44,
+      "churn": 1669,
+      "age_days": 2623.2
+    },
+    {
+      "path": "src/flask/json/__init__.py",
+      "first_ts": 1559401225,
+      "last_ts": 1757713923,
+      "commits": 28,
+      "churn": 1644,
+      "age_days": 2295.3
+    },
+    {
+      "path": "flask/blueprints.py",
+      "first_ts": 1306677298,
+      "last_ts": 1561234149,
+      "commits": 55,
+      "churn": 1504,
+      "age_days": 2946.3
+    },
+    {
+      "path": "flask/wrappers.py",
+      "first_ts": 1278094858,
+      "last_ts": 1561234149,
+      "commits": 80,
+      "churn": 1473,
+      "age_days": 3277.1
+    },
+    {
+      "path": "flask/ctx.py",
+      "first_ts": 1278094858,
+      "last_ts": 1561234149,
+      "commits": 71,
+      "churn": 1384,
+      "age_days": 3277.1
+    }
+  ],
+  "coupling": [
+    {
+      "module": "docs",
+      "authors": 508,
+      "commits": 1463,
+      "author_paths": 1281,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.265892002734108
+    },
+    {
+      "module": "flask",
+      "authors": 265,
+      "commits": 1048,
+      "author_paths": 702,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.37404580152671757
+    },
+    {
+      "module": "tests",
+      "authors": 162,
+      "commits": 612,
+      "author_paths": 438,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.3006535947712418
+    },
+    {
+      "module": "src",
+      "authors": 102,
+      "commits": 431,
+      "author_paths": 212,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.6241299303944315
+    },
+    {
+      "module": "CHANGES.rst",
+      "authors": 79,
+      "commits": 344,
+      "author_paths": 79,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.6744186046511628
+    },
+    {
+      "module": "CHANGES",
+      "authors": 48,
+      "commits": 318,
+      "author_paths": 48,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.5660377358490566
+    },
+    {
+      "module": "requirements",
+      "authors": 6,
+      "commits": 152,
+      "author_paths": 37,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.47368421052631576
+    },
+    {
+      "module": "examples",
+      "authors": 45,
+      "commits": 137,
+      "author_paths": 322,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.291970802919708
+    },
+    {
+      "module": ".github",
+      "authors": 19,
+      "commits": 136,
+      "author_paths": 39,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.5955882352941176
+    },
+    {
+      "module": "setup.py",
+      "authors": 34,
+      "commits": 122,
+      "author_paths": 34,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.3770491803278688
+    },
+    {
+      "module": "tox.ini",
+      "authors": 29,
+      "commits": 108,
+      "author_paths": 29,
+      "top_author": "David Lord <davidism@gmail.com>",
+      "top_author_share": 0.5370370370370371
+    },
+    {
+      "module": "flask.py",
+      "authors": 11,
+      "commits": 104,
+      "author_paths": 11,
+      "top_author": "Armin Ronacher <armin.ronacher@active-4.com>",
+      "top_author_share": 0.7596153846153846
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2010-04",
+      "commits": 162,
+      "bugfix_commits": 17,
+      "issues_opened": 20,
+      "bug_issues_opened": 2,
+      "issues_closed": 15
+    },
+    {
+      "month": "2010-05",
+      "commits": 82,
+      "bugfix_commits": 22,
+      "issues_opened": 37,
+      "bug_issues_opened": 3,
+      "issues_closed": 36
+    },
+    {
+      "month": "2010-06",
+      "commits": 68,
+      "bugfix_commits": 22,
+      "issues_opened": 17,
+      "bug_issues_opened": 1,
+      "issues_closed": 14
+    },
+    {
+      "month": "2010-07",
+      "commits": 156,
+      "bugfix_commits": 24,
+      "issues_opened": 26,
+      "bug_issues_opened": 5,
+      "issues_closed": 30
+    },
+    {
+      "month": "2010-08",
+      "commits": 20,
+      "bugfix_commits": 8,
+      "issues_opened": 11,
+      "bug_issues_opened": 4,
+      "issues_closed": 8
+    },
+    {
+      "month": "2010-09",
+      "commits": 3,
+      "bugfix_commits": 1,
+      "issues_opened": 2,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2010-10",
+      "commits": 17,
+      "bugfix_commits": 3,
+      "issues_opened": 6,
+      "bug_issues_opened": 0,
+      "issues_closed": 3
+    },
+    {
+      "month": "2010-11",
+      "commits": 6,
+      "bugfix_commits": 1,
+      "issues_opened": 4,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2010-12",
+      "commits": 7,
+      "bugfix_commits": 1,
+      "issues_opened": 3,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2011-01",
+      "commits": 12,
+      "bugfix_commits": 1,
+      "issues_opened": 5,
+      "bug_issues_opened": 1,
+      "issues_closed": 1
+    },
+    {
+      "month": "2011-02",
+      "commits": 7,
+      "bugfix_commits": 4,
+      "issues_opened": 21,
+      "bug_issues_opened": 3,
+      "issues_closed": 6
+    },
+    {
+      "month": "2011-03",
+      "commits": 30,
+      "bugfix_commits": 3,
+      "issues_opened": 11,
+      "bug_issues_opened": 2,
+      "issues_closed": 4
+    },
+    {
+      "month": "2011-04",
+      "commits": 9,
+      "bugfix_commits": 2,
+      "issues_opened": 11,
+      "bug_issues_opened": 3,
+      "issues_closed": 3
+    },
+    {
+      "month": "2011-05",
+      "commits": 24,
+      "bugfix_commits": 3,
+      "issues_opened": 4,
+      "bug_issues_opened": 0,
+      "issues_closed": 4
+    },
+    {
+      "month": "2011-06",
+      "commits": 90,
+      "bugfix_commits": 8,
+      "issues_opened": 16,
+      "bug_issues_opened": 1,
+      "issues_closed": 25
+    },
+    {
+      "month": "2011-07",
+      "commits": 44,
+      "bugfix_commits": 8,
+      "issues_opened": 7,
+      "bug_issues_opened": 0,
+      "issues_closed": 6
+    },
+    {
+      "month": "2011-08",
+      "commits": 87,
+      "bugfix_commits": 8,
+      "issues_opened": 6,
+      "bug_issues_opened": 1,
+      "issues_closed": 9
+    },
+    {
+      "month": "2011-09",
+      "commits": 52,
+      "bugfix_commits": 8,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 4
+    },
+    {
+      "month": "2011-10",
+      "commits": 15,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2011-11",
+      "commits": 12,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2011-12",
+      "commits": 5,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-01",
+      "commits": 32,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-02",
+      "commits": 19,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-03",
+      "commits": 38,
+      "bugfix_commits": 5,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2012-04",
+      "commits": 51,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-05",
+      "commits": 7,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-06",
+      "commits": 12,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-07",
+      "commits": 15,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2012-08",
+      "commits": 12,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-09",
+      "commits": 6,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-10",
+      "commits": 36,
+      "bugfix_commits": 14,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-11",
+      "commits": 7,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2012-12",
+      "commits": 10,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-01",
+      "commits": 11,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-02",
+      "commits": 8,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-03",
+      "commits": 8,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-04",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-05",
+      "commits": 79,
+      "bugfix_commits": 14,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-06",
+      "commits": 61,
+      "bugfix_commits": 11,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2013-07",
+      "commits": 13,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2013-08",
+      "commits": 14,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-09",
+      "commits": 13,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-10",
+      "commits": 15,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-11",
+      "commits": 2,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2013-12",
+      "commits": 5,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-01",
+      "commits": 14,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-02",
+      "commits": 29,
+      "bugfix_commits": 7,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-03",
+      "commits": 17,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-04",
+      "commits": 46,
+      "bugfix_commits": 5,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-05",
+      "commits": 23,
+      "bugfix_commits": 8,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-06",
+      "commits": 8,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-07",
+      "commits": 19,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 9
+    },
+    {
+      "month": "2014-08",
+      "commits": 31,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-09",
+      "commits": 53,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 3
+    },
+    {
+      "month": "2014-10",
+      "commits": 29,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2014-11",
+      "commits": 28,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2014-12",
+      "commits": 26,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-01",
+      "commits": 16,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-02",
+      "commits": 33,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-03",
+      "commits": 40,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-04",
+      "commits": 22,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2015-05",
+      "commits": 8,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-06",
+      "commits": 21,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-07",
+      "commits": 9,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-08",
+      "commits": 3,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-09",
+      "commits": 3,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-10",
+      "commits": 11,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2015-11",
+      "commits": 9,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2015-12",
+      "commits": 11,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-01",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2016-02",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-03",
+      "commits": 7,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-04",
+      "commits": 16,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2016-05",
+      "commits": 33,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-06",
+      "commits": 71,
+      "bugfix_commits": 10,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 7
+    },
+    {
+      "month": "2016-07",
+      "commits": 9,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-08",
+      "commits": 19,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-09",
+      "commits": 23,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-10",
+      "commits": 10,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-11",
+      "commits": 14,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2016-12",
+      "commits": 23,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-01",
+      "commits": 11,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-02",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-03",
+      "commits": 27,
+      "bugfix_commits": 5,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-04",
+      "commits": 27,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 2
+    },
+    {
+      "month": "2017-05",
+      "commits": 98,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2017-06",
+      "commits": 55,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-07",
+      "commits": 12,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-08",
+      "commits": 10,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-09",
+      "commits": 4,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-10",
+      "commits": 7,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-11",
+      "commits": 8,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2017-12",
+      "commits": 16,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-01",
+      "commits": 25,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-02",
+      "commits": 15,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-03",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-04",
+      "commits": 72,
+      "bugfix_commits": 5,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-05",
+      "commits": 29,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-06",
+      "commits": 11,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-07",
+      "commits": 6,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-08",
+      "commits": 2,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-09",
+      "commits": 15,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-10",
+      "commits": 11,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-11",
+      "commits": 9,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2018-12",
+      "commits": 10,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-01",
+      "commits": 18,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-02",
+      "commits": 4,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-03",
+      "commits": 5,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-04",
+      "commits": 9,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-05",
+      "commits": 58,
+      "bugfix_commits": 5,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-06",
+      "commits": 24,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-07",
+      "commits": 19,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-08",
+      "commits": 8,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-09",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-10",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-11",
+      "commits": 11,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2019-12",
+      "commits": 2,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-01",
+      "commits": 3,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-02",
+      "commits": 17,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-03",
+      "commits": 8,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-04",
+      "commits": 25,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-05",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-06",
+      "commits": 19,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-07",
+      "commits": 29,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-08",
+      "commits": 11,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-09",
+      "commits": 6,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-10",
+      "commits": 12,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-11",
+      "commits": 20,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2020-12",
+      "commits": 2,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-01",
+      "commits": 17,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-02",
+      "commits": 29,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-03",
+      "commits": 12,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-04",
+      "commits": 30,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-05",
+      "commits": 69,
+      "bugfix_commits": 9,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-06",
+      "commits": 18,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-07",
+      "commits": 13,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-08",
+      "commits": 17,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-09",
+      "commits": 13,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-10",
+      "commits": 14,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-11",
+      "commits": 22,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2021-12",
+      "commits": 13,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-01",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-02",
+      "commits": 14,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-03",
+      "commits": 23,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-04",
+      "commits": 17,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-05",
+      "commits": 25,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-06",
+      "commits": 31,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 1
+    },
+    {
+      "month": "2022-07",
+      "commits": 32,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-08",
+      "commits": 33,
+      "bugfix_commits": 4,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-09",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-10",
+      "commits": 6,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-11",
+      "commits": 5,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2022-12",
+      "commits": 11,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-01",
+      "commits": 12,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-02",
+      "commits": 22,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-03",
+      "commits": 10,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-04",
+      "commits": 32,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-05",
+      "commits": 24,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-06",
+      "commits": 23,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-07",
+      "commits": 9,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-08",
+      "commits": 19,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-09",
+      "commits": 7,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-10",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-11",
+      "commits": 15,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2023-12",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-01",
+      "commits": 12,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-02",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-04",
+      "commits": 14,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-05",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-06",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-07",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-08",
+      "commits": 11,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-09",
+      "commits": 4,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-10",
+      "commits": 12,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2024-11",
+      "commits": 23,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-01",
+      "commits": 6,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-03",
+      "commits": 9,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-05",
+      "commits": 9,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-06",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-07",
+      "commits": 1,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-08",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-09",
+      "commits": 3,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-10",
+      "commits": 1,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-11",
+      "commits": 5,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2025-12",
+      "commits": 1,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-01",
+      "commits": 10,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-02",
+      "commits": 11,
+      "bugfix_commits": 3,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-03",
+      "commits": 4,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-04",
+      "commits": 4,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-05",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-06",
+      "commits": 1,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-07",
+      "commits": 5,
+      "bugfix_commits": 2,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-08",
+      "commits": 6,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-09",
+      "commits": 1,
+      "bugfix_commits": 0,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    },
+    {
+      "month": "2026-10",
+      "commits": 7,
+      "bugfix_commits": 1,
+      "issues_opened": 0,
+      "bug_issues_opened": 0,
+      "issues_closed": 0
+    }
+  ],
+  "churn_vs_bugfix": {
+    "available": true,
+    "high_churn_files": 50,
+    "low_churn_files": 50,
+    "high_bugfix_share": 0.1165692007797271,
+    "low_bugfix_share": 0.09661016949152543,
+    "ratio": 1.2065934817550699
+  }
+}
