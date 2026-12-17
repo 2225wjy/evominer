@@ -5,7 +5,9 @@
     "merges": 774,
     "non_merge": 2175,
     "bugfix": 306,
+    "ratio": 0.1406896551724138,
     "strict": 219,
+    "strict_ratio": 0.1006896551724138,
     "weak_only": 87
   },
   "issues": {
@@ -349,14 +351,6 @@
       "first_bug": "2008-04-10",
       "last_bug": "2017-01-06",
       "fixers": 1
-    },
-    {
-      "path": "docs/jinjaext.py",
-      "bugfix_commits": 5,
-      "months": 5,
-      "first_bug": "2008-04-28",
-      "last_bug": "2013-01-13",
-      "fixers": 2
     },
     {
       "path": "jinja/loaders.py",
@@ -2345,8 +2339,8 @@
     "available": true,
     "high_churn_files": 50,
     "low_churn_files": 50,
-    "high_bugfix_share": 0.15330739299610896,
-    "low_bugfix_share": 0.11254851228978008,
-    "ratio": 1.3621449975401405
+    "high_bugfix_share": 0.15333850931677018,
+    "low_bugfix_share": 0.11470985155195682,
+    "ratio": 1.336751004749726
   }
 }

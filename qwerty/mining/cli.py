@@ -243,14 +243,14 @@ def _jsonable(obj):
 
 
 def _markdown(data: dict) -> str:
-    b: metrics.BugfixStats = data["bugfix"]
+    b = data["bugfix"]
     iss = data["issues"]
     out = [f"## {data['project']}\n"]
     out.append("| 指标 | 值 |\n|---|---|")
-    out.append(f"| 非合并提交 | {b.non_merge} |")
-    out.append(f"| 缺陷修复提交（宽松口径） | {b.bugfix} ({b.ratio:.1%}) |")
-    out.append(f"| 缺陷修复提交（仅强规则） | {b.strict} ({b.strict_ratio:.1%}) |")
-    out.append(f"| 其中仅靠裸 fix 弱规则 | {b.weak_only} |")
+    out.append(f"| 非合并提交 | {b["non_merge"]} |")
+    out.append(f"| 缺陷修复提交（宽松口径） | {b["bugfix"]} ({b["ratio"]:.1%}) |")
+    out.append(f"| 缺陷修复提交（仅强规则） | {b["strict"]} ({b["strict_ratio"]:.1%}) |")
+    out.append(f"| 其中仅靠裸 fix 弱规则 | {b["weak_only"]} |")
     out.append(f"| issue 总数 | {iss['total']} |")
     out.append(f"| 缺陷报告 | {iss['bug_reports']} ({iss['bug_share']:.1%}) |")
     p50 = iss["lifetime_p50"]

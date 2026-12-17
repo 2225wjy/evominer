@@ -5,7 +5,9 @@
     "merges": 1734,
     "non_merge": 3832,
     "bugfix": 425,
+    "ratio": 0.11090814196242171,
     "strict": 242,
+    "strict_ratio": 0.06315240083507306,
     "weak_only": 183
   },
   "issues": {
@@ -109,14 +111,6 @@
       "bugfix_share": 0.058823529411764705
     },
     {
-      "path": "docs/conf.py",
-      "churn": 2023,
-      "commits": 78,
-      "bugfix_commits": 7,
-      "authors": 16,
-      "bugfix_share": 0.08974358974358974
-    },
-    {
       "path": "flask/testsuite/blueprints.py",
       "churn": 1928,
       "commits": 27,
@@ -179,6 +173,14 @@
       "bugfix_commits": 9,
       "authors": 22,
       "bugfix_share": 0.1267605633802817
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "churn": 1064,
+      "commits": 9,
+      "bugfix_commits": 1,
+      "authors": 3,
+      "bugfix_share": 0.1111111111111111
     }
   ],
   "recurring": [
@@ -269,14 +271,6 @@
       "first_bug": "2010-04-11",
       "last_bug": "2018-04-27",
       "fixers": 4
-    },
-    {
-      "path": "docs/conf.py",
-      "bugfix_commits": 7,
-      "months": 5,
-      "first_bug": "2010-04-10",
-      "last_bug": "2018-09-17",
-      "fixers": 3
     },
     {
       "path": "flask/testsuite/helpers.py",
@@ -473,14 +467,6 @@
       "age_days": 2684.9
     },
     {
-      "path": "docs/conf.py",
-      "first_ts": 1270562534,
-      "last_ts": 1749761209,
-      "commits": 78,
-      "churn": 2023,
-      "age_days": 5546.3
-    },
-    {
       "path": "flask/testsuite/blueprints.py",
       "first_ts": 1314354086,
       "last_ts": 1409514501,
@@ -543,6 +529,14 @@
       "commits": 71,
       "churn": 1384,
       "age_days": 3277.1
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "first_ts": 1686397344,
+      "last_ts": 1786479318,
+      "commits": 9,
+      "churn": 1064,
+      "age_days": 1158.4
     }
   ],
   "coupling": [
@@ -2207,10 +2201,10 @@
   ],
   "churn_vs_bugfix": {
     "available": true,
-    "high_churn_files": 50,
-    "low_churn_files": 50,
-    "high_bugfix_share": 0.1165692007797271,
-    "low_bugfix_share": 0.09661016949152543,
-    "ratio": 1.2065934817550699
+    "high_churn_files": 42,
+    "low_churn_files": 43,
+    "high_bugfix_share": 0.11932773109243698,
+    "low_bugfix_share": 0.0975609756097561,
+    "ratio": 1.223109243697479
   }
 }

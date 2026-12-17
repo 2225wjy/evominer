@@ -24,8 +24,13 @@ from typing import Any
 # 生产 Python 源码过滤。实测发现 CHANGES / setup.py 会占据"反复出问题的文件"榜首
 # —— 变更日志里满是 "Fix bug X" 字样，按文件聚合时它们不是缺陷载体而是修复说明，
 # 会让第 6 章的热点结论完全失真。因此这几个指标默认只看生产 .py 源码。
-_CODE_SQL = ("cf.path LIKE '%.py' AND cf.path NOT LIKE 'tests/%' "
-             r"AND cf.path NOT LIKE '%/tests/%' AND cf.path NOT LIKE 'test\_%'")
+#
+# 必须用 GLOB 而不是 LIKE：LIKE 里 "_" 是单字符通配符，且反斜杠在没有 ESCAPE 子句时
+# 不是转义符 —— 写成 LIKE 'test\_%' 实际匹配不到 test_requests.py（实测它就漏进了榜首）。
+# GLOB 中 "_" 是字面量、"*" 是通配符，语义正好是我们想要的。
+_CODE_SQL = ("cf.path GLOB '*.py' AND cf.path NOT GLOB 'tests/*' "
+             "AND cf.path NOT GLOB '*/tests/*' AND cf.path NOT GLOB 'test_*' "
+             "AND cf.path NOT GLOB 'docs/*' AND cf.path NOT GLOB 'examples/*'")
 
 
 def _month(col: str) -> str:
@@ -67,6 +72,16 @@ class BugfixStats:
             f"| {project} | {self.non_merge} | {self.bugfix} | {self.ratio:.1%} "
             f"| {self.strict} | {self.strict_ratio:.1%} | {self.weak_only} |"
         )
+
+    def as_dict(self) -> dict[str, Any]:
+        """`ratio` / `strict_ratio` 是 property，通用的 dataclass 序列化取不到，
+        而这两个百分比正是第 6 章的结论数字 —— 必须显式导出。"""
+        return {
+            "total": self.total, "merges": self.merges, "non_merge": self.non_merge,
+            "bugfix": self.bugfix, "ratio": self.ratio,
+            "strict": self.strict, "strict_ratio": self.strict_ratio,
+            "weak_only": self.weak_only,
+        }
 
 
 def bugfix_stats(store, project: str) -> BugfixStats:
@@ -346,7 +361,7 @@ def collect(store, project: str) -> dict[str, Any]:
     """一次把所有指标算出来，供 CLI 输出 JSON 与 Markdown。"""
     return {
         "project": project,
-        "bugfix": bugfix_stats(store, project),
+        "bugfix": bugfix_stats(store, project).as_dict(),
         "issues": issue_stats(store, project),
         "hotspots": hotspot_table(store, project),
         "recurring": recurring_files(store, project),

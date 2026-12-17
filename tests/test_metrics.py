@@ -112,6 +112,25 @@ def test_code_only_filter_drops_changelogs_and_docs(seeded):
     assert "CHANGES" in rec_all
 
 
+def test_root_level_test_file_is_excluded_despite_underscore(tmp_path):
+    """回归测试：SQLite 的 LIKE 里 `_` 是通配符、反斜杠不是转义符，
+    所以 LIKE 'test\\_%' 挡不住根目录的 test_requests.py。改用 GLOB 才正确。"""
+    with QwertyStore(tmp_path / "g.db") as store:
+        for i in range(4):
+            store.commit_facts([
+                _c(f"t{i}", author="alice <a@x>", bugfix=True, days=i * 40,
+                   paths=[("test_requests.py", 60, 10)]),
+                _c(f"s{i}", author="bob <b@x>", bugfix=True, days=i * 40 + 1,
+                   paths=[("requests/models.py", 60, 10)]),
+                _c(f"d{i}", author="carol <c@x>", bugfix=True, days=i * 40 + 2,
+                   paths=[("docs/conf.py", 60, 10)]),
+            ])
+        paths = {r["path"] for r in metrics.recurring_files(store, "p/x", 2, 2)}
+        assert paths == {"requests/models.py"}, f"实际残留: {paths}"
+        hot = {r["path"] for r in metrics.hotspot_table(store, "p/x", top_n=10)}
+        assert hot == {"requests/models.py"}
+
+
 def test_recurring_files_need_bugs_spread_across_months(seeded):
     rows = metrics.recurring_files(seeded, "p/x", min_months=2, min_bugs=2)
     assert [r["path"] for r in rows] == ["pkg/hot.py"]

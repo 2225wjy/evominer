@@ -5,7 +5,9 @@
     "merges": 1612,
     "non_merge": 4885,
     "bugfix": 396,
+    "ratio": 0.08106448311156601,
     "strict": 215,
+    "strict_ratio": 0.044012282497441144,
     "weak_only": 181
   },
   "issues": {
@@ -35,14 +37,6 @@
       "bugfix_commits": 111,
       "authors": 203,
       "bugfix_share": 0.15459610027855153
-    },
-    {
-      "path": "test_requests.py",
-      "churn": 9558,
-      "commits": 369,
-      "bugfix_commits": 44,
-      "authors": 107,
-      "bugfix_share": 0.11924119241192412
     },
     {
       "path": "requests/packages/idna/idnadata.py",
@@ -179,6 +173,14 @@
       "bugfix_commits": 0,
       "authors": 4,
       "bugfix_share": 0.0
+    },
+    {
+      "path": "requests/structures.py",
+      "churn": 2052,
+      "commits": 42,
+      "bugfix_commits": 4,
+      "authors": 21,
+      "bugfix_share": 0.09523809523809523
     }
   ],
   "recurring": [
@@ -197,14 +199,6 @@
       "first_bug": "2012-04-13",
       "last_bug": "2022-02-25",
       "fixers": 32
-    },
-    {
-      "path": "test_requests.py",
-      "bugfix_commits": 44,
-      "months": 26,
-      "first_bug": "2011-05-12",
-      "last_bug": "2016-03-03",
-      "fixers": 30
     },
     {
       "path": "requests/utils.py",
@@ -309,14 +303,6 @@
       "first_bug": "2012-06-04",
       "last_bug": "2023-01-19",
       "fixers": 4
-    },
-    {
-      "path": "docs/conf.py",
-      "bugfix_commits": 4,
-      "months": 3,
-      "first_bug": "2017-05-25",
-      "last_bug": "2020-11-28",
-      "fixers": 3
     }
   ],
   "ages": [
@@ -335,14 +321,6 @@
       "commits": 718,
       "churn": 12111,
       "age_days": 4474.1
-    },
-    {
-      "path": "test_requests.py",
-      "first_ts": 1297623167,
-      "last_ts": 1457032153,
-      "commits": 369,
-      "churn": 9558,
-      "age_days": 1845.0
     },
     {
       "path": "requests/packages/idna/idnadata.py",
@@ -479,6 +457,14 @@
       "commits": 7,
       "churn": 2056,
       "age_days": 1793.3
+    },
+    {
+      "path": "requests/structures.py",
+      "first_ts": 1302904810,
+      "last_ts": 1691963173,
+      "commits": 42,
+      "churn": 2052,
+      "age_days": 4503.0
     }
   ],
   "coupling": [
@@ -2049,8 +2035,8 @@
     "available": true,
     "high_churn_files": 50,
     "low_churn_files": 50,
-    "high_bugfix_share": 0.1148036253776435,
-    "low_bugfix_share": 0.03556187766714083,
-    "ratio": 3.228277945619335
+    "high_bugfix_share": 0.11400153022188217,
+    "low_bugfix_share": 0.03056768558951965,
+    "ratio": 3.7294786315444313
   }
 }
