@@ -32,3 +32,7 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# 克隆的目标仓库（每个上百 MB，只用于本地分析，绝不入库）
+data/repos/
+data/cache/

@@ -1,0 +1,11 @@
+分类器校准 —— 2026-12-17 · Python 3.12.14
+项目              非合并提交       宽松判定      占比       严格(仅强规则)      占比
+flask            3832        443  11.6%            261   6.8%
+           规则命中分布: {'bare-fix-imperative': 309, 'verb-defect': 136, 'closes-issue': 105, 'defect-verb': 18, 'revert': 15, 'cc-fix-prefix': 2, 'prevent-defect': 1}
+requests         4885        399   8.2%            218   4.5%
+           规则命中分布: {'bare-fix-imperative': 300, 'verb-defect': 138, 'revert': 49, 'closes-issue': 28, 'defect-verb': 9, 'prevent-defect': 6, 'cc-fix-prefix': 1}
+jinja            2175        314  14.4%            227  10.4%
+           规则命中分布: {'bare-fix-imperative': 205, 'verb-defect': 153, 'closes-issue': 66, 'defect-verb': 15, 'revert': 8, 'prevent-defect': 3, 'cc-fix-prefix': 1}
+
+合计 10892 条提交：宽松 1156 (10.6%)，严格 706 (6.5%)
+两个口径之差 450 条 = 仅靠裸 fix 弱规则判定，报告需同时给出并说明。
