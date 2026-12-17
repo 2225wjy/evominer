@@ -49,12 +49,11 @@ jobs:
           coverage run -m pytest -q --tb=short 2>&1 | tee /tmp/pytest.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
-            # 只看 exit code 无法排查：把失败摘要提成 annotation，UI 与 API 都可见
-            {
-              echo "::error title=pytest 失败::$(grep -E '^(FAILED|ERROR)' /tmp/pytest.log | head -20 | tr '\n' ' | ')"
-              echo '---8<---'
-              sed -n '/short test summary/,$p' /tmp/pytest.log | head -40
-            } >> "$GITHUB_STEP_SUMMARY"
+            # 上一次的 grep 版诊断抓不到内容（失败输出里没有 FAILED 行），
+            # 而 step summary 与日志都要登录才能看。直接把日志尾部编码成
+            # ::error:: annotation：匿名 API 就能读到，队友也一眼看到原因。
+            tail="$(tail -25 /tmp/pytest.log | sed -e 's/%/%25/g' -e 's/:/%3A/g' -e 's/$/%0A/' | tr -d '\n')"
+            echo "::error title=测试失败 (exit $code)::$tail"
             exit "$code"
           fi
           # coverage report 会读 .coveragerc 的 fail_under 并在低于阈值时退出非零
