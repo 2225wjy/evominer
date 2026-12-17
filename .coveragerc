@@ -1,0 +1,18 @@
+[run]
+source = qwerty
+omit =
+    qwerty/mining/__main__.py
+    # 空包占位，M2/M3/M4 尚未开工，计入分母只会让门禁数字失真
+    qwerty/structure/__init__.py
+    qwerty/contracts/__init__.py
+    qwerty/quality/__init__.py
+
+[report]
+# 初版基线：当前实测约 90%。留一点余量给并行开发中的新代码，
+# 但每合并一个模块就应回到 docs/分工方案.md 约定的 80% 以上并逐步上抬。
+fail_under = 80
+show_missing = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
