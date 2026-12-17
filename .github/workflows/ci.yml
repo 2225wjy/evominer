@@ -43,9 +43,21 @@ jobs:
       - name: 校验 dot 可用（避免 lolviz 只在 import 时成功）
         run: dot -version
 
-      - name: 运行测试并采集覆盖率（低于 fail_under 即失败）
+      - name: 运行测试与覆盖率门禁（低于 fail_under 即失败）
         run: |
-          coverage run -m pytest -q
+          set +e
+          coverage run -m pytest -q --tb=short 2>&1 | tee /tmp/pytest.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            # 只看 exit code 无法排查：把失败摘要提成 annotation，UI 与 API 都可见
+            {
+              echo "::error title=pytest 失败::$(grep -E '^(FAILED|ERROR)' /tmp/pytest.log | head -20 | tr '\n' ' | ')"
+              echo '---8<---'
+              sed -n '/short test summary/,$p' /tmp/pytest.log | head -40
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$code"
+          fi
+          # coverage report 会读 .coveragerc 的 fail_under 并在低于阈值时退出非零
           coverage report -m
 
       - name: 导出覆盖率报告供文档引用

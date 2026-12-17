@@ -103,24 +103,24 @@ def _parse_iso(ts: str, *, on_anomaly=None, sha: str = "") -> datetime:
     """解析 `%aI`（形如 2026-05-01T12:34:56+08:00）。一条脏时间戳不该中断整轮扫描。
 
     git 允许作者时区写出非法值：`psf/requests` 里真实存在
-    `2011-09-08T02:38:50+518:00`（偏移必须在 ±23:59 内），`fromisoformat` 直接拒绝，
-    曾让一次 6497 条的扫描整体中断。现按"丢弃偏移、保留墙上时间记为 UTC"处理，
-    并通过 `on_anomaly` 上报以便统计条数；连日期部分都解析不了的仍然抛错，
-    不静默伪造时间。
+    `2011-09-08T02:38:50+518:00`（偏移必须在 ±23:59 内）。
+
+    **偏移合法性必须自己判定，不能交给 `fromisoformat`**：Python 3.12 会把
+    `+05:99` 静默归一化成 `+06:39`，而 3.11 直接抛错——同一份数据在两个版本上
+    会算出不同时间，CI 矩阵里就是随机失败。这里统一为：偏移越界就丢弃偏移、
+    保留墙上时间并按 UTC 记录，同时通过 `on_anomaly` 上报原值与 sha 以便统计；
+    连日期部分都解析不了的仍然抛错，不静默伪造时间。
     """
-    try:
-        return datetime.fromisoformat(ts)
-    except ValueError:
-        pass
     m = _OFFSET.search(ts)
     if m and (int(m.group(2)) > 23 or int(m.group(3)) > 59):
         if on_anomaly:
             on_anomaly("invalid-offset", f"{sha[:8]} {ts}")
-        try:
-            return datetime.fromisoformat(ts[: m.start()]).replace(tzinfo=timezone.utc)
-        except ValueError:
-            pass
-    raise ValueError(f"无法解析提交时间 {ts!r}（{sha[:8]}）")
+        ts = ts[: m.start()]
+    try:
+        parsed = datetime.fromisoformat(ts)
+    except ValueError as exc:
+        raise ValueError(f"无法解析提交时间 {ts!r}（{sha[:8]}）") from exc
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
 _NUMSTAT = re.compile(r"^(?P<added>-|\d+)\t(?P<deleted>-|\d+)\t(?P<path>.+)$")

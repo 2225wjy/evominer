@@ -197,12 +197,16 @@ def test_invalid_three_digit_offset_degrades_and_reports_sha():
     assert seen == [("invalid-offset", f"5e6ecdad 2011-09-08T02:38:50+518:00")]
 
 
-def test_out_of_range_minutes_follow_gits_own_normalisation():
-    """`+05:99` 不降级：fromisoformat 把它归一化成 +06:39（5*60+99 分钟），
-    而 git 自己也是这么解释作者时区的。只有 Python 直接拒绝的写法
-    （如三位小时 "+518:00"）才走降级分支。"""
-    parsed = _parse_iso("2020-01-01T00:00:00+05:99")
-    assert parsed.utcoffset() == timedelta(hours=6, minutes=39)
+def test_out_of_range_minutes_degrade_identically_on_every_version():
+    """CI 矩阵真实翻车点：Python 3.12 把 `+05:99` 静默归一化成 `+06:39`，
+    3.11 则直接抛错。同一份数据在两个版本算出不同时间，测试就会随机失败。
+    因此偏移合法性由我们自己判定，两个越界分支必须给出同样的结果。"""
+    seen: list[tuple[str, str]] = []
+    parsed = _parse_iso("2020-01-01T00:00:00+05:99",
+                        on_anomaly=lambda k, d: seen.append((k, d)))
+    assert parsed.utcoffset() == timedelta(0)
+    assert parsed.hour == 0, "墙上时间必须保留，不能按解释器版本偏移 6 小时"
+    assert [k for k, _ in seen] == ["invalid-offset"]
 
 
 def test_hopeless_value_raises_instead_of_inventing_a_date():
