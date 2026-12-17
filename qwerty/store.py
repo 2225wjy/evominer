@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .types import CandidateFunction, CommitFact, IssueRecord, Qwerty
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS commit_fact (
     parent_count  INTEGER NOT NULL,
     added         INTEGER NOT NULL,
     deleted       INTEGER NOT NULL,
+    bugfix_strong INTEGER NOT NULL DEFAULT 0,
+    bugfix_rules  TEXT,
     PRIMARY KEY (project, sha)
 );
 
@@ -166,8 +168,9 @@ class QwertyStore:
             self.conn.executemany(
                 """
                 INSERT INTO commit_fact (sha, project, author, ts, ts_iso, message,
-                                    is_bugfix, is_merge, parent_count, added, deleted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                    is_bugfix, is_merge, parent_count, added, deleted,
+                                    bugfix_strong, bugfix_rules)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (project, sha) DO UPDATE SET
                     author = excluded.author,
                     ts = excluded.ts,
@@ -177,12 +180,15 @@ class QwertyStore:
                     is_merge = excluded.is_merge,
                     parent_count = excluded.parent_count,
                     added = excluded.added,
-                    deleted = excluded.deleted
+                    deleted = excluded.deleted,
+                    bugfix_strong = excluded.bugfix_strong,
+                    bugfix_rules = excluded.bugfix_rules
                 """,
                 [
                     (
                         r.sha, r.project, r.author, _epoch(r.ts), _iso(r.ts), r.message,
                         int(r.is_bugfix), int(r.is_merge), r.parent_count, r.added, r.deleted,
+                        int(r.bugfix_strong), ",".join(r.bugfix_rules) or None,
                     )
                     for r in rows
                 ],
@@ -237,6 +243,44 @@ class QwertyStore:
                 ],
             )
         return len(rows)
+
+    def set_issue_body_langs(self, project: str, issue_no: int, langs: tuple[str, ...]) -> None:
+        """只更新渲染层特征，不动 API 已知字段。
+
+        空元组也要写入（存空串而非 NULL），否则无法区分"没解析过"和"解析过但没有代码块"。
+        """
+        with self.conn:
+            self.conn.execute(
+                "UPDATE issue SET body_langs = ? WHERE project = ? AND issue_no = ?",
+                (",".join(langs), project, issue_no),
+            )
+
+    def start_run(self, run_id: str, *, tool_versions: dict[str, str] | None = None,
+                  notes: str = "") -> None:
+        """记录一次分析的来源。报告里的每个数字都应能回溯到某个 run_id。"""
+        import json
+
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO analysis_run (run_id, started_at, tool_versions, notes)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT (run_id) DO UPDATE SET
+                    started_at = excluded.started_at,
+                    tool_versions = excluded.tool_versions,
+                    notes = excluded.notes
+                """,
+                (run_id, _epoch(datetime.now(timezone.utc)),
+                 json.dumps(tool_versions or {}, ensure_ascii=False), notes),
+            )
+
+    def finish_run(self, run_id: str, *, coverage_pct: float | None = None) -> None:
+        with self.conn:
+            self.conn.execute(
+                "UPDATE analysis_run SET finished_at = ?, coverage_pct = COALESCE(?, coverage_pct) "
+                "WHERE run_id = ?",
+                (_epoch(datetime.now(timezone.utc)), coverage_pct, run_id),
+            )
 
     # ---------- M2/M3/M4 写入（M1 只负责建表） ----------
 

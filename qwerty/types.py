@@ -33,6 +33,10 @@ class CommitFact:
     files: tuple[tuple[str, int, int], ...] = ()
     is_merge: bool = False
     parent_count: int = 1
+    # 判定审计：报告要同时给"仅强规则"与"含裸 fix 弱规则"两个口径，
+    # 并且要能抽样人工复核精确率，所以规则名必须落库，不能只留一个布尔。
+    bugfix_strong: bool = False
+    bugfix_rules: tuple[str, ...] = ()
 
     @property
     def churn(self) -> int:

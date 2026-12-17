@@ -18,6 +18,24 @@
 | `qwerty.contracts` | 契约注入与符号执行挖 bug | icontract, crosshair-tool, z3-solver |
 | `qwerty.quality` | 覆盖率度量、关系代数分析、实证报告 | coverage, coddpiece, pytest, jupyter |
 
+## 当前进度
+
+| 模块 | 状态 | 说明 |
+|------|------|------|
+| 接口冻结 / 存证库 | **已合入 main** | schema v2，13 个用例 |
+| M1 演化挖掘 | **已合入 main** | 125 个用例，三项目真实数据已入库 |
+| M2 结构分析 | 待开工 | 空包，可直接调 `qwerty.mining.metrics` |
+| M3 契约与符号执行 | 待开工 | 靶点建议见 `reports/metrics_jinja.md` |
+| M4 质量保障与报告 | 待开工 | CI 门禁已就位（`fail_under=80`，实测 86%） |
+
+M1 的方法、实测结论与踩坑记录见 **[docs/M1_实现说明.md](docs/M1_实现说明.md)**。
+本地已克隆三个目标项目后即可复现全部数字：
+
+```bash
+python -m qwerty.mining commits --project jinja --repo data/repos/jinja
+python -m qwerty.mining metrics --project jinja --md reports/metrics_jinja.md
+```
+
 ## 环境要求
 
 **Python ≥ 3.10**（`coddpiece` 元数据硬性要求；用 3.9 会让整条 `pip install` 在解析阶段失败，

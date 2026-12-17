@@ -1,0 +1,119 @@
+name: CI
+
+# 课程按 commit 与协作记录计分，CI 常绿是"每次提交都可运行"最直接的证据。
+# 阈值写在 .coveragerc 的 fail_under 里，coverage report 会自动执行，无需额外步骤。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 与 docs/分工方案.md §7 的统一口径一致；3.9 会被 coddpiece 拒装
+        python-version: ["3.11", "3.12"]
+    env:
+      # 测试全部离线（联网路径由假 transport 覆盖），这里只为 issues 子命令预留
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 graphviz（lolviz 渲染的硬前置，pip 装不到）
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 校验 dot 可用（避免 lolviz 只在 import 时成功）
+        run: dot -version
+
+      - name: 运行测试与覆盖率门禁（低于 fail_under 即失败）
+        run: |
+          set +e
+          coverage run -m pytest -q --tb=short 2>&1 | tee /tmp/pytest.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            # 上一次的 grep 版诊断抓不到内容（失败输出里没有 FAILED 行），
+            # 而 step summary 与日志都要登录才能看。直接把日志尾部编码成
+            # ::error:: annotation：匿名 API 就能读到，队友也一眼看到原因。
+            tail="$(tail -25 /tmp/pytest.log | sed -e 's/%/%25/g' -e 's/:/%3A/g' -e 's/$/%0A/' | tr -d '\n')"
+            echo "::error title=测试失败 (exit $code)::$tail"
+            exit "$code"
+          fi
+          # coverage report 会读 .coveragerc 的 fail_under 并在低于阈值时退出非零
+          # 先把总百分比提成 notice annotation：日志要登录才能看，annotation 不用
+          set +e
+          report="$(coverage report -m)"
+          cov=$?
+          set -e
+          pct=$(printf '%s\n' "$report" | awk '/^TOTAL/ {print $NF}')
+          echo "::notice title=覆盖率 (Python ${{ matrix.python-version }})::${pct:-未知} (门禁退出码 $cov)"
+          printf '%s\n' "$report" | tail -5 >> "$GITHUB_STEP_SUMMARY"
+          exit "$cov"
+
+      - name: 导出覆盖率报告供文档引用
+        if: always()
+        run: coverage xml -o reports/coverage.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-py${{ matrix.python-version }}
+          path: |
+            reports/coverage.xml
+            .coverage
+          retention-days: 14
+
+  smoke:
+    # 不联网跑一遍完整流水线：合成仓库 → 扫描 → 存证 → 指标。
+    # 目的是证明队友 clone 下来就能跑出东西，而不只是单测通过。
+    name: 端到端冒烟（不联网）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4 GitPython pytest coverage
+      - name: 造一个小仓库并跑 M1 全链路
+        run: |
+          set -e
+          git init -q -b main /tmp/smoke && cd /tmp/smoke
+          git config user.name smoke && git config user.email s@e.com
+          printf 'def f():\n    return 1\n' > a.py && git add -A && git commit -qm "Add module"
+          printf 'def f():\n    return 2\n' > a.py && git commit -qam "Fix crash on empty input"
+          cd "$GITHUB_WORKSPACE"
+          python -m qwerty.mining --db /tmp/qwerty.db commits --project acme/smoke --repo /tmp/smoke
+          python -m qwerty.mining --db /tmp/qwerty.db metrics --project acme/smoke
+          python -m qwerty.mining rules --out /tmp/rules.md
+          test -s /tmp/rules.md
+
+      - name: 校验 qwerty 命名落点存在（课程硬性要求）
+        run: |
+          grep -q "class QwertyStore" qwerty/store.py
+          grep -q "^class Qwerty" qwerty/types.py
+          python -c "
+          from qwerty.store import QwertyStore
+          with QwertyStore('/tmp/naming.db') as s:
+              s.conn.execute(\"INSERT INTO meta (key,value) VALUES ('probe','qwerty')\")
+          print('qwerty 数据库名与实体类校验通过')
+          "
