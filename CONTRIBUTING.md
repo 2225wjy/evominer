@@ -5,7 +5,10 @@
 
 ## 分支
 
-- `main` 受保护，只接受 PR 合并，禁止直接 push。
+- **`main` 目前尚未开启分支保护。** 组长请在 Settings → Branches → "Add classic branch protection rule"
+  中针对 `main` 勾选 **Disable force pushes** 与 **Do not allow branch deletions**。开启后普通
+  `git push origin main` 仍然允许，只是没人能 force push 冲掉同学的提交历史——而历史直接等于平时分。
+  不要勾选 require PR / require approvals，两周内会把人卡住。
 - 每人一条长期功能分支：
   - `feat/m1-evolution`（成员1）
   - `feat/m2-structure`（成员2）
@@ -44,7 +47,8 @@ Refs #14
 
 互审配对：**成员1 ↔ 成员2**，**成员3 ↔ 成员4**。
 
-- PR 必须由 reviewer 批准才能合并，review 意见留在 PR 评论中（这是协作的直接证据）。
+- PR 必须由 reviewer 批准才能合并（**组内约定，GitHub 侧未做强制校验**），review 意见留在 PR 评论中——
+  这是"团队协作"最直接的证据，助教看得到。
 - PR 描述包含：改动动机、测试方式、遗留风险。
 - 每个模块至少开 6 个 issue，commit 用 `Refs #N` 关联。
 
