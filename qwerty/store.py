@@ -1,0 +1,351 @@
+"""`qwerty` 存证库：SQLite 之上的唯一写入入口。
+
+数据库文件名即课程要求中"数据库名称设置为 qwerty"的落点。
+
+设计要点：
+- 时间统一以 UTC epoch 秒（INTEGER）存储，另存一份 ISO 文本便于人读。
+  直接存带时区的 ISO 字符串会让 `MAX(ts)`、分桶统计在跨时区提交上排序错误。
+- 所有写入都是 upsert，重跑同一个仓库不会产生重复行。
+- schema 有版本号，`SCHEMA_VERSION` 与 `meta` 表不一致时直接报错而不是静默改表。
+"""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .types import CandidateFunction, CommitFact, IssueRecord, Qwerty
+
+SCHEMA_VERSION = 1
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS commit_fact (
+    sha           TEXT    NOT NULL,
+    project       TEXT    NOT NULL,
+    author        TEXT    NOT NULL,
+    ts            INTEGER NOT NULL,
+    ts_iso        TEXT    NOT NULL,
+    message       TEXT    NOT NULL,
+    is_bugfix     INTEGER NOT NULL,
+    is_merge      INTEGER NOT NULL,
+    parent_count  INTEGER NOT NULL,
+    added         INTEGER NOT NULL,
+    deleted       INTEGER NOT NULL,
+    PRIMARY KEY (project, sha)
+);
+
+CREATE TABLE IF NOT EXISTS commit_file (
+    sha          TEXT NOT NULL,
+    project      TEXT NOT NULL,
+    path         TEXT NOT NULL,
+    added        INTEGER NOT NULL,
+    deleted      INTEGER NOT NULL,
+    renamed_from TEXT,
+    PRIMARY KEY (project, sha, path)
+);
+
+CREATE TABLE IF NOT EXISTS issue (
+    project    TEXT    NOT NULL,
+    issue_no   INTEGER NOT NULL,
+    title      TEXT    NOT NULL,
+    state      TEXT    NOT NULL,
+    is_bug     INTEGER NOT NULL,
+    opened_at  INTEGER NOT NULL,
+    closed_at  INTEGER,
+    labels     TEXT    NOT NULL,
+    body       TEXT    NOT NULL,
+    closing_pr INTEGER,
+    body_langs TEXT,
+    PRIMARY KEY (project, issue_no)
+);
+
+CREATE TABLE IF NOT EXISTS candidate_function (
+    project     TEXT NOT NULL,
+    path        TEXT NOT NULL,
+    func_name   TEXT NOT NULL,
+    lineno      INTEGER NOT NULL,
+    metrics_json TEXT NOT NULL,
+    score       REAL NOT NULL,
+    PRIMARY KEY (project, path, func_name, lineno)
+);
+
+CREATE TABLE IF NOT EXISTS qwerty_finding (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id         TEXT NOT NULL,
+    project        TEXT NOT NULL,
+    func_name      TEXT NOT NULL,
+    contract_src   TEXT NOT NULL,
+    counterexample TEXT NOT NULL,
+    verdict        TEXT NOT NULL,
+    confidence     TEXT NOT NULL,
+    upstream_issue TEXT,
+    created_at     INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS analysis_run (
+    run_id        TEXT PRIMARY KEY,
+    started_at    INTEGER NOT NULL,
+    finished_at   INTEGER,
+    tool_versions TEXT,
+    coverage_pct  REAL,
+    notes         TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ix_commit_project_ts ON commit_fact (project, ts);
+CREATE INDEX IF NOT EXISTS ix_commit_bugfix ON commit_fact (project, is_bugfix);
+CREATE INDEX IF NOT EXISTS ix_cf_path ON commit_file (project, path);
+CREATE INDEX IF NOT EXISTS ix_issue_bug ON issue (project, is_bug);
+CREATE INDEX IF NOT EXISTS ix_finding_project ON qwerty_finding (project, verdict);
+"""
+
+
+def _epoch(dt: datetime) -> int:
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int(dt.timestamp())
+
+
+def _iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if dt.tzinfo \
+        else dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class QwertyStore:
+    """四个模块共用的存证库连接。"""
+
+    def __init__(self, path: str | os.PathLike[str] = "data/qwerty.db") -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(self.path)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA synchronous=NORMAL")
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        self._ensure_schema()
+
+    # ---------- 生命周期 ----------
+
+    def _ensure_schema(self) -> None:
+        with self.conn:
+            self.conn.executescript(_SCHEMA)
+            row = self.conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+            if row is None:
+                self.conn.execute(
+                    "INSERT INTO meta (key, value) VALUES ('schema_version', ?)",
+                    (str(SCHEMA_VERSION),),
+                )
+            elif int(row["value"]) != SCHEMA_VERSION:
+                raise sqlite3.DatabaseError(
+                    f"{self.path} 的 schema 版本为 {row['value']}，代码期望 {SCHEMA_VERSION}；"
+                    "删库重跑或走迁移，不要静默改表"
+                )
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def __enter__(self) -> "QwertyStore":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    # ---------- M1 写入 ----------
+
+    def commit_facts(self, rows: list[CommitFact]) -> int:
+        """写入提交与逐文件变更，返回提交数。"""
+        if not rows:
+            return 0
+        with self.conn:
+            self.conn.executemany(
+                """
+                INSERT INTO commit_fact (sha, project, author, ts, ts_iso, message,
+                                    is_bugfix, is_merge, parent_count, added, deleted)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (project, sha) DO UPDATE SET
+                    author = excluded.author,
+                    ts = excluded.ts,
+                    ts_iso = excluded.ts_iso,
+                    message = excluded.message,
+                    is_bugfix = excluded.is_bugfix,
+                    is_merge = excluded.is_merge,
+                    parent_count = excluded.parent_count,
+                    added = excluded.added,
+                    deleted = excluded.deleted
+                """,
+                [
+                    (
+                        r.sha, r.project, r.author, _epoch(r.ts), _iso(r.ts), r.message,
+                        int(r.is_bugfix), int(r.is_merge), r.parent_count, r.added, r.deleted,
+                    )
+                    for r in rows
+                ],
+            )
+            file_rows = [
+                (f.sha, f.project, path, added, deleted, renamed)
+                for f in rows
+                for path, added, deleted, renamed in _expand_files(f.files)
+            ]
+            if file_rows:
+                self.conn.executemany(
+                    """
+                    INSERT INTO commit_file (sha, project, path, added, deleted, renamed_from)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (project, sha, path) DO UPDATE SET
+                        added = excluded.added,
+                        deleted = excluded.deleted,
+                        renamed_from = excluded.renamed_from
+                    """,
+                    file_rows,
+                )
+        return len(rows)
+
+    def issue_records(self, rows: list[IssueRecord]) -> int:
+        if not rows:
+            return 0
+        with self.conn:
+            self.conn.executemany(
+                """
+                INSERT INTO issue (project, issue_no, title, state, is_bug, opened_at,
+                                   closed_at, labels, body, closing_pr, body_langs)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (project, issue_no) DO UPDATE SET
+                    title = excluded.title,
+                    state = excluded.state,
+                    is_bug = excluded.is_bug,
+                    opened_at = excluded.opened_at,
+                    closed_at = excluded.closed_at,
+                    labels = excluded.labels,
+                    body = excluded.body,
+                    closing_pr = COALESCE(excluded.closing_pr, issue.closing_pr),
+                    body_langs = COALESCE(excluded.body_langs, issue.body_langs)
+                """,
+                [
+                    (
+                        r.project, r.issue_no, r.title, r.state, int(r.is_bug), _epoch(r.opened_at),
+                        _epoch(r.closed_at) if r.closed_at else None,
+                        ",".join(r.labels), r.body,
+                        r.closing_pr, ",".join(r.body_langs) if r.body_langs else None,
+                    )
+                    for r in rows
+                ],
+            )
+        return len(rows)
+
+    # ---------- M2/M3/M4 写入（M1 只负责建表） ----------
+
+    def candidate_functions(self, rows: list[CandidateFunction]) -> int:
+        if not rows:
+            return 0
+        import json
+
+        with self.conn:
+            self.conn.executemany(
+                """
+                INSERT INTO candidate_function (project, path, func_name, lineno, metrics_json, score)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (project, path, func_name, lineno) DO UPDATE SET
+                    metrics_json = excluded.metrics_json,
+                    score = excluded.score
+                """,
+                [
+                    (
+                        r.project, r.path, r.func_name, r.lineno,
+                        json.dumps({
+                            "cyclomatic": r.cyclomatic, "max_depth": r.max_depth,
+                            "has_type_hints": r.has_type_hints, "pattern_hits": list(r.pattern_hits),
+                            "executed_at_runtime": r.executed_at_runtime,
+                        }),
+                        r.score,
+                    )
+                    for r in rows
+                ],
+            )
+        return len(rows)
+
+    def add_finding(self, f: Qwerty) -> int:
+        with self.conn:
+            cur = self.conn.execute(
+                """
+                INSERT INTO qwerty_finding (run_id, project, func_name, contract_src,
+                                            counterexample, verdict, confidence,
+                                            upstream_issue, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    f.run_id, f.project, f.func_name, f.contract_src, f.counterexample,
+                    f.verdict, f.confidence, f.upstream_issue, _epoch(f.created_at),
+                ),
+            )
+            return int(cur.lastrowid or 0)
+
+    # ---------- 读取 ----------
+
+    def hotspots(self, project: str, top_n: int = 50) -> list[tuple[str, int]]:
+        """变更热点：返回 [(path, churn)]，M2 用它给候选函数加权。
+
+        排除 merge 提交，否则一次大分支合并会把热点文件排名整个顶上去。
+        """
+        rows = self.conn.execute(
+            """
+            SELECT cf.path AS path, SUM(cf.added + cf.deleted) AS churn
+            FROM commit_file cf
+            JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+            WHERE cf.project = ? AND c.is_merge = 0
+            GROUP BY cf.path
+            ORDER BY churn DESC
+            LIMIT ?
+            """,
+            (project, top_n),
+        ).fetchall()
+        return [(r["path"], int(r["churn"])) for r in rows]
+
+    def counts(self, project: str) -> dict[str, int]:
+        r = self.conn.execute(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM commit_fact WHERE project = ?) AS commits,
+                (SELECT COUNT(*) FROM commit_fact WHERE project = ? AND is_bugfix = 1) AS bugfix_commits,
+                (SELECT COUNT(*) FROM commit_fact WHERE project = ? AND is_merge = 1) AS merge_commits,
+                (SELECT COUNT(*) FROM commit_file WHERE project = ?) AS commit_files,
+                (SELECT COUNT(DISTINCT path) FROM commit_file WHERE project = ?) AS touched_files,
+                (SELECT COUNT(DISTINCT author) FROM commit_fact WHERE project = ?) AS authors,
+                (SELECT COUNT(*) FROM issue WHERE project = ?) AS issues
+            """,
+            (project,) * 7,
+        ).fetchone()
+        return {k: int(r[k]) for k in r.keys()}
+
+    def findings(self, run_id: str | None = None) -> list[Qwerty]:
+        if run_id is None:
+            rows = self.conn.execute("SELECT * FROM qwerty_finding").fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT * FROM qwerty_finding WHERE run_id = ?", (run_id,)
+            ).fetchall()
+        return [
+            Qwerty(
+                run_id=r["run_id"], project=r["project"], func_name=r["func_name"],
+                contract_src=r["contract_src"], counterexample=r["counterexample"],
+                verdict=r["verdict"], confidence=r["confidence"],
+                upstream_issue=r["upstream_issue"],
+                created_at=datetime.fromtimestamp(r["created_at"], tz=timezone.utc),
+            )
+            for r in rows
+        ]
+
+
+def _expand_files(files):
+    """把 (path, added, deleted) 或 (path, added, deleted, renamed_from) 归一化成 4 元组。"""
+    for item in files:
+        if len(item) == 3:
+            path, added, deleted = item
+            yield (path, added, deleted, None)
+        else:
+            yield item
