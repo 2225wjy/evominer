@@ -57,7 +57,15 @@ jobs:
             exit "$code"
           fi
           # coverage report 会读 .coveragerc 的 fail_under 并在低于阈值时退出非零
-          coverage report -m
+          # 先把总百分比提成 notice annotation：日志要登录才能看，annotation 不用
+          set +e
+          report="$(coverage report -m)"
+          cov=$?
+          set -e
+          pct=$(printf '%s\n' "$report" | awk '/^TOTAL/ {print $NF}')
+          echo "::notice title=覆盖率 (Python ${{ matrix.python-version }})::${pct:-未知} (门禁退出码 $cov)"
+          printf '%s\n' "$report" | tail -5 >> "$GITHUB_STEP_SUMMARY"
+          exit "$cov"
 
       - name: 导出覆盖率报告供文档引用
         if: always()
