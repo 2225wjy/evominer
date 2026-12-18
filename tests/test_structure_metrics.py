@@ -209,3 +209,9 @@ def test_analyze_module_output_order_is_stable_source_order():
     first = [m.func_name for m in analyze_module(ast.parse(src))]
     second = [m.func_name for m in analyze_module(ast.parse(src))]
     assert first == second == ["a", "b", "c"]
+
+
+def test_end_lineno_spans_whole_function():
+    m = _one("def f(x):\n    y = x + 1\n    return y\n")
+    assert m.lineno == 1
+    assert m.end_lineno == 3
