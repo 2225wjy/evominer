@@ -107,6 +107,15 @@ CREATE INDEX IF NOT EXISTS ix_issue_bug ON issue (project, is_bug);
 CREATE INDEX IF NOT EXISTS ix_finding_project ON qwerty_finding (project, verdict);
 """
 
+# churn 类查询共用的路径归并片段。`temp.path_alias` 由 `prepare_path_alias()` 装载，
+# 只存在于当前连接、不落盘，所以 SCHEMA_VERSION 不用动（版本不匹配会直接抛错，
+# 加表就得连带迁移已入库的 15012 条提交，代价完全不划算）。
+# metrics 里三处 churn 查询复用这两个常量，避免四处各写一遍归并口径然后慢慢走偏。
+CANON_PATH_SQL = "COALESCE(pa.canonical, cf.path)"
+ALIAS_JOIN_SQL = (
+    "LEFT JOIN temp.path_alias pa ON pa.project = cf.project AND pa.path = cf.path"
+)
+
 
 def _epoch(dt: datetime) -> int:
     if dt.tzinfo is None:
@@ -211,6 +220,32 @@ class QwertyStore:
                     file_rows,
                 )
         return len(rows)
+
+    def set_renamed_from(self, project: str, edges) -> int:
+        """把重命名边写回 `commit_file.renamed_from`，返回真正更新到的行数。
+
+        `--no-renames` 采集下，一次重命名在 numstat 里是"删旧 + 增新"两行；这里给
+        **新路径那一行**标注它来自哪个旧路径，与列名语义一致。旧路径的行保持 NULL
+        ——它的历史 churn 由 `path_aliases()` 反向归并到当前路径。
+
+        走事后 UPDATE 而不是让 `scan_history` 直接产出四元组：后者要重跑全量历史
+        扫描（三个项目共 15012 条提交），前者能把已入库的数据就地修正，而且
+        `renames` 子命令可以独立重跑。
+
+        返回值小于边数说明有边指向未被采集的提交（`scan_renames` 的过滤参数与
+        `scan_history` 不一致），调用方应当把这个差值打出来，否则会静默丢边。
+        """
+        edges = list(edges)
+        if not edges:
+            return 0
+        before = self.conn.total_changes
+        with self.conn:
+            self.conn.executemany(
+                "UPDATE commit_file SET renamed_from = ? "
+                "WHERE project = ? AND sha = ? AND path = ?",
+                [(e.old, project, e.sha, e.new) for e in edges],
+            )
+        return self.conn.total_changes - before
 
     def issue_records(self, rows: list[IssueRecord]) -> int:
         if not rows:
@@ -331,19 +366,109 @@ class QwertyStore:
 
     # ---------- 读取 ----------
 
-    def hotspots(self, project: str, top_n: int = 50) -> list[tuple[str, int]]:
+    def path_aliases(self, project: str) -> dict[str, str]:
+        """历史路径 → 当前路径 的归并映射，只含确实被改名过的路径。
+
+        边取自 `commit_file.renamed_from`（`renamed_from → path`）。项目可能来回
+        改名——jinja 同时有 `src/jinja/x → src/jinja2/x` 和它的反向边——所以用
+        并查集而不是传递闭包，天然免疫环。
+
+        代表元取组内 `MAX(commit_fact.ts)` 最大的路径，即"最近还被改过的那个名字"。
+        这样不需要读工作树就能确定当前身份（`data/repos/*` 可能只有 .git 没有检出），
+        文件整体被删除时退化为它最后使用的路径，同样是诚实的答案。
+        """
+        edges = self.conn.execute(
+            "SELECT DISTINCT renamed_from AS old, path AS new FROM commit_file "
+            "WHERE project = ? AND renamed_from IS NOT NULL AND renamed_from <> ''",
+            (project,),
+        ).fetchall()
+        if not edges:
+            return {}
+
+        last_ts = {
+            r["path"]: r["last_ts"]
+            for r in self.conn.execute(
+                "SELECT cf.path AS path, MAX(c.ts) AS last_ts FROM commit_file cf "
+                "JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha "
+                "WHERE cf.project = ? GROUP BY cf.path",
+                (project,),
+            )
+        }
+
+        parent: dict[str, str] = {}
+
+        def find(node: str) -> str:
+            parent.setdefault(node, node)
+            root = node
+            while parent[root] != root:
+                root = parent[root]
+            while parent[node] != root:          # 路径压缩
+                parent[node], node = root, parent[node]
+            return root
+
+        def union(a: str, b: str) -> None:
+            ra, rb = find(a), find(b)
+            if ra == rb:
+                return
+            # 把"最近提交较旧"的根挂到"较新"的根下面，代表元即当前路径。
+            # 同 ts 时用路径字典序兜底，保证结果与边的读入顺序无关（可复现）。
+            if (last_ts.get(ra, -1), ra) >= (last_ts.get(rb, -1), rb):
+                parent[rb] = ra
+            else:
+                parent[ra] = rb
+
+        for e in edges:
+            union(e["old"], e["new"])
+
+        return {node: find(node) for node in list(parent) if node != find(node)}
+
+    def prepare_path_alias(self, project: str) -> bool:
+        """把 `path_aliases()` 装进 `temp.path_alias`，返回是否存在别名。
+
+        用 SQLite 临时表而不是把行搬回 Python 聚合：四处 churn 查询都带
+        `COUNT(DISTINCT sha)`、`HAVING`、`LIMIT`，在 SQL 里一次算完既省事也不会把
+        分组口径写歪。临时表按 (project, path) 主键、只覆盖本项目的行，因此不会
+        串到别的项目；它不落盘，所以冻结的 schema 一个字节都没动。
+        """
+        self.conn.execute(
+            "CREATE TEMP TABLE IF NOT EXISTS path_alias ("
+            "project TEXT NOT NULL, path TEXT NOT NULL, canonical TEXT NOT NULL, "
+            "PRIMARY KEY (project, path))"
+        )
+        alias = self.path_aliases(project)
+        with self.conn:
+            self.conn.execute("DELETE FROM temp.path_alias WHERE project = ?", (project,))
+            if alias:
+                self.conn.executemany(
+                    "INSERT INTO temp.path_alias (project, path, canonical) VALUES (?, ?, ?)",
+                    [(project, old, new) for old, new in alias.items()],
+                )
+        return bool(alias)
+
+    def hotspots(self, project: str, top_n: int = 50, *,
+                 fold_renames: bool = True) -> list[tuple[str, int]]:
         """变更热点：返回 [(path, churn)]，M2 用它给候选函数加权。
 
         排除 merge 提交，否则一次大分支合并会把热点文件排名整个顶上去。
+
+        `fold_renames=True`（默认）先把重命名前后的路径归并到当前路径再聚合，
+        否则被移动过的文件 churn 会被切碎、热点榜还会混入工作树里已不存在的
+        死路径（jinja 实测前 20 里占 10 条）。传 False 得到旧的按历史路径切碎
+        的口径——两者差值可以直接写进报告，量化重命名对 churn 统计的影响。
         """
+        if fold_renames:
+            self.prepare_path_alias(project)
+        key = CANON_PATH_SQL if fold_renames else "cf.path"
+        join = ALIAS_JOIN_SQL if fold_renames else ""
         rows = self.conn.execute(
-            """
-            SELECT cf.path AS path, SUM(cf.added + cf.deleted) AS churn
+            f"""
+            SELECT {key} AS path, SUM(cf.added + cf.deleted) AS churn
             FROM commit_file cf
             JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+            {join}
             WHERE cf.project = ? AND c.is_merge = 0
-            GROUP BY cf.path
-            ORDER BY churn DESC
+            GROUP BY {key}
+            ORDER BY churn DESC, path ASC
             LIMIT ?
             """,
             (project, top_n),

@@ -31,12 +31,36 @@
       "bugfix_share": 0.0
     },
     {
-      "path": "requests/models.py",
-      "churn": 12111,
-      "commits": 718,
-      "bugfix_commits": 111,
-      "authors": 203,
-      "bugfix_share": 0.15459610027855153
+      "path": "src/requests/models.py",
+      "churn": 13609,
+      "commits": 735,
+      "bugfix_commits": 114,
+      "authors": 208,
+      "bugfix_share": 0.15510204081632653
+    },
+    {
+      "path": "requests/packages/chardet/mbcssm.py",
+      "churn": 6746,
+      "commits": 10,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "src/requests/utils.py",
+      "churn": 6567,
+      "commits": 290,
+      "bugfix_commits": 41,
+      "authors": 113,
+      "bugfix_share": 0.1413793103448276
+    },
+    {
+      "path": "src/requests/sessions.py",
+      "churn": 6328,
+      "commits": 347,
+      "bugfix_commits": 56,
+      "authors": 116,
+      "bugfix_share": 0.16138328530259366
     },
     {
       "path": "requests/packages/idna/idnadata.py",
@@ -47,20 +71,12 @@
       "bugfix_share": 0.0
     },
     {
-      "path": "requests/sessions.py",
-      "churn": 5144,
-      "commits": 336,
-      "bugfix_commits": 55,
-      "authors": 110,
-      "bugfix_share": 0.1636904761904762
-    },
-    {
-      "path": "requests/utils.py",
-      "churn": 5132,
-      "commits": 272,
-      "bugfix_commits": 36,
-      "authors": 107,
-      "bugfix_share": 0.1323529411764706
+      "path": "requests/packages/chardet/big5freq.py",
+      "churn": 5570,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
     },
     {
       "path": "requests/packages/urllib3/connectionpool.py",
@@ -71,9 +87,9 @@
       "bugfix_share": 0.05714285714285714
     },
     {
-      "path": "requests/packages/chardet/mbcssm.py",
-      "churn": 4538,
-      "commits": 8,
+      "path": "requests/packages/chardet/langcyrillicmodel.py",
+      "churn": 4038,
+      "commits": 9,
       "bugfix_commits": 0,
       "authors": 4,
       "bugfix_share": 0.0
@@ -87,137 +103,121 @@
       "bugfix_share": 0.08333333333333333
     },
     {
-      "path": "requests/packages/chardet/big5freq.py",
-      "churn": 3702,
-      "commits": 6,
-      "bugfix_commits": 0,
-      "authors": 4,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/packages/chardet/langcyrillicmodel.py",
-      "churn": 2718,
-      "commits": 7,
-      "bugfix_commits": 0,
-      "authors": 4,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/adapters.py",
-      "churn": 2502,
-      "commits": 153,
-      "bugfix_commits": 24,
-      "authors": 54,
-      "bugfix_share": 0.1568627450980392
-    },
-    {
       "path": "requests/packages/chardet/euckrfreq.py",
-      "churn": 2394,
-      "commits": 6,
+      "churn": 3586,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "src/requests/adapters.py",
+      "churn": 3540,
+      "commits": 170,
+      "bugfix_commits": 25,
+      "authors": 60,
+      "bugfix_share": 0.14705882352941177
+    },
+    {
+      "path": "requests/packages/chardet/hebrewprober.py",
+      "churn": 3474,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "requests/packages/chardet/jisfreq.py",
+      "churn": 3430,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "requests/packages/chardet/jpcntx.py",
+      "churn": 3416,
+      "commits": 11,
       "bugfix_commits": 0,
       "authors": 4,
       "bugfix_share": 0.0
     },
     {
       "path": "requests/packages/chardet/euctwfreq.py",
-      "churn": 2386,
-      "commits": 6,
+      "churn": 3256,
+      "commits": 8,
       "bugfix_commits": 0,
       "authors": 4,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/packages/chardet/hebrewprober.py",
-      "churn": 2346,
-      "commits": 7,
-      "bugfix_commits": 0,
-      "authors": 4,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/auth.py",
-      "churn": 2318,
-      "commits": 119,
-      "bugfix_commits": 16,
-      "authors": 50,
-      "bugfix_share": 0.13445378151260504
-    },
-    {
-      "path": "requests/packages/chardet/jisfreq.py",
-      "churn": 2278,
-      "commits": 6,
-      "bugfix_commits": 0,
-      "authors": 4,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/packages/charade/mbcssm.py",
-      "churn": 2208,
-      "commits": 4,
-      "bugfix_commits": 0,
-      "authors": 2,
-      "bugfix_share": 0.0
-    },
-    {
-      "path": "requests/packages/urllib3/response.py",
-      "churn": 2113,
-      "commits": 43,
-      "bugfix_commits": 0,
-      "authors": 13,
       "bugfix_share": 0.0
     },
     {
       "path": "requests/packages/chardet/escsm.py",
-      "churn": 2056,
-      "commits": 7,
+      "churn": 3020,
+      "commits": 8,
       "bugfix_commits": 0,
       "authors": 4,
       "bugfix_share": 0.0
     },
     {
-      "path": "requests/structures.py",
-      "churn": 2052,
-      "commits": 42,
-      "bugfix_commits": 4,
-      "authors": 21,
-      "bugfix_share": 0.09523809523809523
+      "path": "requests/packages/chardet/gb2312freq.py",
+      "churn": 2844,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "requests/packages/chardet/langbulgarianmodel.py",
+      "churn": 2832,
+      "commits": 8,
+      "bugfix_commits": 0,
+      "authors": 4,
+      "bugfix_share": 0.0
+    },
+    {
+      "path": "src/requests/auth.py",
+      "churn": 2766,
+      "commits": 123,
+      "bugfix_commits": 16,
+      "authors": 51,
+      "bugfix_share": 0.13008130081300814
     }
   ],
   "recurring": [
     {
-      "path": "requests/models.py",
-      "bugfix_commits": 111,
-      "months": 49,
+      "path": "src/requests/models.py",
+      "bugfix_commits": 114,
+      "months": 51,
       "first_bug": "2011-05-22",
-      "last_bug": "2022-06-29",
-      "fixers": 62
+      "last_bug": "2026-06-08",
+      "fixers": 64
     },
     {
-      "path": "requests/sessions.py",
-      "bugfix_commits": 55,
-      "months": 30,
+      "path": "src/requests/sessions.py",
+      "bugfix_commits": 56,
+      "months": 31,
       "first_bug": "2012-04-13",
-      "last_bug": "2022-02-25",
+      "last_bug": "2026-05-13",
       "fixers": 32
     },
     {
-      "path": "requests/utils.py",
-      "bugfix_commits": 36,
-      "months": 29,
+      "path": "src/requests/utils.py",
+      "bugfix_commits": 41,
+      "months": 34,
       "first_bug": "2011-08-30",
-      "last_bug": "2022-01-04",
-      "fixers": 28
+      "last_bug": "2026-03-30",
+      "fixers": 31
     },
     {
-      "path": "requests/adapters.py",
-      "bugfix_commits": 24,
-      "months": 14,
+      "path": "src/requests/adapters.py",
+      "bugfix_commits": 25,
+      "months": 15,
       "first_bug": "2012-12-17",
-      "last_bug": "2021-08-27",
+      "last_bug": "2025-06-13",
       "fixers": 16
     },
     {
-      "path": "requests/auth.py",
+      "path": "src/requests/auth.py",
       "bugfix_commits": 16,
       "months": 14,
       "first_bug": "2011-10-23",
@@ -225,7 +225,7 @@
       "fixers": 14
     },
     {
-      "path": "requests/api.py",
+      "path": "src/requests/api.py",
       "bugfix_commits": 14,
       "months": 12,
       "first_bug": "2011-08-17",
@@ -241,7 +241,7 @@
       "fixers": 4
     },
     {
-      "path": "requests/__init__.py",
+      "path": "src/requests/__init__.py",
       "bugfix_commits": 8,
       "months": 6,
       "first_bug": "2013-10-05",
@@ -249,7 +249,7 @@
       "fixers": 5
     },
     {
-      "path": "requests/compat.py",
+      "path": "src/requests/compat.py",
       "bugfix_commits": 6,
       "months": 6,
       "first_bug": "2012-09-03",
@@ -257,20 +257,12 @@
       "fixers": 5
     },
     {
-      "path": "requests/cookies.py",
+      "path": "src/requests/cookies.py",
       "bugfix_commits": 5,
       "months": 5,
       "first_bug": "2012-04-25",
       "last_bug": "2013-12-18",
       "fixers": 5
-    },
-    {
-      "path": "src/requests/utils.py",
-      "bugfix_commits": 5,
-      "months": 5,
-      "first_bug": "2022-12-07",
-      "last_bug": "2026-03-30",
-      "fixers": 4
     },
     {
       "path": "requests/packages/urllib3/connectionpool.py",
@@ -281,7 +273,23 @@
       "fixers": 3
     },
     {
-      "path": "requests/status_codes.py",
+      "path": "setup.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2012-06-04",
+      "last_bug": "2023-01-19",
+      "fixers": 4
+    },
+    {
+      "path": "src/requests/exceptions.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2017-05-27",
+      "last_bug": "2024-01-31",
+      "fixers": 4
+    },
+    {
+      "path": "src/requests/status_codes.py",
       "bugfix_commits": 4,
       "months": 4,
       "first_bug": "2011-08-16",
@@ -289,19 +297,11 @@
       "fixers": 4
     },
     {
-      "path": "requests/structures.py",
+      "path": "src/requests/structures.py",
       "bugfix_commits": 4,
       "months": 4,
       "first_bug": "2012-09-03",
       "last_bug": "2017-05-03",
-      "fixers": 4
-    },
-    {
-      "path": "setup.py",
-      "bugfix_commits": 4,
-      "months": 4,
-      "first_bug": "2012-06-04",
-      "last_bug": "2023-01-19",
       "fixers": 4
     }
   ],
@@ -315,12 +315,36 @@
       "age_days": 224.7
     },
     {
-      "path": "requests/models.py",
+      "path": "src/requests/models.py",
       "first_ts": 1305397302,
-      "last_ts": 1691963173,
-      "commits": 718,
-      "churn": 12111,
-      "age_days": 4474.1
+      "last_ts": 1781019959,
+      "commits": 735,
+      "churn": 13609,
+      "age_days": 5504.9
+    },
+    {
+      "path": "requests/packages/chardet/mbcssm.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 10,
+      "churn": 6746,
+      "age_days": 1793.3
+    },
+    {
+      "path": "src/requests/utils.py",
+      "first_ts": 1313558629,
+      "last_ts": 1780940006,
+      "commits": 290,
+      "churn": 6567,
+      "age_days": 5409.5
+    },
+    {
+      "path": "src/requests/sessions.py",
+      "first_ts": 1313438486,
+      "last_ts": 1780940006,
+      "commits": 347,
+      "churn": 6328,
+      "age_days": 5410.9
     },
     {
       "path": "requests/packages/idna/idnadata.py",
@@ -331,20 +355,12 @@
       "age_days": 224.7
     },
     {
-      "path": "requests/sessions.py",
-      "first_ts": 1313547303,
-      "last_ts": 1691963173,
-      "commits": 336,
-      "churn": 5144,
-      "age_days": 4379.8
-    },
-    {
-      "path": "requests/utils.py",
-      "first_ts": 1313558629,
-      "last_ts": 1691963173,
-      "commits": 272,
-      "churn": 5132,
-      "age_days": 4379.7
+      "path": "requests/packages/chardet/big5freq.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 8,
+      "churn": 5570,
+      "age_days": 1793.3
     },
     {
       "path": "requests/packages/urllib3/connectionpool.py",
@@ -355,11 +371,11 @@
       "age_days": 2078.6
     },
     {
-      "path": "requests/packages/chardet/mbcssm.py",
+      "path": "requests/packages/chardet/langcyrillicmodel.py",
       "first_ts": 1340913219,
       "last_ts": 1495853088,
-      "commits": 8,
-      "churn": 4538,
+      "commits": 9,
+      "churn": 4038,
       "age_days": 1793.3
     },
     {
@@ -371,100 +387,84 @@
       "age_days": 248.1
     },
     {
-      "path": "requests/packages/chardet/big5freq.py",
-      "first_ts": 1340913219,
-      "last_ts": 1495853088,
-      "commits": 6,
-      "churn": 3702,
-      "age_days": 1793.3
-    },
-    {
-      "path": "requests/packages/chardet/langcyrillicmodel.py",
-      "first_ts": 1340913219,
-      "last_ts": 1495853088,
-      "commits": 7,
-      "churn": 2718,
-      "age_days": 1793.3
-    },
-    {
-      "path": "requests/adapters.py",
-      "first_ts": 1355564028,
-      "last_ts": 1691963173,
-      "commits": 153,
-      "churn": 2502,
-      "age_days": 3893.5
-    },
-    {
       "path": "requests/packages/chardet/euckrfreq.py",
       "first_ts": 1340913219,
       "last_ts": 1495853088,
-      "commits": 6,
-      "churn": 2394,
+      "commits": 8,
+      "churn": 3586,
+      "age_days": 1793.3
+    },
+    {
+      "path": "src/requests/adapters.py",
+      "first_ts": 1355564028,
+      "last_ts": 1780940006,
+      "commits": 170,
+      "churn": 3540,
+      "age_days": 4923.3
+    },
+    {
+      "path": "requests/packages/chardet/hebrewprober.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 8,
+      "churn": 3474,
+      "age_days": 1793.3
+    },
+    {
+      "path": "requests/packages/chardet/jisfreq.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 8,
+      "churn": 3430,
+      "age_days": 1793.3
+    },
+    {
+      "path": "requests/packages/chardet/jpcntx.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 11,
+      "churn": 3416,
       "age_days": 1793.3
     },
     {
       "path": "requests/packages/chardet/euctwfreq.py",
       "first_ts": 1340913219,
       "last_ts": 1495853088,
-      "commits": 6,
-      "churn": 2386,
+      "commits": 8,
+      "churn": 3256,
       "age_days": 1793.3
-    },
-    {
-      "path": "requests/packages/chardet/hebrewprober.py",
-      "first_ts": 1340913219,
-      "last_ts": 1495853088,
-      "commits": 7,
-      "churn": 2346,
-      "age_days": 1793.3
-    },
-    {
-      "path": "requests/auth.py",
-      "first_ts": 1319381764,
-      "last_ts": 1691963173,
-      "commits": 119,
-      "churn": 2318,
-      "age_days": 4312.3
-    },
-    {
-      "path": "requests/packages/chardet/jisfreq.py",
-      "first_ts": 1340913219,
-      "last_ts": 1495853088,
-      "commits": 6,
-      "churn": 2278,
-      "age_days": 1793.3
-    },
-    {
-      "path": "requests/packages/charade/mbcssm.py",
-      "first_ts": 1354206542,
-      "last_ts": 1387377732,
-      "commits": 4,
-      "churn": 2208,
-      "age_days": 383.9
-    },
-    {
-      "path": "requests/packages/urllib3/response.py",
-      "first_ts": 1316981114,
-      "last_ts": 1495896597,
-      "commits": 43,
-      "churn": 2113,
-      "age_days": 2070.8
     },
     {
       "path": "requests/packages/chardet/escsm.py",
       "first_ts": 1340913219,
       "last_ts": 1495853088,
-      "commits": 7,
-      "churn": 2056,
+      "commits": 8,
+      "churn": 3020,
       "age_days": 1793.3
     },
     {
-      "path": "requests/structures.py",
-      "first_ts": 1302904810,
-      "last_ts": 1691963173,
-      "commits": 42,
-      "churn": 2052,
-      "age_days": 4503.0
+      "path": "requests/packages/chardet/gb2312freq.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 8,
+      "churn": 2844,
+      "age_days": 1793.3
+    },
+    {
+      "path": "requests/packages/chardet/langbulgarianmodel.py",
+      "first_ts": 1340913219,
+      "last_ts": 1495853088,
+      "commits": 8,
+      "churn": 2832,
+      "age_days": 1793.3
+    },
+    {
+      "path": "src/requests/auth.py",
+      "first_ts": 1319381764,
+      "last_ts": 1780940006,
+      "commits": 123,
+      "churn": 2766,
+      "age_days": 5342.1
     }
   ],
   "coupling": [
@@ -2035,8 +2035,8 @@
     "available": true,
     "high_churn_files": 50,
     "low_churn_files": 50,
-    "high_bugfix_share": 0.11400153022188217,
-    "low_bugfix_share": 0.03056768558951965,
-    "ratio": 3.7294786315444313
+    "high_bugfix_share": 0.10515463917525773,
+    "low_bugfix_share": 0.028314028314028315,
+    "ratio": 3.713870665417057
   }
 }

@@ -24,19 +24,35 @@
   "hotspots": [
     {
       "path": "src/flask/app.py",
-      "churn": 10202,
-      "commits": 141,
-      "bugfix_commits": 10,
-      "authors": 31,
-      "bugfix_share": 0.07092198581560284
+      "churn": 22888,
+      "commits": 506,
+      "bugfix_commits": 68,
+      "authors": 139,
+      "bugfix_share": 0.13438735177865613
     },
     {
-      "path": "flask/app.py",
-      "churn": 8823,
-      "commits": 355,
-      "bugfix_commits": 57,
-      "authors": 108,
-      "bugfix_share": 0.16056338028169015
+      "path": "src/flask/helpers.py",
+      "churn": 7673,
+      "commits": 294,
+      "bugfix_commits": 36,
+      "authors": 86,
+      "bugfix_share": 0.12244897959183673
+    },
+    {
+      "path": "src/flask/cli.py",
+      "churn": 6775,
+      "commits": 185,
+      "bugfix_commits": 18,
+      "authors": 61,
+      "bugfix_share": 0.0972972972972973
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "churn": 5200,
+      "commits": 118,
+      "bugfix_commits": 23,
+      "authors": 42,
+      "bugfix_share": 0.19491525423728814
     },
     {
       "path": "flask.py",
@@ -47,23 +63,15 @@
       "bugfix_share": 0.21153846153846154
     },
     {
-      "path": "flask/cli.py",
-      "churn": 4190,
-      "commits": 118,
-      "bugfix_commits": 14,
-      "authors": 45,
-      "bugfix_share": 0.11864406779661017
+      "path": "src/flask/sansio/scaffold.py",
+      "churn": 4090,
+      "commits": 56,
+      "bugfix_commits": 3,
+      "authors": 18,
+      "bugfix_share": 0.05357142857142857
     },
     {
-      "path": "flask/helpers.py",
-      "churn": 4091,
-      "commits": 205,
-      "bugfix_commits": 33,
-      "authors": 67,
-      "bugfix_share": 0.16097560975609757
-    },
-    {
-      "path": "flask/testsuite/basic.py",
+      "path": "tests/test_basic.py",
       "churn": 3899,
       "commits": 62,
       "bugfix_commits": 14,
@@ -71,47 +79,31 @@
       "bugfix_share": 0.22580645161290322
     },
     {
-      "path": "src/flask/sansio/app.py",
-      "churn": 3863,
-      "commits": 21,
-      "bugfix_commits": 2,
-      "authors": 6,
-      "bugfix_share": 0.09523809523809523
+      "path": "src/flask/json/__init__.py",
+      "churn": 3415,
+      "commits": 78,
+      "bugfix_commits": 7,
+      "authors": 33,
+      "bugfix_share": 0.08974358974358974
     },
     {
-      "path": "src/flask/helpers.py",
-      "churn": 3582,
-      "commits": 90,
-      "bugfix_commits": 3,
-      "authors": 22,
-      "bugfix_share": 0.03333333333333333
-    },
-    {
-      "path": "src/flask/scaffold.py",
-      "churn": 3026,
-      "commits": 48,
-      "bugfix_commits": 2,
-      "authors": 17,
-      "bugfix_share": 0.041666666666666664
-    },
-    {
-      "path": "src/flask/blueprints.py",
-      "churn": 2746,
-      "commits": 61,
+      "path": "src/flask/ctx.py",
+      "churn": 3053,
+      "commits": 114,
       "bugfix_commits": 12,
-      "authors": 17,
-      "bugfix_share": 0.19672131147540983
+      "authors": 29,
+      "bugfix_share": 0.10526315789473684
     },
     {
-      "path": "src/flask/cli.py",
-      "churn": 2585,
-      "commits": 68,
-      "bugfix_commits": 4,
-      "authors": 18,
-      "bugfix_share": 0.058823529411764705
+      "path": "src/flask/sessions.py",
+      "churn": 2670,
+      "commits": 93,
+      "bugfix_commits": 3,
+      "authors": 30,
+      "bugfix_share": 0.03225806451612903
     },
     {
-      "path": "flask/testsuite/blueprints.py",
+      "path": "tests/test_blueprints.py",
       "churn": 1928,
       "commits": 27,
       "bugfix_commits": 6,
@@ -119,15 +111,31 @@
       "bugfix_share": 0.2222222222222222
     },
     {
-      "path": "flask/sessions.py",
-      "churn": 1828,
-      "commits": 58,
-      "bugfix_commits": 3,
-      "authors": 23,
-      "bugfix_share": 0.05172413793103448
+      "path": "src/flask/wrappers.py",
+      "churn": 1926,
+      "commits": 103,
+      "bugfix_commits": 7,
+      "authors": 34,
+      "bugfix_share": 0.06796116504854369
     },
     {
-      "path": "flask/testsuite/helpers.py",
+      "path": "src/flask/testing.py",
+      "churn": 1897,
+      "commits": 87,
+      "bugfix_commits": 12,
+      "authors": 25,
+      "bugfix_share": 0.13793103448275862
+    },
+    {
+      "path": "src/flask/config.py",
+      "churn": 1751,
+      "commits": 69,
+      "bugfix_commits": 5,
+      "authors": 26,
+      "bugfix_share": 0.07246376811594203
+    },
+    {
+      "path": "tests/test_helpers.py",
       "churn": 1700,
       "commits": 55,
       "bugfix_commits": 7,
@@ -135,70 +143,70 @@
       "bugfix_share": 0.12727272727272726
     },
     {
-      "path": "src/flask/ctx.py",
-      "churn": 1669,
-      "commits": 44,
+      "path": "src/flask/json/tag.py",
+      "churn": 1327,
+      "commits": 21,
+      "bugfix_commits": 2,
+      "authors": 4,
+      "bugfix_share": 0.09523809523809523
+    },
+    {
+      "path": "scripts/flaskext_tester.py",
+      "churn": 1250,
+      "commits": 8,
+      "bugfix_commits": 1,
+      "authors": 8,
+      "bugfix_share": 0.125
+    },
+    {
+      "path": "src/flask/templating.py",
+      "churn": 1208,
+      "commits": 61,
+      "bugfix_commits": 6,
+      "authors": 19,
+      "bugfix_share": 0.09836065573770492
+    },
+    {
+      "path": "src/flask/__init__.py",
+      "churn": 1022,
+      "commits": 157,
+      "bugfix_commits": 6,
+      "authors": 19,
+      "bugfix_share": 0.03821656050955414
+    },
+    {
+      "path": "tests/test_config.py",
+      "churn": 952,
+      "commits": 23,
       "bugfix_commits": 3,
       "authors": 8,
-      "bugfix_share": 0.06818181818181818
-    },
-    {
-      "path": "src/flask/json/__init__.py",
-      "churn": 1644,
-      "commits": 28,
-      "bugfix_commits": 2,
-      "authors": 9,
-      "bugfix_share": 0.07142857142857142
-    },
-    {
-      "path": "flask/blueprints.py",
-      "churn": 1504,
-      "commits": 55,
-      "bugfix_commits": 11,
-      "authors": 25,
-      "bugfix_share": 0.2
-    },
-    {
-      "path": "flask/wrappers.py",
-      "churn": 1473,
-      "commits": 80,
-      "bugfix_commits": 4,
-      "authors": 30,
-      "bugfix_share": 0.05
-    },
-    {
-      "path": "flask/ctx.py",
-      "churn": 1384,
-      "commits": 71,
-      "bugfix_commits": 9,
-      "authors": 22,
-      "bugfix_share": 0.1267605633802817
-    },
-    {
-      "path": "src/flask/sansio/scaffold.py",
-      "churn": 1064,
-      "commits": 9,
-      "bugfix_commits": 1,
-      "authors": 3,
-      "bugfix_share": 0.1111111111111111
+      "bugfix_share": 0.13043478260869565
     }
   ],
   "recurring": [
     {
-      "path": "flask/app.py",
-      "bugfix_commits": 57,
-      "months": 37,
+      "path": "src/flask/app.py",
+      "bugfix_commits": 68,
+      "months": 46,
       "first_bug": "2010-07-06",
-      "last_bug": "2019-05-31",
-      "fixers": 30
+      "last_bug": "2026-10-07",
+      "fixers": 35
     },
     {
-      "path": "flask/helpers.py",
-      "bugfix_commits": 33,
-      "months": 25,
+      "path": "src/flask/helpers.py",
+      "bugfix_commits": 36,
+      "months": 28,
       "first_bug": "2010-07-04",
-      "last_bug": "2019-07-01",
-      "fixers": 15
+      "last_bug": "2024-08-06",
+      "fixers": 17
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "bugfix_commits": 23,
+      "months": 15,
+      "first_bug": "2011-07-06",
+      "last_bug": "2024-08-06",
+      "fixers": 13
     },
     {
       "path": "flask.py",
@@ -209,15 +217,15 @@
       "fixers": 2
     },
     {
-      "path": "flask/cli.py",
-      "bugfix_commits": 14,
-      "months": 11,
+      "path": "src/flask/cli.py",
+      "bugfix_commits": 18,
+      "months": 15,
       "first_bug": "2014-04-28",
-      "last_bug": "2019-05-31",
-      "fixers": 14
+      "last_bug": "2024-08-06",
+      "fixers": 18
     },
     {
-      "path": "flask/testsuite/basic.py",
+      "path": "tests/test_basic.py",
       "bugfix_commits": 14,
       "months": 11,
       "first_bug": "2011-08-26",
@@ -225,44 +233,20 @@
       "fixers": 7
     },
     {
-      "path": "src/flask/blueprints.py",
+      "path": "src/flask/ctx.py",
       "bugfix_commits": 12,
-      "months": 5,
-      "first_bug": "2020-08-23",
-      "last_bug": "2024-08-06",
-      "fixers": 6
-    },
-    {
-      "path": "flask/blueprints.py",
-      "bugfix_commits": 11,
-      "months": 10,
-      "first_bug": "2011-07-06",
-      "last_bug": "2018-05-01",
+      "months": 11,
+      "first_bug": "2010-07-17",
+      "last_bug": "2022-07-25",
       "fixers": 7
     },
     {
-      "path": "src/flask/app.py",
-      "bugfix_commits": 10,
-      "months": 8,
-      "first_bug": "2021-04-11",
-      "last_bug": "2026-10-07",
-      "fixers": 6
-    },
-    {
-      "path": "flask/ctx.py",
-      "bugfix_commits": 9,
-      "months": 8,
-      "first_bug": "2010-07-17",
-      "last_bug": "2018-11-12",
-      "fixers": 5
-    },
-    {
-      "path": "flask/testing.py",
-      "bugfix_commits": 9,
-      "months": 7,
+      "path": "src/flask/testing.py",
+      "bugfix_commits": 12,
+      "months": 10,
       "first_bug": "2011-09-24",
-      "last_bug": "2019-05-31",
-      "fixers": 6
+      "last_bug": "2026-07-14",
+      "fixers": 9
     },
     {
       "path": "setup.py",
@@ -273,7 +257,23 @@
       "fixers": 4
     },
     {
-      "path": "flask/testsuite/helpers.py",
+      "path": "src/flask/wrappers.py",
+      "bugfix_commits": 7,
+      "months": 7,
+      "first_bug": "2011-06-27",
+      "last_bug": "2024-08-06",
+      "fixers": 5
+    },
+    {
+      "path": "src/flask/json/__init__.py",
+      "bugfix_commits": 7,
+      "months": 6,
+      "first_bug": "2012-10-17",
+      "last_bug": "2022-04-12",
+      "fixers": 5
+    },
+    {
+      "path": "tests/test_helpers.py",
       "bugfix_commits": 7,
       "months": 4,
       "first_bug": "2011-08-26",
@@ -281,7 +281,15 @@
       "fixers": 2
     },
     {
-      "path": "flask/_compat.py",
+      "path": "src/flask/__init__.py",
+      "bugfix_commits": 6,
+      "months": 6,
+      "first_bug": "2010-07-04",
+      "last_bug": "2023-04-25",
+      "fixers": 3
+    },
+    {
+      "path": "src/flask/_compat.py",
       "bugfix_commits": 6,
       "months": 6,
       "first_bug": "2013-05-30",
@@ -289,7 +297,7 @@
       "fixers": 6
     },
     {
-      "path": "flask/templating.py",
+      "path": "src/flask/templating.py",
       "bugfix_commits": 6,
       "months": 5,
       "first_bug": "2010-07-06",
@@ -297,7 +305,7 @@
       "fixers": 3
     },
     {
-      "path": "flask/testsuite/blueprints.py",
+      "path": "tests/test_blueprints.py",
       "bugfix_commits": 6,
       "months": 4,
       "first_bug": "2011-08-26",
@@ -305,15 +313,23 @@
       "fixers": 3
     },
     {
-      "path": "flask/__init__.py",
+      "path": "src/flask/config.py",
       "bugfix_commits": 5,
       "months": 5,
-      "first_bug": "2010-07-04",
-      "last_bug": "2018-02-08",
-      "fixers": 2
+      "first_bug": "2012-03-01",
+      "last_bug": "2022-08-14",
+      "fixers": 5
     },
     {
-      "path": "flask/testsuite/templating.py",
+      "path": "src/flask/views.py",
+      "bugfix_commits": 5,
+      "months": 5,
+      "first_bug": "2011-09-14",
+      "last_bug": "2024-08-06",
+      "fixers": 5
+    },
+    {
+      "path": "tests/test_templating.py",
       "bugfix_commits": 5,
       "months": 5,
       "first_bug": "2011-08-26",
@@ -329,7 +345,7 @@
       "fixers": 3
     },
     {
-      "path": "flask/testsuite/testing.py",
+      "path": "tests/test_testing.py",
       "bugfix_commits": 5,
       "months": 3,
       "first_bug": "2011-08-26",
@@ -337,62 +353,54 @@
       "fixers": 2
     },
     {
-      "path": "flask/config.py",
+      "path": "src/flask/globals.py",
       "bugfix_commits": 4,
       "months": 4,
-      "first_bug": "2012-03-01",
-      "last_bug": "2018-02-08",
-      "fixers": 4
-    },
-    {
-      "path": "flask/views.py",
-      "bugfix_commits": 4,
-      "months": 4,
-      "first_bug": "2011-09-14",
-      "last_bug": "2018-02-08",
-      "fixers": 4
-    },
-    {
-      "path": "flask/wrappers.py",
-      "bugfix_commits": 4,
-      "months": 4,
-      "first_bug": "2011-06-27",
-      "last_bug": "2019-05-31",
-      "fixers": 3
-    },
-    {
-      "path": "src/flask/cli.py",
-      "bugfix_commits": 4,
-      "months": 4,
-      "first_bug": "2021-06-22",
-      "last_bug": "2024-08-06",
-      "fixers": 4
-    },
-    {
-      "path": "flask/json.py",
-      "bugfix_commits": 4,
-      "months": 3,
-      "first_bug": "2012-10-17",
-      "last_bug": "2016-06-15",
+      "first_bug": "2010-08-07",
+      "last_bug": "2021-05-13",
       "fixers": 2
+    },
+    {
+      "path": "src/flask/logging.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2011-05-24",
+      "last_bug": "2019-08-09",
+      "fixers": 4
     }
   ],
   "ages": [
     {
       "path": "src/flask/app.py",
-      "first_ts": 1559401225,
+      "first_ts": 1278094858,
       "last_ts": 1793372603,
-      "commits": 141,
-      "churn": 10202,
-      "age_days": 2708.0
+      "commits": 506,
+      "churn": 22888,
+      "age_days": 5963.9
     },
     {
-      "path": "flask/app.py",
+      "path": "src/flask/helpers.py",
       "first_ts": 1278094858,
-      "last_ts": 1561584740,
-      "commits": 355,
-      "churn": 8823,
-      "age_days": 3281.1
+      "last_ts": 1791380834,
+      "commits": 294,
+      "churn": 7673,
+      "age_days": 5940.8
+    },
+    {
+      "path": "src/flask/cli.py",
+      "first_ts": 1398684383,
+      "last_ts": 1791380834,
+      "commits": 185,
+      "churn": 6775,
+      "age_days": 4545.1
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "first_ts": 1306677298,
+      "last_ts": 1755631787,
+      "commits": 118,
+      "churn": 5200,
+      "age_days": 5196.2
     },
     {
       "path": "flask.py",
@@ -403,23 +411,15 @@
       "age_days": 88.9
     },
     {
-      "path": "flask/cli.py",
-      "first_ts": 1398684383,
-      "last_ts": 1562159063,
-      "commits": 118,
-      "churn": 4190,
-      "age_days": 1892.1
+      "path": "src/flask/sansio/scaffold.py",
+      "first_ts": 1594065266,
+      "last_ts": 1786479318,
+      "commits": 56,
+      "churn": 4090,
+      "age_days": 2227.0
     },
     {
-      "path": "flask/helpers.py",
-      "first_ts": 1278094858,
-      "last_ts": 1561990983,
-      "commits": 205,
-      "churn": 4091,
-      "age_days": 3285.8
-    },
-    {
-      "path": "flask/testsuite/basic.py",
+      "path": "tests/test_basic.py",
       "first_ts": 1314354086,
       "last_ts": 1436916039,
       "commits": 62,
@@ -427,47 +427,31 @@
       "age_days": 1418.5
     },
     {
-      "path": "src/flask/sansio/app.py",
-      "first_ts": 1686397344,
-      "last_ts": 1791381774,
-      "commits": 21,
-      "churn": 3863,
-      "age_days": 1215.1
+      "path": "src/flask/json/__init__.py",
+      "first_ts": 1349645508,
+      "last_ts": 1757713923,
+      "commits": 78,
+      "churn": 3415,
+      "age_days": 4723.0
     },
     {
-      "path": "src/flask/helpers.py",
-      "first_ts": 1559401225,
+      "path": "src/flask/ctx.py",
+      "first_ts": 1278094858,
+      "last_ts": 1777691843,
+      "commits": 114,
+      "churn": 3053,
+      "age_days": 5782.4
+    },
+    {
+      "path": "src/flask/sessions.py",
+      "first_ts": 1310034325,
       "last_ts": 1791380834,
-      "commits": 90,
-      "churn": 3582,
-      "age_days": 2684.9
+      "commits": 93,
+      "churn": 2670,
+      "age_days": 5571.1
     },
     {
-      "path": "src/flask/scaffold.py",
-      "first_ts": 1594065266,
-      "last_ts": 1686397344,
-      "commits": 48,
-      "churn": 3026,
-      "age_days": 1068.7
-    },
-    {
-      "path": "src/flask/blueprints.py",
-      "first_ts": 1559401225,
-      "last_ts": 1722984375,
-      "commits": 61,
-      "churn": 2746,
-      "age_days": 1893.3
-    },
-    {
-      "path": "src/flask/cli.py",
-      "first_ts": 1559401225,
-      "last_ts": 1791380834,
-      "commits": 68,
-      "churn": 2585,
-      "age_days": 2684.9
-    },
-    {
-      "path": "flask/testsuite/blueprints.py",
+      "path": "tests/test_blueprints.py",
       "first_ts": 1314354086,
       "last_ts": 1409514501,
       "commits": 27,
@@ -475,15 +459,31 @@
       "age_days": 1101.4
     },
     {
-      "path": "flask/sessions.py",
-      "first_ts": 1310034325,
-      "last_ts": 1561234149,
-      "commits": 58,
-      "churn": 1828,
-      "age_days": 2907.4
+      "path": "src/flask/wrappers.py",
+      "first_ts": 1278094858,
+      "last_ts": 1793371534,
+      "commits": 103,
+      "churn": 1926,
+      "age_days": 5963.9
     },
     {
-      "path": "flask/testsuite/helpers.py",
+      "path": "src/flask/testing.py",
+      "first_ts": 1278318678,
+      "last_ts": 1784040058,
+      "commits": 87,
+      "churn": 1897,
+      "age_days": 5853.3
+    },
+    {
+      "path": "src/flask/config.py",
+      "first_ts": 1278094858,
+      "last_ts": 1730402926,
+      "commits": 69,
+      "churn": 1751,
+      "age_days": 5235.0
+    },
+    {
+      "path": "tests/test_helpers.py",
       "first_ts": 1314354086,
       "last_ts": 1409514501,
       "commits": 55,
@@ -491,52 +491,44 @@
       "age_days": 1101.4
     },
     {
-      "path": "src/flask/ctx.py",
-      "first_ts": 1551045297,
-      "last_ts": 1777691843,
-      "commits": 44,
-      "churn": 1669,
-      "age_days": 2623.2
+      "path": "src/flask/json/tag.py",
+      "first_ts": 1496382443,
+      "last_ts": 1712510680,
+      "commits": 21,
+      "churn": 1327,
+      "age_days": 2501.5
     },
     {
-      "path": "src/flask/json/__init__.py",
-      "first_ts": 1559401225,
-      "last_ts": 1757713923,
-      "commits": 28,
-      "churn": 1644,
-      "age_days": 2295.3
+      "path": "scripts/flaskext_tester.py",
+      "first_ts": 1314354086,
+      "last_ts": 1518015374,
+      "commits": 8,
+      "churn": 1250,
+      "age_days": 2357.2
     },
     {
-      "path": "flask/blueprints.py",
-      "first_ts": 1306677298,
-      "last_ts": 1561234149,
-      "commits": 55,
-      "churn": 1504,
-      "age_days": 2946.3
+      "path": "src/flask/templating.py",
+      "first_ts": 1278244198,
+      "last_ts": 1771470174,
+      "commits": 61,
+      "churn": 1208,
+      "age_days": 5708.6
     },
     {
-      "path": "flask/wrappers.py",
+      "path": "src/flask/__init__.py",
       "first_ts": 1278094858,
-      "last_ts": 1561234149,
-      "commits": 80,
-      "churn": 1473,
-      "age_days": 3277.1
+      "last_ts": 1743287014,
+      "commits": 157,
+      "churn": 1022,
+      "age_days": 5384.2
     },
     {
-      "path": "flask/ctx.py",
-      "first_ts": 1278094858,
-      "last_ts": 1561234149,
-      "commits": 71,
-      "churn": 1384,
-      "age_days": 3277.1
-    },
-    {
-      "path": "src/flask/sansio/scaffold.py",
-      "first_ts": 1686397344,
-      "last_ts": 1786479318,
-      "commits": 9,
-      "churn": 1064,
-      "age_days": 1158.4
+      "path": "tests/test_config.py",
+      "first_ts": 1314354086,
+      "last_ts": 1409514501,
+      "commits": 23,
+      "churn": 952,
+      "age_days": 1101.4
     }
   ],
   "coupling": [
@@ -2201,10 +2193,10 @@
   ],
   "churn_vs_bugfix": {
     "available": true,
-    "high_churn_files": 42,
-    "low_churn_files": 43,
-    "high_bugfix_share": 0.11932773109243698,
-    "low_bugfix_share": 0.0975609756097561,
-    "ratio": 1.223109243697479
+    "high_churn_files": 29,
+    "low_churn_files": 30,
+    "high_bugfix_share": 0.11593640946103141,
+    "low_bugfix_share": 0.11834319526627218,
+    "ratio": 0.9796626599457154
   }
 }
