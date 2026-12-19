@@ -69,10 +69,93 @@ def repo_is_valid(repo_dir: Path | str) -> bool:
     return proc.returncode == 0
 
 
-def clone_if_absent(url: str, dest: Path | str, *, bare: bool = False) -> Path:
-    """按需克隆。已存在则直接复用 —— 全组重跑分析时不该重复下载几十 MB。"""
+@dataclass(frozen=True)
+class WorkingTreeStatus:
+    """工作树与 HEAD 的一致性快照。
+
+    `missing` 是 HEAD 里有、但在 index 或工作树中被删掉的条目数，
+    `sample` 取前几个路径供报错信息使用。
+    """
+
+    intact: bool
+    head_files: int
+    missing: int
+    sample: tuple[str, ...] = ()
+
+
+def working_tree_status(repo_dir: Path | str) -> WorkingTreeStatus:
+    """检查工作树是否完整（issue #34）。
+
+    `repo_is_valid` 只回答"这是不是一个 git 仓库"，不回答"文件还在不在"。实测
+    `data/repos/flask` 与 `requests` 的 index 和工作树被整个清空后它照样返回
+    True（HEAD 与对象库完好，5566/6497 条提交都能正常读出），于是
+    `clone_if_absent` 静默复用，M1 扫历史毫无异常，直到 M2 `rank()` 读源码文件
+    时**静默返回 0 个候选函数**才暴露。
+
+    用 `git status --porcelain` 而不是比对 `ls-files` 与 `ls-tree` 的条目数：
+    后者会漏判"只删工作树、index 完好"这一形态（实测此时 `ls-files` 仍返回全量）。
+    porcelain 的 XY 两列里 X=D 表示 index 删除、Y=D 表示工作树删除，两种都覆盖。
+    """
+    p = Path(repo_dir)
+    try:
+        head = _run_git(p, ["ls-tree", "-r", "--name-only", "HEAD"])
+    except GitError:
+        head = ""          # 尚无任何提交的空仓库，ls-tree HEAD 会失败
+    head_files = sum(1 for line in head.split("\n") if line.strip())
+
+    missing: list[str] = []
+    for line in _run_git(p, ["status", "--porcelain"]).split("\n"):
+        if len(line) > 3 and (line[0] == "D" or line[1] == "D"):
+            missing.append(line[3:].strip())
+    return WorkingTreeStatus(intact=not missing, head_files=head_files,
+                             missing=len(missing), sample=tuple(missing[:5]))
+
+
+def repair_working_tree(repo_dir: Path | str) -> int:
+    """用 HEAD 恢复 index 与工作树，返回恢复的条目数；本来就完整则返回 0。
+
+    会**丢弃本地未提交的改动**，因此绝不自动调用——只用于 `data/repos/*` 这类
+    可从上游重新克隆的分析副本。已在合成仓库上验证两种损坏形态都能恢复：
+    index 与工作树双清空（`ls-files` 0 → 全量）、以及仅工作树被删。
+    """
+    p = Path(repo_dir)
+    if not repo_is_valid(p):
+        raise GitError(f"{p} 不是有效的 git 仓库，无法修复")
+    before = working_tree_status(p)
+    if before.intact:
+        return 0
+    _run_git(p, ["restore", "--source=HEAD", "--staged", "--worktree", "."])
+    after = working_tree_status(p)
+    if not after.intact:
+        raise GitError(
+            f"{p} 修复后仍缺 {after.missing} 个条目（例 {', '.join(after.sample)}）；"
+            "对象库可能已损坏，删掉目录重新克隆"
+        )
+    return before.missing
+
+
+def clone_if_absent(url: str, dest: Path | str, *, bare: bool = False,
+                    repair: bool = False) -> Path:
+    """按需克隆。已存在则直接复用 —— 全组重跑分析时不该重复下载几十 MB。
+
+    复用前先检查工作树完整性（issue #34）：损坏时默认**抛错而不是静默返回**，
+    否则下游读源码的模块会拿到空结果却看不到任何报错。`repair=True` 表示授权
+    就地用 HEAD 恢复（会丢弃本地未提交改动）。`bare=True` 的仓库本来就没有
+    工作树，跳过检查。
+    """
     dest = Path(dest)
     if dest.exists() and repo_is_valid(dest):
+        if not bare:
+            st = working_tree_status(dest)
+            if not st.intact:
+                if not repair:
+                    raise GitError(
+                        f"{dest} 是有效 git 仓库（HEAD 含 {st.head_files} 个文件），"
+                        f"但工作树缺 {st.missing} 个条目（例 {', '.join(st.sample)}）。"
+                        "M1 扫 git 历史不受影响，但任何读源码文件的下游会静默拿到空结果。"
+                        f"修复：repair_working_tree('{dest}')，或调用时传 repair=True。"
+                    )
+                repair_working_tree(dest)
         return dest
     if dest.exists() and any(dest.iterdir()):
         raise GitError(f"{dest} 已存在但不是 git 仓库，拒绝覆盖")
