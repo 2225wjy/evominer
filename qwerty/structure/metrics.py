@@ -32,6 +32,7 @@ class FunctionMetrics:
     path: str
     func_name: str
     lineno: int
+    end_lineno: int
     params: int
     cyclomatic: int
     max_depth: int
@@ -137,6 +138,7 @@ def analyze_function(
         path=path,
         func_name=node.name,
         lineno=node.lineno,
+        end_lineno=getattr(node, "end_lineno", None) or node.lineno,
         params=params,
         cyclomatic=visitor.cyclomatic,
         max_depth=visitor.max_depth,
