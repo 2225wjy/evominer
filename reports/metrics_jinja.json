@@ -23,68 +23,100 @@
   },
   "hotspots": [
     {
-      "path": "jinja2/compiler.py",
-      "churn": 8181,
-      "commits": 248,
-      "bugfix_commits": 60,
-      "authors": 13,
-      "bugfix_share": 0.24193548387096775
-    },
-    {
       "path": "src/jinja2/compiler.py",
-      "churn": 8062,
-      "commits": 48,
-      "bugfix_commits": 3,
-      "authors": 16,
-      "bugfix_share": 0.0625
+      "churn": 19939,
+      "commits": 299,
+      "bugfix_commits": 65,
+      "authors": 27,
+      "bugfix_share": 0.21739130434782608
     },
     {
       "path": "src/jinja2/filters.py",
-      "churn": 6321,
-      "commits": 48,
-      "bugfix_commits": 2,
-      "authors": 19,
-      "bugfix_share": 0.041666666666666664
+      "churn": 17259,
+      "commits": 266,
+      "bugfix_commits": 43,
+      "authors": 77,
+      "bugfix_share": 0.16165413533834586
     },
     {
       "path": "src/jinja2/environment.py",
-      "churn": 6166,
-      "commits": 49,
-      "bugfix_commits": 3,
-      "authors": 13,
-      "bugfix_share": 0.061224489795918366
-    },
-    {
-      "path": "jinja2/filters.py",
-      "churn": 5658,
-      "commits": 163,
-      "bugfix_commits": 33,
-      "authors": 58,
-      "bugfix_share": 0.20245398773006135
-    },
-    {
-      "path": "jinja/translators/python.py",
-      "churn": 4766,
-      "commits": 72,
-      "bugfix_commits": 9,
-      "authors": 3,
-      "bugfix_share": 0.125
-    },
-    {
-      "path": "jinja2/environment.py",
-      "churn": 4724,
-      "commits": 195,
-      "bugfix_commits": 31,
-      "authors": 29,
-      "bugfix_share": 0.15897435897435896
+      "churn": 13636,
+      "commits": 245,
+      "bugfix_commits": 35,
+      "authors": 40,
+      "bugfix_share": 0.14285714285714285
     },
     {
       "path": "src/jinja2/runtime.py",
-      "churn": 4511,
-      "commits": 42,
-      "bugfix_commits": 2,
-      "authors": 12,
-      "bugfix_share": 0.047619047619047616
+      "churn": 10734,
+      "commits": 208,
+      "bugfix_commits": 35,
+      "authors": 34,
+      "bugfix_share": 0.16826923076923078
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "churn": 9973,
+      "commits": 151,
+      "bugfix_commits": 18,
+      "authors": 21,
+      "bugfix_share": 0.11920529801324503
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "churn": 9911,
+      "commits": 134,
+      "bugfix_commits": 19,
+      "authors": 24,
+      "bugfix_share": 0.1417910447761194
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "churn": 9350,
+      "commits": 120,
+      "bugfix_commits": 24,
+      "authors": 17,
+      "bugfix_share": 0.2
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "churn": 7902,
+      "commits": 160,
+      "bugfix_commits": 27,
+      "authors": 32,
+      "bugfix_share": 0.16875
+    },
+    {
+      "path": "jinja2/translators/python.py",
+      "churn": 6996,
+      "commits": 73,
+      "bugfix_commits": 9,
+      "authors": 3,
+      "bugfix_share": 0.1232876712328767
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "churn": 6681,
+      "commits": 102,
+      "bugfix_commits": 12,
+      "authors": 16,
+      "bugfix_share": 0.11764705882352941
+    },
+    {
+      "path": "src/jinja2/loaders.py",
+      "churn": 5418,
+      "commits": 92,
+      "bugfix_commits": 14,
+      "authors": 18,
+      "bugfix_share": 0.15217391304347827
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "churn": 4626,
+      "commits": 73,
+      "bugfix_commits": 9,
+      "authors": 18,
+      "bugfix_share": 0.1232876712328767
     },
     {
       "path": "jinja/parser.py",
@@ -95,150 +127,134 @@
       "bugfix_share": 0.17307692307692307
     },
     {
-      "path": "src/jinja2/nodes.py",
-      "churn": 4366,
-      "commits": 27,
-      "bugfix_commits": 1,
-      "authors": 8,
-      "bugfix_share": 0.037037037037037035
-    },
-    {
-      "path": "jinja2/runtime.py",
-      "churn": 4157,
-      "commits": 163,
-      "bugfix_commits": 31,
-      "authors": 23,
-      "bugfix_share": 0.1901840490797546
-    },
-    {
-      "path": "src/jinja2/parser.py",
-      "churn": 3982,
-      "commits": 25,
-      "bugfix_commits": 2,
-      "authors": 5,
-      "bugfix_share": 0.08
-    },
-    {
-      "path": "src/jinja/compiler.py",
-      "churn": 3696,
-      "commits": 6,
+      "path": "tests/test_lexnparse.py",
+      "churn": 3798,
+      "commits": 26,
       "bugfix_commits": 3,
-      "authors": 1,
-      "bugfix_share": 0.5
-    },
-    {
-      "path": "src/jinja2/utils.py",
-      "churn": 3663,
-      "commits": 45,
-      "bugfix_commits": 4,
-      "authors": 8,
-      "bugfix_share": 0.08888888888888889
-    },
-    {
-      "path": "src/jinja2/lexer.py",
-      "churn": 3660,
-      "commits": 30,
-      "bugfix_commits": 2,
-      "authors": 8,
-      "bugfix_share": 0.06666666666666667
-    },
-    {
-      "path": "jinja2/parser.py",
-      "churn": 3482,
-      "commits": 94,
-      "bugfix_commits": 21,
-      "authors": 13,
-      "bugfix_share": 0.22340425531914893
-    },
-    {
-      "path": "jinja2/nodes.py",
-      "churn": 3351,
-      "commits": 106,
-      "bugfix_commits": 17,
-      "authors": 17,
-      "bugfix_share": 0.16037735849056603
-    },
-    {
-      "path": "src/jinja2/ext.py",
-      "churn": 3198,
-      "commits": 30,
-      "bugfix_commits": 1,
       "authors": 7,
-      "bugfix_share": 0.03333333333333333
+      "bugfix_share": 0.11538461538461539
     },
     {
-      "path": "jinja2/lexer.py",
-      "churn": 3063,
-      "commits": 87,
+      "path": "tests/test_filters.py",
+      "churn": 3554,
+      "commits": 37,
+      "bugfix_commits": 6,
+      "authors": 10,
+      "bugfix_share": 0.16216216216216217
+    },
+    {
+      "path": "src/jinja2/debug.py",
+      "churn": 3368,
+      "commits": 70,
       "bugfix_commits": 12,
-      "authors": 13,
-      "bugfix_share": 0.13793103448275862
+      "authors": 11,
+      "bugfix_share": 0.17142857142857143
     },
     {
-      "path": "src/jinja/filters.py",
-      "churn": 2776,
-      "commits": 4,
-      "bugfix_commits": 2,
-      "authors": 1,
-      "bugfix_share": 0.5
+      "path": "src/jinja2/bccache.py",
+      "churn": 3231,
+      "commits": 61,
+      "bugfix_commits": 16,
+      "authors": 16,
+      "bugfix_share": 0.26229508196721313
+    },
+    {
+      "path": "tests/test_ext.py",
+      "churn": 2892,
+      "commits": 26,
+      "bugfix_commits": 3,
+      "authors": 4,
+      "bugfix_share": 0.11538461538461539
+    },
+    {
+      "path": "src/jinja2/tests.py",
+      "churn": 2491,
+      "commits": 55,
+      "bugfix_commits": 4,
+      "authors": 12,
+      "bugfix_share": 0.07272727272727272
+    },
+    {
+      "path": "tests/test_core_tags.py",
+      "churn": 2396,
+      "commits": 14,
+      "bugfix_commits": 1,
+      "authors": 5,
+      "bugfix_share": 0.07142857142857142
     }
   ],
   "recurring": [
     {
-      "path": "jinja2/compiler.py",
-      "bugfix_commits": 60,
-      "months": 21,
+      "path": "src/jinja2/compiler.py",
+      "bugfix_commits": 65,
+      "months": 23,
       "first_bug": "2008-04-10",
-      "last_bug": "2017-01-24",
-      "fixers": 2
-    },
-    {
-      "path": "jinja2/filters.py",
-      "bugfix_commits": 33,
-      "months": 20,
-      "first_bug": "2008-04-10",
-      "last_bug": "2018-03-20",
-      "fixers": 14
-    },
-    {
-      "path": "jinja2/environment.py",
-      "bugfix_commits": 31,
-      "months": 22,
-      "first_bug": "2008-04-10",
-      "last_bug": "2019-12-05",
-      "fixers": 7
-    },
-    {
-      "path": "jinja2/runtime.py",
-      "bugfix_commits": 31,
-      "months": 16,
-      "first_bug": "2008-04-10",
-      "last_bug": "2019-12-05",
-      "fixers": 8
-    },
-    {
-      "path": "jinja2/utils.py",
-      "bugfix_commits": 22,
-      "months": 14,
-      "first_bug": "2008-04-10",
-      "last_bug": "2019-05-09",
+      "last_bug": "2023-05-26",
       "fixers": 4
     },
     {
-      "path": "jinja2/parser.py",
-      "bugfix_commits": 21,
-      "months": 12,
-      "first_bug": "2008-04-10",
-      "last_bug": "2019-05-13",
-      "fixers": 3
+      "path": "src/jinja2/filters.py",
+      "bugfix_commits": 43,
+      "months": 25,
+      "first_bug": "2007-04-01",
+      "last_bug": "2024-05-20",
+      "fixers": 16
     },
     {
-      "path": "jinja2/nodes.py",
-      "bugfix_commits": 17,
-      "months": 8,
+      "path": "src/jinja2/environment.py",
+      "bugfix_commits": 35,
+      "months": 25,
+      "first_bug": "2008-04-10",
+      "last_bug": "2024-12-19",
+      "fixers": 9
+    },
+    {
+      "path": "src/jinja2/runtime.py",
+      "bugfix_commits": 35,
+      "months": 18,
+      "first_bug": "2008-04-10",
+      "last_bug": "2021-05-26",
+      "fixers": 9
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "bugfix_commits": 27,
+      "months": 18,
+      "first_bug": "2008-04-10",
+      "last_bug": "2024-10-01",
+      "fixers": 6
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "bugfix_commits": 24,
+      "months": 14,
+      "first_bug": "2008-04-10",
+      "last_bug": "2023-06-01",
+      "fixers": 4
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "bugfix_commits": 19,
+      "months": 9,
       "first_bug": "2008-04-09",
-      "last_bug": "2017-01-08",
-      "fixers": 3
+      "last_bug": "2020-01-27",
+      "fixers": 4
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "bugfix_commits": 18,
+      "months": 15,
+      "first_bug": "2007-04-17",
+      "last_bug": "2020-04-02",
+      "fixers": 6
+    },
+    {
+      "path": "src/jinja2/bccache.py",
+      "bugfix_commits": 16,
+      "months": 13,
+      "first_bug": "2008-09-17",
+      "last_bug": "2022-04-10",
+      "fixers": 9
     },
     {
       "path": "setup.py",
@@ -249,28 +265,28 @@
       "fixers": 3
     },
     {
-      "path": "jinja2/bccache.py",
-      "bugfix_commits": 13,
+      "path": "src/jinja2/loaders.py",
+      "bugfix_commits": 14,
       "months": 11,
-      "first_bug": "2008-09-17",
-      "last_bug": "2019-07-26",
-      "fixers": 8
+      "first_bug": "2008-04-18",
+      "last_bug": "2020-03-30",
+      "fixers": 5
     },
     {
-      "path": "jinja2/lexer.py",
+      "path": "src/jinja2/debug.py",
       "bugfix_commits": 12,
       "months": 10,
-      "first_bug": "2008-04-22",
-      "last_bug": "2019-05-31",
-      "fixers": 4
+      "first_bug": "2009-02-04",
+      "last_bug": "2020-01-27",
+      "fixers": 5
     },
     {
-      "path": "jinja2/debug.py",
-      "bugfix_commits": 11,
-      "months": 9,
-      "first_bug": "2009-02-04",
-      "last_bug": "2019-08-19",
-      "fixers": 4
+      "path": "src/jinja2/ext.py",
+      "bugfix_commits": 12,
+      "months": 8,
+      "first_bug": "2008-04-22",
+      "last_bug": "2020-01-27",
+      "fixers": 5
     },
     {
       "path": "jinja/datastructure.py",
@@ -281,23 +297,15 @@
       "fixers": 1
     },
     {
-      "path": "jinja2/loaders.py",
-      "bugfix_commits": 10,
-      "months": 9,
-      "first_bug": "2008-04-18",
-      "last_bug": "2016-09-02",
-      "fixers": 4
+      "path": "src/jinja2/sandbox.py",
+      "bugfix_commits": 9,
+      "months": 8,
+      "first_bug": "2008-05-03",
+      "last_bug": "2020-01-27",
+      "fixers": 5
     },
     {
-      "path": "jinja2/ext.py",
-      "bugfix_commits": 10,
-      "months": 7,
-      "first_bug": "2008-04-22",
-      "last_bug": "2017-01-08",
-      "fixers": 4
-    },
-    {
-      "path": "jinja/translators/python.py",
+      "path": "jinja2/translators/python.py",
       "bugfix_commits": 9,
       "months": 5,
       "first_bug": "2007-02-26",
@@ -313,20 +321,12 @@
       "fixers": 1
     },
     {
-      "path": "jinja2/sandbox.py",
+      "path": "src/jinja2/optimizer.py",
       "bugfix_commits": 7,
-      "months": 7,
-      "first_bug": "2008-05-03",
-      "last_bug": "2016-12-29",
-      "fixers": 4
-    },
-    {
-      "path": "jinja/filters.py",
-      "bugfix_commits": 7,
-      "months": 3,
-      "first_bug": "2007-04-01",
-      "last_bug": "2007-09-11",
-      "fixers": 1
+      "months": 5,
+      "first_bug": "2008-04-10",
+      "last_bug": "2020-01-27",
+      "fixers": 2
     },
     {
       "path": "jinja/utils.py",
@@ -337,7 +337,7 @@
       "fixers": 1
     },
     {
-      "path": "jinja2/testsuite/filters.py",
+      "path": "tests/test_filters.py",
       "bugfix_commits": 6,
       "months": 5,
       "first_bug": "2010-12-20",
@@ -345,12 +345,20 @@
       "fixers": 2
     },
     {
-      "path": "jinja2/optimizer.py",
-      "bugfix_commits": 6,
+      "path": "src/jinja2/_compat.py",
+      "bugfix_commits": 5,
       "months": 4,
-      "first_bug": "2008-04-10",
-      "last_bug": "2017-01-06",
-      "fixers": 1
+      "first_bug": "2013-05-19",
+      "last_bug": "2020-01-27",
+      "fixers": 4
+    },
+    {
+      "path": "src/jinja2/exceptions.py",
+      "bugfix_commits": 5,
+      "months": 4,
+      "first_bug": "2008-04-17",
+      "last_bug": "2020-01-27",
+      "fixers": 4
     },
     {
       "path": "jinja/loaders.py",
@@ -361,94 +369,150 @@
       "fixers": 1
     },
     {
-      "path": "src/jinja2/utils.py",
-      "bugfix_commits": 4,
-      "months": 4,
-      "first_bug": "2020-01-27",
-      "last_bug": "2024-10-01",
+      "path": "src/jinja2/defaults.py",
+      "bugfix_commits": 5,
+      "months": 3,
+      "first_bug": "2008-04-22",
+      "last_bug": "2020-01-27",
       "fixers": 2
     },
     {
-      "path": "jinja2/_compat.py",
-      "bugfix_commits": 4,
+      "path": "src/jinja2/idtracking.py",
+      "bugfix_commits": 5,
       "months": 3,
-      "first_bug": "2013-05-19",
-      "last_bug": "2015-04-02",
+      "first_bug": "2017-01-02",
+      "last_bug": "2022-05-02",
       "fixers": 3
     },
     {
-      "path": "jinja2/exceptions.py",
+      "path": "src/jinja2/tests.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2007-04-17",
+      "last_bug": "2020-01-27",
+      "fixers": 3
+    },
+    {
+      "path": "src/jinja2/visitor.py",
+      "bugfix_commits": 4,
+      "months": 4,
+      "first_bug": "2008-04-22",
+      "last_bug": "2022-04-04",
+      "fixers": 2
+    },
+    {
+      "path": "src/jinja2/__init__.py",
       "bugfix_commits": 4,
       "months": 3,
-      "first_bug": "2008-04-17",
-      "last_bug": "2019-12-05",
-      "fixers": 4
+      "first_bug": "2007-03-03",
+      "last_bug": "2020-01-27",
+      "fixers": 2
+    },
+    {
+      "path": "src/jinja2/meta.py",
+      "bugfix_commits": 4,
+      "months": 3,
+      "first_bug": "2015-03-22",
+      "last_bug": "2020-01-27",
+      "fixers": 3
     }
   ],
   "ages": [
     {
-      "path": "jinja2/compiler.py",
-      "first_ts": 1207586394,
-      "last_ts": 1578595132,
-      "commits": 248,
-      "churn": 8181,
-      "age_days": 4294.1
-    },
-    {
       "path": "src/jinja2/compiler.py",
-      "first_ts": 1578595132,
+      "first_ts": 1207586394,
       "last_ts": 1748455830,
-      "commits": 48,
-      "churn": 8062,
-      "age_days": 1966.0
+      "commits": 299,
+      "churn": 19939,
+      "age_days": 6260.1
     },
     {
       "path": "src/jinja2/filters.py",
-      "first_ts": 1578595132,
+      "first_ts": 1172524652,
       "last_ts": 1748455830,
-      "commits": 48,
-      "churn": 6321,
-      "age_days": 1966.0
+      "commits": 266,
+      "churn": 17259,
+      "age_days": 6665.9
     },
     {
       "path": "src/jinja2/environment.py",
-      "first_ts": 1578595132,
+      "first_ts": 1206965929,
       "last_ts": 1748455830,
-      "commits": 49,
-      "churn": 6166,
-      "age_days": 1966.0
-    },
-    {
-      "path": "jinja2/filters.py",
-      "first_ts": 1206965929,
-      "last_ts": 1578595132,
-      "commits": 163,
-      "churn": 5658,
-      "age_days": 4301.3
-    },
-    {
-      "path": "jinja/translators/python.py",
-      "first_ts": 1172524652,
-      "last_ts": 1206965929,
-      "commits": 72,
-      "churn": 4766,
-      "age_days": 398.6
-    },
-    {
-      "path": "jinja2/environment.py",
-      "first_ts": 1206965929,
-      "last_ts": 1578595132,
-      "commits": 195,
-      "churn": 4724,
-      "age_days": 4301.3
+      "commits": 245,
+      "churn": 13636,
+      "age_days": 6267.2
     },
     {
       "path": "src/jinja2/runtime.py",
-      "first_ts": 1578595132,
+      "first_ts": 1207586394,
       "last_ts": 1748455830,
-      "commits": 42,
-      "churn": 4511,
-      "age_days": 1966.0
+      "commits": 208,
+      "churn": 10734,
+      "age_days": 6260.1
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "first_ts": 1172524652,
+      "last_ts": 1748455830,
+      "commits": 151,
+      "churn": 9973,
+      "age_days": 6665.9
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "first_ts": 1206965929,
+      "last_ts": 1748455830,
+      "commits": 134,
+      "churn": 9911,
+      "age_days": 6267.2
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "first_ts": 1206965929,
+      "last_ts": 1748455830,
+      "commits": 120,
+      "churn": 9350,
+      "age_days": 6267.2
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "first_ts": 1206965929,
+      "last_ts": 1748455830,
+      "commits": 160,
+      "churn": 7902,
+      "age_days": 6267.2
+    },
+    {
+      "path": "jinja2/translators/python.py",
+      "first_ts": 1172524652,
+      "last_ts": 1206986468,
+      "commits": 73,
+      "churn": 6996,
+      "age_days": 398.9
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "first_ts": 1208690869,
+      "last_ts": 1748455830,
+      "commits": 102,
+      "churn": 6681,
+      "age_days": 6247.3
+    },
+    {
+      "path": "src/jinja2/loaders.py",
+      "first_ts": 1206965929,
+      "last_ts": 1748455830,
+      "commits": 92,
+      "churn": 5418,
+      "age_days": 6267.2
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "first_ts": 1208206438,
+      "last_ts": 1748455830,
+      "commits": 73,
+      "churn": 4626,
+      "age_days": 6252.9
     },
     {
       "path": "jinja/parser.py",
@@ -459,92 +523,60 @@
       "age_days": 398.6
     },
     {
-      "path": "src/jinja2/nodes.py",
-      "first_ts": 1578595132,
+      "path": "tests/test_lexnparse.py",
+      "first_ts": 1265732010,
+      "last_ts": 1427027594,
+      "commits": 26,
+      "churn": 3798,
+      "age_days": 1866.8
+    },
+    {
+      "path": "tests/test_filters.py",
+      "first_ts": 1265727908,
+      "last_ts": 1427027594,
+      "commits": 37,
+      "churn": 3554,
+      "age_days": 1866.9
+    },
+    {
+      "path": "src/jinja2/debug.py",
+      "first_ts": 1208367796,
       "last_ts": 1748455830,
-      "commits": 27,
-      "churn": 4366,
-      "age_days": 1966.0
+      "commits": 70,
+      "churn": 3368,
+      "age_days": 6251.0
     },
     {
-      "path": "jinja2/runtime.py",
-      "first_ts": 1207586394,
-      "last_ts": 1578595132,
-      "commits": 163,
-      "churn": 4157,
-      "age_days": 4294.1
-    },
-    {
-      "path": "src/jinja2/parser.py",
-      "first_ts": 1578595132,
+      "path": "src/jinja2/bccache.py",
+      "first_ts": 1221661186,
       "last_ts": 1748455830,
-      "commits": 25,
-      "churn": 3982,
-      "age_days": 1966.0
+      "commits": 61,
+      "churn": 3231,
+      "age_days": 6097.2
     },
     {
-      "path": "src/jinja/compiler.py",
-      "first_ts": 1578693144,
-      "last_ts": 1580101973,
-      "commits": 6,
-      "churn": 3696,
-      "age_days": 16.3
+      "path": "tests/test_ext.py",
+      "first_ts": 1265727908,
+      "last_ts": 1427027594,
+      "commits": 26,
+      "churn": 2892,
+      "age_days": 1866.9
     },
     {
-      "path": "src/jinja2/utils.py",
-      "first_ts": 1578595132,
-      "last_ts": 1748455830,
-      "commits": 45,
-      "churn": 3663,
-      "age_days": 1966.0
+      "path": "src/jinja2/tests.py",
+      "first_ts": 1172601614,
+      "last_ts": 1713889766,
+      "commits": 55,
+      "churn": 2491,
+      "age_days": 6264.9
     },
     {
-      "path": "src/jinja2/lexer.py",
-      "first_ts": 1578595132,
-      "last_ts": 1748455830,
-      "commits": 30,
-      "churn": 3660,
-      "age_days": 1966.0
-    },
-    {
-      "path": "jinja2/parser.py",
-      "first_ts": 1206965929,
-      "last_ts": 1578595132,
-      "commits": 94,
-      "churn": 3482,
-      "age_days": 4301.3
-    },
-    {
-      "path": "jinja2/nodes.py",
-      "first_ts": 1206965929,
-      "last_ts": 1578595132,
-      "commits": 106,
-      "churn": 3351,
-      "age_days": 4301.3
-    },
-    {
-      "path": "src/jinja2/ext.py",
-      "first_ts": 1578595132,
-      "last_ts": 1748455830,
-      "commits": 30,
-      "churn": 3198,
-      "age_days": 1966.0
-    },
-    {
-      "path": "jinja2/lexer.py",
-      "first_ts": 1206965929,
-      "last_ts": 1578595132,
-      "commits": 87,
-      "churn": 3063,
-      "age_days": 4301.3
-    },
-    {
-      "path": "src/jinja/filters.py",
-      "first_ts": 1578693144,
-      "last_ts": 1580101973,
-      "commits": 4,
-      "churn": 2776,
-      "age_days": 16.3
+      "path": "tests/test_core_tags.py",
+      "first_ts": 1265728509,
+      "last_ts": 1427027594,
+      "commits": 14,
+      "churn": 2396,
+      "age_days": 1866.9
     }
   ],
   "coupling": [
@@ -2337,10 +2369,10 @@
   ],
   "churn_vs_bugfix": {
     "available": true,
-    "high_churn_files": 50,
-    "low_churn_files": 50,
-    "high_bugfix_share": 0.15333850931677018,
-    "low_bugfix_share": 0.11470985155195682,
-    "ratio": 1.336751004749726
+    "high_churn_files": 41,
+    "low_churn_files": 42,
+    "high_bugfix_share": 0.14391739270732495,
+    "low_bugfix_share": 0.11004784688995216,
+    "ratio": 1.307771090253518
   }
 }

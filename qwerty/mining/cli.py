@@ -27,6 +27,7 @@ from .github_api import (
     build_issue_records,
     closing_pr_from_events,
 )
+from .renames import DEFAULT_MIN_SCORE, scan_renames
 
 BATCH = 500
 DEFAULT_DB = "data/qwerty.db"
@@ -88,6 +89,14 @@ def cmd_commits(args: argparse.Namespace) -> int:
         if batch:
             total += store.commit_facts(batch)
 
+        edges, updated = _apply_renames(store, full, repo_dir,
+                                        max_commits=args.max_commits, since=args.since)
+        print(f"  重命名边 {edges} 条，写回 renamed_from {updated} 行"
+              f"（归并后 churn 才对齐当前路径，见 mining/renames.py）")
+        if updated < edges:
+            print(f"  ⚠ {edges - updated} 条边没匹配到 commit_file 行，其 churn 不会被归并",
+                  file=sys.stderr)
+
         stats = metrics.bugfix_stats(store, full)
         print(f"{full}: 写入 {total} 条提交（HEAD {head_sha(repo_dir)[:8]}，共 {count_commits(repo_dir)}）")
         print(f"  非合并 {stats.non_merge}，缺陷修复 {stats.bugfix} ({stats.ratio:.1%})，"
@@ -99,6 +108,24 @@ def cmd_commits(args: argparse.Namespace) -> int:
                 print(f"    {d}", file=sys.stderr)
         store.finish_run(args.run_id)
     return 0
+
+
+def _apply_renames(store, full: str, repo_dir: Path, *, max_commits: int | None = None,
+                   since: str | None = None,
+                   min_score: int = DEFAULT_MIN_SCORE) -> tuple[int, int]:
+    """采集重命名边并写回 `renamed_from`，返回 (边数, 实际更新行数)。
+
+    过滤参数必须与本次 `scan_history` 完全一致，否则边会指向没被采集的提交，
+    UPDATE 命中不到任何行——两个数的差值就是静默丢掉的边，必须打出来。
+
+    刻意**不**做成独立的 `renames` 子命令：M1 的 CLI 表面是 M4 在
+    `tests/test_interface_contract.py::test_mining_cli_surface_matches_docs` 里
+    按 `docs/接口约定.md` 冻结的，加子命令就得连带改那份测试，而它还在未合并的
+    PR #25 里，两边同时改必然冲突。挂到 `commits` 下面既拿到了同样的效果
+    （重扫是幂等 upsert，jinja 2949 条提交 1~2 秒），也不动冻结接口。
+    """
+    edges = scan_renames(repo_dir, max_commits=max_commits, since=since, min_score=min_score)
+    return len(edges), store.set_renamed_from(full, edges)
 
 
 def cmd_issues(args: argparse.Namespace) -> int:
@@ -293,7 +320,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--run-id", default=None, help="分析批次号，默认按时间生成")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    c = sub.add_parser("commits", help="扫描本地克隆的 git 历史写入 commit 事实")
+    c = sub.add_parser("commits", help="扫描本地克隆的 git 历史写入 commit 事实（含重命名边）")
     c.add_argument("--project", required=True)
     c.add_argument("--repo", required=True, help="本地克隆目录，如 data/repos/jinja")
     c.add_argument("--max-commits", type=int, default=None)

@@ -20,6 +20,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from ..store import ALIAS_JOIN_SQL, CANON_PATH_SQL
+
 # 生产 Python 源码过滤。实测发现 CHANGES / setup.py 会占据"反复出问题的文件"榜首
 # —— 变更日志里满是 "Fix bug X" 字样，按文件聚合时它们不是缺陷载体而是修复说明，
 # 会让第 6 章的热点结论完全失真。因此这几个指标默认只看生产 .py 源码。
@@ -38,6 +40,23 @@ def _month(col: str) -> str:
 
 
 _TOPDIR = "CASE WHEN instr(path,'/')>0 THEN substr(path,1,instr(path,'/')-1) ELSE path END"
+
+
+def _churn_path(store, project: str, fold_renames: bool) -> tuple[str, str]:
+    """返回 churn 类查询要用的 (路径表达式, 需要补的 JOIN 片段)。
+
+    `fold_renames=True` 时先把重命名前后的路径归并到当前路径（映射由
+    `QwertyStore.prepare_path_alias` 装进 temp.path_alias），否则按历史路径切碎。
+    四个 churn 指标共用这一处口径，免得各自实现慢慢走偏。
+
+    `_CODE_SQL` 仍然过滤 `cf.path`（原始路径）而不是归并后的路径：一个文件如果
+    历史上曾位于 tests/ 或 docs/ 下，那部分 churn 不该被算进它后来作为生产源码
+    的身份里。
+    """
+    if fold_renames:
+        store.prepare_path_alias(project)
+        return CANON_PATH_SQL, ALIAS_JOIN_SQL
+    return "cf.path", ""
 
 
 def _pct(values: list[float], q: float) -> float | None:
@@ -101,24 +120,30 @@ def bugfix_stats(store, project: str) -> BugfixStats:
     )
 
 
-def hotspot_table(store, project: str, top_n: int = 20, *, code_only: bool = True) -> list[dict[str, Any]]:
+def hotspot_table(store, project: str, top_n: int = 20, *, code_only: bool = True,
+                  fold_renames: bool = True) -> list[dict[str, Any]]:
     """变更热点 + 缺陷修复密度。M2 的候选函数加权就用这张表。
 
     `code_only=True` 只看生产 .py 源码；关掉后会把 CHANGES / docs 一起算进来，
     用于"文档维护投入"这类另一类问题。
+
+    `fold_renames=True`（默认）把重命名前后的路径归并到当前路径，否则被移动过的
+    文件会被拆成多行、churn 各自偏小，榜单里还会混入工作树中已不存在的死路径。
     """
+    key, join = _churn_path(store, project, fold_renames)
     rows = store.conn.execute(
         f"""
-        SELECT cf.path AS path,
+        SELECT {key} AS path,
                SUM(cf.added + cf.deleted) AS churn,
                COUNT(DISTINCT cf.sha) AS commits,
                COUNT(DISTINCT CASE WHEN c.is_bugfix = 1 THEN cf.sha END) AS bugfix_commits,
                COUNT(DISTINCT c.author) AS authors
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+        {join}
         WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
-        GROUP BY cf.path
-        ORDER BY churn DESC
+        GROUP BY {key}
+        ORDER BY churn DESC, path ASC
         LIMIT ?
         """,
         (project, top_n),
@@ -132,14 +157,18 @@ def hotspot_table(store, project: str, top_n: int = 20, *, code_only: bool = Tru
 
 
 def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4,
-                    *, code_only: bool = True) -> list[dict[str, Any]]:
+                    *, code_only: bool = True, fold_renames: bool = True) -> list[dict[str, Any]]:
     """反复出问题的文件：缺陷修复分布在 ≥min_months 个不同月份。
 
     这是"演化现象"里最有说服力的一类证据 —— 不是偶发，而是长期回归。
+
+    这里归并重命名尤其要紧：一个文件的缺陷修复史被改名切成两段后，`months` 与
+    `bugfix_commits` 都会各自变小，真正长期回归的文件可能整个掉出 HAVING 门槛。
     """
+    key, join = _churn_path(store, project, fold_renames)
     rows = store.conn.execute(
         f"""
-        SELECT cf.path AS path,
+        SELECT {key} AS path,
                COUNT(DISTINCT cf.sha) AS bugfix_commits,
                COUNT(DISTINCT {_month('c.ts')}) AS months,
                MIN(date(c.ts, 'unixepoch')) AS first_bug,
@@ -147,11 +176,12 @@ def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4,
                COUNT(DISTINCT c.author) AS fixers
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+        {join}
         WHERE cf.project = ? AND c.is_bugfix = 1 AND c.is_merge = 0
           AND {_CODE_SQL if code_only else "1 = 1"}
-        GROUP BY cf.path
+        GROUP BY {key}
         HAVING months >= ? AND bugfix_commits >= ?
-        ORDER BY bugfix_commits DESC, months DESC
+        ORDER BY bugfix_commits DESC, months DESC, path ASC
         LIMIT 30
         """,
         (project, min_months, min_bugs),
@@ -159,23 +189,31 @@ def recurring_files(store, project: str, min_months: int = 3, min_bugs: int = 4,
     return [dict(r) for r in rows]
 
 
-def code_age(store, project: str, top_n: int = 20, *, code_only: bool = True) -> list[dict[str, Any]]:
+def code_age(store, project: str, top_n: int = 20, *, code_only: bool = True,
+             fold_renames: bool = True) -> list[dict[str, Any]]:
     """代码年龄：热点文件的首次/末次改动与跨度。
 
     "高 churn + 高年龄"是腐化的典型信号；"高 churn + 低年龄"通常是新代码不稳定。
+
+    这个指标对重命名最敏感：不归并的话 `first_ts` 会退化成"最近一次改名的时间"
+    而不是文件真实诞生时间 —— jinja 的 `src/jinja2/compiler.py` 会被算成 2020 年
+    src 布局迁移时才出现的新代码，而它实际是项目最早的一批文件。年龄一错，
+    "腐化 vs 新代码不稳定"的判读就整个反了。
     """
+    key, join = _churn_path(store, project, fold_renames)
     rows = store.conn.execute(
         f"""
-        SELECT cf.path AS path,
+        SELECT {key} AS path,
                MIN(c.ts) AS first_ts, MAX(c.ts) AS last_ts,
                COUNT(DISTINCT cf.sha) AS commits,
                SUM(cf.added + cf.deleted) AS churn
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+        {join}
         WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
-        GROUP BY cf.path
+        GROUP BY {key}
         HAVING churn >= 200
-        ORDER BY churn DESC
+        ORDER BY churn DESC, path ASC
         LIMIT ?
         """,
         (project, top_n),
@@ -312,24 +350,32 @@ def issue_stats(store, project: str) -> dict[str, Any]:
 
 
 def hotspot_vs_bugfix_correlation(store, project: str, top_n: int = 50, *,
-                                  code_only: bool = True) -> dict[str, Any]:
+                                  code_only: bool = True,
+                                  fold_renames: bool = True) -> dict[str, Any]:
     """研究问题：高 churn 文件的缺陷修复密度是否显著高于低 churn 文件。
 
     按 churn 把文件分成高/低两半，比较各自的 bug-fix commit 占比。这是个诚实的
     描述性对比，不是因果结论 —— 报告里必须这么写。
+
+    churn 是这个对比的**自变量**，所以重命名归并在这里不是锦上添花：不归并的话
+    一个高频改动文件会被拆成几条中等 churn 的记录，可能整体掉进"低 churn"组，
+    两组差异被人为压平，结论方向都可能反。`fold_renames=False` 保留旧口径，
+    便于在报告里把两种算法的结果并列，说明这个修正带来的影响有多大。
     """
+    key, join = _churn_path(store, project, fold_renames)
     rows = store.conn.execute(
         f"""
-        SELECT cf.path AS path,
+        SELECT {key} AS path,
                SUM(cf.added + cf.deleted) AS churn,
                COUNT(DISTINCT cf.sha) AS commits,
                COUNT(DISTINCT CASE WHEN c.is_bugfix = 1 THEN cf.sha END) AS bugfix
         FROM commit_file cf
         JOIN commit_fact c ON c.project = cf.project AND c.sha = cf.sha
+        {join}
         WHERE cf.project = ? AND c.is_merge = 0 {"AND " + _CODE_SQL if code_only else ""}
-        GROUP BY cf.path
+        GROUP BY {key}
         HAVING commits >= 3
-        ORDER BY churn DESC
+        ORDER BY churn DESC, path ASC
         LIMIT ?
         """,
         (project, top_n * 2),
