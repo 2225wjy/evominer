@@ -4,6 +4,7 @@
 这几类解析陷阱，断言的是具体数值而不是"不报错"。
 """
 
+import shutil
 import subprocess
 from datetime import timedelta
 from pathlib import Path
@@ -13,10 +14,13 @@ import pytest
 from qwerty.mining.gitlog import (
     GitError,
     _parse_iso,
+    clone_if_absent,
     count_commits,
     head_sha,
+    repair_working_tree,
     repo_is_valid,
     scan_history,
+    working_tree_status,
 )
 
 
@@ -223,3 +227,127 @@ def test_one_dirty_timestamp_no_longer_aborts_the_scan():
     assert len(facts) == count_commits(_REAL_REQUESTS)
     assert anomalies, "确实存在脏时间戳，说明这个回归用例仍在盯着真实数据"
     assert all(kind == "invalid-offset" for kind, _ in anomalies)
+
+
+# --- 工作树完整性检测（issue #34）---
+
+@pytest.fixture()
+def clean_repo(tmp_path: Path) -> Path:
+    """4 个已跟踪文件的干净仓库，用于精确制造各种损坏形态。"""
+    repo = tmp_path / "clean"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.name", "t")
+    _git(repo, "config", "user.email", "t@e")
+    (repo / "pkg").mkdir()
+    for name in ("pkg/a.py", "pkg/b.py", "pkg/c.py", "README.md"):
+        (repo / name).write_text("x = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    return repo
+
+
+def test_working_tree_status_intact_on_clean_repo(clean_repo: Path):
+    st = working_tree_status(clean_repo)
+    assert st.intact is True
+    assert st.head_files == 4
+    assert st.missing == 0 and st.sample == ()
+
+
+def test_detects_index_and_worktree_both_wiped(clean_repo: Path):
+    """flask / requests 的实测形态：index 与工作树一起被清空，只剩 .git。"""
+    _git(clean_repo, "rm", "-r", "-q", "--cached", ".")
+    for p in ("pkg", "README.md"):
+        target = clean_repo / p
+        target.unlink() if target.is_file() else shutil.rmtree(target)
+
+    st = working_tree_status(clean_repo)
+    # repo_is_valid 仍然说"是个好仓库"，这正是 issue #34 的根因
+    assert repo_is_valid(clean_repo) is True
+    assert st.intact is False
+    assert st.head_files == 4
+    assert st.missing == 4
+    assert len(st.sample) == 4
+
+
+def test_detects_worktree_only_deletion_that_ls_files_would_miss(clean_repo: Path):
+    """只删工作树、index 完好——比对 ls-files 与 ls-tree 条目数会漏判这一形态。"""
+    (clean_repo / "pkg" / "a.py").unlink()
+
+    indexed = _git(clean_repo, "ls-files").strip().split("\n")
+    assert len(indexed) == 4, "index 仍是全量，所以条目数比对检测不到"
+
+    st = working_tree_status(clean_repo)
+    assert st.intact is False
+    assert st.missing == 1
+    assert st.sample == ("pkg/a.py",)
+
+
+def test_untracked_files_are_not_damage(clean_repo: Path):
+    (clean_repo / "build_output.txt").write_text("junk\n", encoding="utf-8")
+    st = working_tree_status(clean_repo)
+    assert st.intact is True and st.missing == 0
+
+
+def test_status_on_repo_without_commits_degrades_instead_of_raising(tmp_path: Path):
+    repo = tmp_path / "empty"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    st = working_tree_status(repo)     # ls-tree HEAD 会失败，必须降级而不是抛
+    assert st.intact is True and st.head_files == 0 and st.missing == 0
+
+
+def test_repair_restores_both_damage_forms(clean_repo: Path):
+    # 形态一：仅工作树被删
+    (clean_repo / "pkg" / "a.py").unlink()
+    assert repair_working_tree(clean_repo) == 1
+    assert (clean_repo / "pkg" / "a.py").exists()
+    assert working_tree_status(clean_repo).intact is True
+
+    # 形态二：index 与工作树双清空
+    _git(clean_repo, "rm", "-r", "-q", "--cached", ".")
+    shutil.rmtree(clean_repo / "pkg")
+    (clean_repo / "README.md").unlink()
+    assert working_tree_status(clean_repo).missing == 4
+    assert repair_working_tree(clean_repo) == 4
+    assert working_tree_status(clean_repo).intact is True
+    assert sorted(p.name for p in (clean_repo / "pkg").iterdir()) == ["a.py", "b.py", "c.py"]
+
+
+def test_repair_is_noop_when_intact(clean_repo: Path):
+    assert repair_working_tree(clean_repo) == 0
+
+
+def test_repair_rejects_non_repo(tmp_path: Path):
+    with pytest.raises(GitError):
+        repair_working_tree(tmp_path)
+
+
+def test_clone_if_absent_raises_instead_of_silently_reusing_damaged_repo(clean_repo: Path):
+    """issue #34 的核心回归：损坏仓库必须抛错，不能静默复用。"""
+    _git(clean_repo, "rm", "-r", "-q", "--cached", ".")
+    shutil.rmtree(clean_repo / "pkg")
+    (clean_repo / "README.md").unlink()
+
+    with pytest.raises(GitError) as exc:
+        clone_if_absent("https://example.invalid/never-fetched.git", clean_repo)
+    msg = str(exc.value)
+    assert "工作树缺 4 个条目" in msg
+    assert "repair_working_tree" in msg, "报错必须给出可操作的修复命令"
+    # 关键：不能因为报错就去联网克隆
+    assert not (clean_repo / "pkg").exists()
+
+
+def test_clone_if_absent_repairs_only_when_authorized(clean_repo: Path):
+    (clean_repo / "pkg" / "b.py").unlink()
+    assert clone_if_absent("https://example.invalid/x.git", clean_repo, repair=True) == clean_repo
+    assert (clean_repo / "pkg" / "b.py").exists()
+    assert working_tree_status(clean_repo).intact is True
+
+
+@pytest.mark.skipif(not repo_is_valid(_REAL), reason="本地未克隆 jinja")
+def test_real_jinja_working_tree_is_intact():
+    """jinja 是三个克隆里唯一完好的，钉住它作为对照组。"""
+    st = working_tree_status(_REAL)
+    assert st.intact is True, f"jinja 工作树意外受损，缺失 {st.missing} 个条目：{st.sample}"
+    assert st.head_files > 100
