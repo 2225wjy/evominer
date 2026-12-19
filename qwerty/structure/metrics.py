@@ -148,7 +148,12 @@ def analyze_function(
 
 
 def analyze_module(tree: ast.Module, path: str = "<string>") -> list[FunctionMetrics]:
-    """计算模块内全部函数（含类方法与嵌套函数）的静态指标。"""
+    """计算模块内全部函数（含类方法与嵌套函数）的静态指标。
+
+    方法身份按直接父节点是否为 ``ast.ClassDef`` 判定，因此写在类体条件分支里的
+    方法（``class A: if x: def m(self): ...``）会被当作模块级函数，其 ``self``
+    仍计入注解覆盖率分母（PR #9 复审记录的残留点，已知且可接受）。
+    """
     # 只遍历 Module/Class/Function 的 body 会漏掉写在 if / try / else 分支里的
     # 函数定义（版本兼容层里很常见）。ast.walk 会命中所有节点，而
     # analyze_function 本身跳过嵌套定义的函数体，所以每个 def 仍只统计一次。
