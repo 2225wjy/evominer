@@ -8,6 +8,7 @@
 - **[分工方案](docs/分工方案.md)** — 组员信息、模块划分、两周时间线、提交规范（先读这个）
 - **[协作规范](CONTRIBUTING.md)** — 分支、commit message、PR 评审
 - **[接口约定](docs/接口约定.md)** — 模块间冻结的数据类与数据库 schema
+- **[需求分析（报告第 2 章初稿）](docs/需求分析.md)** — 四位成员需求合并稿
 
 ## 模块
 
@@ -22,11 +23,11 @@
 
 | 模块 | 状态 | 说明 |
 |------|------|------|
-| 接口冻结 / 存证库 | **已合入 main** | schema v2，13 个用例 |
-| M1 演化挖掘 | **已合入 main** | 125 个用例，三项目真实数据已入库 |
-| M2 结构分析 | 待开工 | 空包，可直接调 `qwerty.mining.metrics` |
-| M3 契约与符号执行 | 待开工 | 靶点建议见 `reports/metrics_jinja.md` |
-| M4 质量保障与报告 | 待开工 | CI 门禁已就位（`fail_under=80`，实测 86%） |
+| 接口冻结 / 存证库 | **已合入 main** | schema v2，四个冻结数据类，`QwertyStore` 唯一写入入口 |
+| M1 演化挖掘 | **已合入 main** | `qwerty/mining/` 六个子命令与重命名归并，三项目真实数据已入库 |
+| M2 结构分析 | **已合入 main** | `qwerty/structure/` 静态指标、6 条模式规则、churn 融合排序、pysnooper 验证、lolviz 可视化 |
+| M3 契约与符号执行 | **已合入 main** | `qwerty/contracts/` 模板库、注入、crosshair 执行、最小化、verdict 与 hunt 持久化 |
+| M4 质量保障与报告 | **进行中** | 测试套件已合入 main（PR #25）；全量 420 passed / 7 skipped，行覆盖率 96%（门禁 80%）；需求分析初稿见 `docs/需求分析.md` |
 
 M1 的方法、实测结论与踩坑记录见 **[docs/M1_实现说明.md](docs/M1_实现说明.md)**。
 本地已克隆三个目标项目后即可复现全部数字：
