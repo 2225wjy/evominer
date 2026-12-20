@@ -1,0 +1,911 @@
+{
+  "project": "pallets/flask",
+  "summary": {
+    "project": "pallets/flask",
+    "generated_at": "2026-12-20T09:51:33Z",
+    "candidate_count": 389,
+    "candidate_files": 20,
+    "pattern_hit_functions": 19,
+    "pattern_rule_counts": {
+      "bare-except": 1,
+      "except-pass": 3,
+      "unchecked-index": 15
+    },
+    "top_score": 26.28,
+    "top_function": "src/flask/sansio/blueprints.py:273 register",
+    "elapsed_seconds": 3.83
+  },
+  "top_candidates": [
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "func_name": "register",
+      "lineno": 273,
+      "score": 26.28,
+      "cyclomatic": 23,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "routes_command",
+      "lineno": 1060,
+      "score": 24.99,
+      "cyclomatic": 18,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "make_response",
+      "lineno": 1267,
+      "score": 23.38,
+      "cyclomatic": 16,
+      "max_depth": 5,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "func_name": "__init__",
+      "lineno": 174,
+      "score": 19.38,
+      "cyclomatic": 4,
+      "max_depth": 1,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "__init__",
+      "lineno": 308,
+      "score": 18.62,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "find_best_app",
+      "lineno": 41,
+      "score": 17.47,
+      "cyclomatic": 12,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "func_name": "__init__",
+      "lineno": 75,
+      "score": 17.4,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "find_app_by_string",
+      "lineno": 120,
+      "score": 17.35,
+      "cyclomatic": 14,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "url_for",
+      "lineno": 1145,
+      "score": 17.0,
+      "cyclomatic": 13,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "load_dotenv",
+      "lineno": 698,
+      "score": 16.5,
+      "cyclomatic": 13,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wsgi_app",
+      "lineno": 1627,
+      "score": 16.12,
+      "cyclomatic": 7,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "bare-except"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/testing.py",
+      "func_name": "open",
+      "lineno": 204,
+      "score": 15.82,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_prefixed_env",
+      "lineno": 126,
+      "score": 15.71,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "preprocess_request",
+      "lineno": 1409,
+      "score": 14.5,
+      "cyclomatic": 8,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "run",
+      "lineno": 641,
+      "score": 14.25,
+      "cyclomatic": 12,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "load_app",
+      "lineno": 333,
+      "score": 14.07,
+      "cyclomatic": 8,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/debughelpers.py",
+      "func_name": "explain_template_loading_attempts",
+      "lineno": 124,
+      "score": 14.05,
+      "cyclomatic": 13,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "shell_command",
+      "lineno": 1000,
+      "score": 13.95,
+      "cyclomatic": 5,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "func_name": "_find_package_path",
+      "lineno": 717,
+      "score": 13.43,
+      "cyclomatic": 10,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "create_url_adapter",
+      "lineno": 507,
+      "score": 12.62,
+      "cyclomatic": 8,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wrapper",
+      "lineno": 97,
+      "score": 12.62,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/testing.py",
+      "func_name": "__init__",
+      "lineno": 49,
+      "score": 12.52,
+      "cyclomatic": 12,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "__init_subclass__",
+      "lineno": 251,
+      "score": 12.5,
+      "cyclomatic": 10,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "__init__",
+      "lineno": 563,
+      "score": 12.13,
+      "cyclomatic": 5,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_mapping",
+      "lineno": 304,
+      "score": 11.78,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_object",
+      "lineno": 218,
+      "score": 11.78,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "func_name": "get_root_path",
+      "lineno": 587,
+      "score": 11.38,
+      "cyclomatic": 9,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "_validate_key",
+      "lineno": 828,
+      "score": 11.28,
+      "cyclomatic": 9,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "do_teardown_request",
+      "lineno": 1471,
+      "score": 11.0,
+      "cyclomatic": 4,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "process_response",
+      "lineno": 1441,
+      "score": 10.88,
+      "cyclomatic": 6,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wrapper",
+      "lineno": 85,
+      "score": 10.75,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "convert",
+      "lineno": 791,
+      "score": 10.56,
+      "cyclomatic": 6,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/debughelpers.py",
+      "func_name": "_dump_loader_info",
+      "lineno": 107,
+      "score": 10.44,
+      "cyclomatic": 8,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "make_context",
+      "lineno": 657,
+      "score": 10.43,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "func_name": "extend",
+      "lineno": 380,
+      "score": 10.23,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "update_template_context",
+      "lineno": 594,
+      "score": 10.0,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "locate_app",
+      "lineno": 241,
+      "score": 9.71,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/views.py",
+      "func_name": "__init_subclass__",
+      "lineno": 165,
+      "score": 9.71,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "func_name": "_prepare_send_file_kwargs",
+      "lineno": 402,
+      "score": 9.67,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/testing.py",
+      "func_name": "invoke",
+      "lineno": 275,
+      "score": 9.45,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/ctx.py",
+      "func_name": "pop",
+      "lineno": 446,
+      "score": 9.01,
+      "cyclomatic": 7,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "handle_exception",
+      "lineno": 916,
+      "score": 9.0,
+      "cyclomatic": 6,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "prepare_import",
+      "lineno": 200,
+      "score": 8.74,
+      "cyclomatic": 6,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/templating.py",
+      "func_name": "_get_source_explained",
+      "lineno": 64,
+      "score": 8.46,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/templating.py",
+      "func_name": "list_templates",
+      "lineno": 108,
+      "score": 8.46,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "func_name": "_get_exc_class_and_code",
+      "lineno": 665,
+      "score": 8.41,
+      "cyclomatic": 6,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/templating.py",
+      "func_name": "__init__",
+      "lineno": 42,
+      "score": 8.35,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "full_dispatch_request",
+      "lineno": 1023,
+      "score": 8.12,
+      "cyclomatic": 5,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "func_name": "generator",
+      "lineno": 126,
+      "score": 8.08,
+      "cyclomatic": 3,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "_called_with_wrong_args",
+      "lineno": 94,
+      "score": 8.01,
+      "cyclomatic": 3,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    }
+  ],
+  "pattern_functions": [
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "routes_command",
+      "lineno": 1060,
+      "score": 24.99,
+      "cyclomatic": 18,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wsgi_app",
+      "lineno": 1627,
+      "score": 16.12,
+      "cyclomatic": 7,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "bare-except"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/testing.py",
+      "func_name": "open",
+      "lineno": 204,
+      "score": 15.82,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_prefixed_env",
+      "lineno": 126,
+      "score": 15.71,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "shell_command",
+      "lineno": 1000,
+      "score": 13.95,
+      "cyclomatic": 5,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wrapper",
+      "lineno": 97,
+      "score": 12.62,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "__init__",
+      "lineno": 563,
+      "score": 12.13,
+      "cyclomatic": 5,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_mapping",
+      "lineno": 304,
+      "score": 11.78,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/config.py",
+      "func_name": "from_object",
+      "lineno": 218,
+      "score": 11.78,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/app.py",
+      "func_name": "wrapper",
+      "lineno": 85,
+      "score": 10.75,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/cli.py",
+      "func_name": "make_context",
+      "lineno": 657,
+      "score": 10.43,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "func_name": "extend",
+      "lineno": 380,
+      "score": 10.23,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "func_name": "_prepare_send_file_kwargs",
+      "lineno": 402,
+      "score": 9.67,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/testing.py",
+      "func_name": "invoke",
+      "lineno": 275,
+      "score": 9.45,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/templating.py",
+      "func_name": "__init__",
+      "lineno": 42,
+      "score": 8.35,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sansio/app.py",
+      "func_name": "add_url_rule",
+      "lineno": 606,
+      "score": 7.12,
+      "cyclomatic": 13,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/sessions.py",
+      "func_name": "permanent",
+      "lineno": 33,
+      "score": 6.44,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/json/tag.py",
+      "func_name": "to_json",
+      "lineno": 110,
+      "score": 6.08,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/flask/json/tag.py",
+      "func_name": "to_python",
+      "lineno": 114,
+      "score": 6.08,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    }
+  ],
+  "top_files": [
+    [
+      "src/flask/sansio/blueprints.py",
+      40
+    ],
+    [
+      "src/flask/app.py",
+      40
+    ],
+    [
+      "src/flask/sansio/app.py",
+      39
+    ],
+    [
+      "src/flask/cli.py",
+      36
+    ],
+    [
+      "src/flask/sansio/scaffold.py",
+      36
+    ],
+    [
+      "src/flask/json/tag.py",
+      34
+    ],
+    [
+      "src/flask/ctx.py",
+      28
+    ],
+    [
+      "src/flask/helpers.py",
+      23
+    ],
+    [
+      "src/flask/sessions.py",
+      22
+    ],
+    [
+      "src/flask/templating.py",
+      15
+    ],
+    [
+      "src/flask/config.py",
+      14
+    ],
+    [
+      "src/flask/testing.py",
+      12
+    ],
+    [
+      "src/flask/wrappers.py",
+      12
+    ],
+    [
+      "src/flask/json/provider.py",
+      11
+    ],
+    [
+      "src/flask/debughelpers.py",
+      7
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
   "project": "pallets/jinja",
   "summary": {
     "project": "pallets/jinja",
-    "generated_at": "2026-12-20T09:50:13Z",
+    "generated_at": "2026-12-20T09:51:41Z",
     "candidate_count": 778,
     "candidate_files": 23,
     "pattern_hit_functions": 24,
@@ -10,7 +10,9 @@
       "except-pass": 16,
       "unchecked-index": 8
     },
-    "top_score": 41.2
+    "top_score": 41.2,
+    "top_function": "src/jinja2/lexer.py:669 tokeniter",
+    "elapsed_seconds": 8.12
   },
   "top_candidates": [
     {

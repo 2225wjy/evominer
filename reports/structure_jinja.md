@@ -11,6 +11,7 @@ python -c "from qwerty.store import QwertyStore; from qwerty.structure.ranking i
 | 覆盖生产源码文件数 | 23 |
 | 命中缺陷模式的函数数 | 24 |
 | 最高分 | 41.2 |
+| rank 耗时 | 8.12s |
 
 **缺陷模式命中分布（按函数去重）**
 
@@ -82,4 +83,3 @@ python -c "from qwerty.store import QwertyStore; from qwerty.structure.ranking i
 | `src/jinja2/ext.py` | 41 |
 | `src/jinja2/idtracking.py` | 40 |
 | `src/jinja2/lexer.py` | 33 |
-
