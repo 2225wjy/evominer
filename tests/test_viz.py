@@ -1,6 +1,7 @@
 """viz.py 测试（issue #6）：AST 结构化 → lolviz → SVG。"""
 
 import ast
+import os
 import shutil
 
 import pytest
@@ -16,8 +17,10 @@ from qwerty.structure.viz import (
     save_svg,
 )
 
-needs_dot = pytest.mark.skipif(shutil.which("dot") is None,
-                               reason="系统未安装 graphviz 的 dot")
+# CI 的 ci.yml 已显式安装 graphviz；若 CI 上 dot 缺失必须让用例失败而不是 skip，
+# 否则绿灯通过但 viz 覆盖率静默掉下去（PR #30 评审意见）。
+_skip_without_dot = shutil.which("dot") is None and not os.environ.get("CI")
+needs_dot = pytest.mark.skipif(_skip_without_dot, reason="系统未安装 graphviz 的 dot")
 
 
 def test_ast_to_nested_keeps_structure_and_skips_ctx():

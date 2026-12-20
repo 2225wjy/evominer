@@ -233,11 +233,12 @@ def execution_stats(store: QwertyStore, project: str) -> dict[str, float | int]:
     total = len(rows)
     executed = 0
     for row in rows:
-        try:
-            payload = json.loads(row["metrics_json"])
-        except (TypeError, ValueError):
-            continue
-        if payload.get("executed_at_runtime"):
+        # 不再吞掉 json.loads 的异常：metrics_json 损坏应当直接暴露，而不是
+        # 静默返回 rate=0.0（PR #29 评审意见）。
+        payload = json.loads(row["metrics_json"])
+        if not isinstance(payload, dict):
+            raise ValueError("candidate_function.metrics_json 不是 JSON 对象")
+        if payload.get("executed_at_runtime") is True:
             executed += 1
     rate = executed / total if total else 0.0
     return {"total": total, "executed": executed, "rate": round(rate, 4)}
