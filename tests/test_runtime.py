@@ -225,3 +225,20 @@ def test_trace_pytest_runs_suite_and_captures_functions(project):
         i + 1 for i, line in enumerate(mod_text) if line.startswith("def untouched")
     )
     assert ("pkg/calc.py", untouched_lineno) not in got
+
+
+def test_trace_pytest_prefers_src_layout_package(tmp_path):
+    """src 布局（包在 src/<pkg> 下）要被正确导入仓库源码而不是 site-packages。"""
+    root = tmp_path / "srcproj"
+    (root / "src" / "srclayoutdemo").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src" / "srclayoutdemo" / "__init__.py").write_text(
+        "def double(x):\n    return x * 2\n", encoding="utf-8")
+    (root / "tests" / "test_demo.py").write_text(
+        "from srclayoutdemo import double\n\n\ndef test_double():\n    assert double(2) == 4\n",
+        encoding="utf-8",
+    )
+    res = trace_pytest(root, depth=60)
+    assert res.exit_code == 0
+    got = functions_executed(root, res)
+    assert ("src/srclayoutdemo/__init__.py", 1) in got
