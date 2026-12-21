@@ -59,6 +59,41 @@ def test_manifest_validation_rejects_bad_schema_missing_fields_and_duplicate_ids
         load_fixture_specs(missing)
 
     original = json.loads((_FIXTURE_DIR / "manifest.json").read_text(encoding="utf-8"))
+
+    no_fixtures = tmp_path / "no_fixtures.json"
+    no_fixtures.write_text(json.dumps({"schema": 1}), encoding="utf-8")
+    with pytest.raises(ValueError, match="fixtures 必须是"):
+        load_fixture_specs(no_fixtures)
+
+    not_list = tmp_path / "not_list.json"
+    not_list.write_text(json.dumps({"schema": 1, "fixtures": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="fixtures 必须是"):
+        load_fixture_specs(not_list)
+
+    bad_root = tmp_path / "bad_root.json"
+    bad_root.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="根节点必须是对象"):
+        load_fixture_specs(bad_root)
+
+    invalid_json = tmp_path / "invalid.json"
+    invalid_json.write_text("{broken", encoding="utf-8")
+    with pytest.raises(ValueError, match="无法读取夹具清单"):
+        load_fixture_specs(invalid_json)
+
+    bad_verdict = json.loads(json.dumps(original))
+    bad_verdict["fixtures"][0]["verdict"] = "probably_bug"
+    bad_verdict_path = tmp_path / "bad_verdict.json"
+    bad_verdict_path.write_text(json.dumps(bad_verdict), encoding="utf-8")
+    with pytest.raises(ValueError, match="verdict"):
+        load_fixture_specs(bad_verdict_path)
+
+    bad_confidence = json.loads(json.dumps(original))
+    bad_confidence["fixtures"][1]["confidence"] = "certain"
+    bad_confidence_path = tmp_path / "bad_confidence.json"
+    bad_confidence_path.write_text(json.dumps(bad_confidence), encoding="utf-8")
+    with pytest.raises(ValueError, match="confidence"):
+        load_fixture_specs(bad_confidence_path)
+
     original["fixtures"][1]["id"] = original["fixtures"][0]["id"]
     duplicate = tmp_path / "duplicate.json"
     duplicate.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")

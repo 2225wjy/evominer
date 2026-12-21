@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from ..store import QwertyStore
 from ..types import CandidateFunction, Confidence, Qwerty, Verdict
@@ -120,15 +120,39 @@ class BenchmarkReport:
 def load_fixture_specs(manifest_path: str | os.PathLike[str] | None = None) -> tuple[FixtureSpec, ...]:
     """读取并校验夹具清单；schema 或字段缺失会明确报错。"""
     path = Path(manifest_path) if manifest_path is not None else _MANIFEST
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"无法读取夹具清单 {path}：{exc}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError(f"夹具清单根节点必须是对象：{path}")
     if payload.get("schema") != 1:
         raise ValueError(f"不支持的夹具清单 schema：{payload.get('schema')!r}")
+    raw_fixtures = payload.get("fixtures")
+    if not isinstance(raw_fixtures, list) or not raw_fixtures:
+        raise ValueError(f"夹具清单 {path} 的 fixtures 必须是非空列表")
     specs: list[FixtureSpec] = []
     required = set(FixtureSpec.__dataclass_fields__)
-    for raw in payload["fixtures"]:
+    valid_verdicts = set(get_args(Verdict))
+    valid_confidences = set(get_args(Confidence))
+    for index, raw in enumerate(raw_fixtures):
+        if not isinstance(raw, dict):
+            raise ValueError(f"夹具清单第 {index} 项必须是对象")
+        fixture_id = raw.get("id", f"<index {index}>")
         missing = required - set(raw)
         if missing:
-            raise ValueError(f"夹具 {raw.get('id', '<unknown>')} 缺少字段：{sorted(missing)}")
+            raise ValueError(f"夹具 {fixture_id} 缺少字段：{sorted(missing)}")
+        if not isinstance(raw["id"], str) or not raw["id"].strip():
+            raise ValueError(f"夹具清单第 {index} 项的 id 必须是非空字符串")
+        if not isinstance(raw["verdict"], str) or raw["verdict"] not in valid_verdicts:
+            raise ValueError(
+                f"夹具 {fixture_id} 的 verdict={raw['verdict']!r} 不在 {sorted(valid_verdicts)}"
+            )
+        if not isinstance(raw["confidence"], str) or raw["confidence"] not in valid_confidences:
+            raise ValueError(
+                f"夹具 {fixture_id} 的 confidence={raw['confidence']!r} 不在 "
+                f"{sorted(valid_confidences)}"
+            )
         specs.append(FixtureSpec(**{name: raw[name] for name in required}))
     ids = [item.id for item in specs]
     if len(ids) != len(set(ids)):
