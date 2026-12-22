@@ -8,7 +8,8 @@
 - **执行记录**：优先读 M3 ``hunt`` 的检查点
   ``<output_root>/<project>/hunt-<run_id>.json`` 里的 ``outcomes``；给定 ``run_id``
   时只读该次运行，未给定时合并该项目目录下全部检查点。没有检查点时退回读
-  ``qwerty_finding``（按 ``func_name`` 匹配候选），并在 ``source`` 中如实标注。
+  ``qwerty_finding``（按 ``func_name`` 匹配候选；不同路径的同名函数会被同时计为
+  触达，属保守上界），并在 ``source`` 中如实标注。
 - **触达判定**：检查点里只有真正跑到 crosshair 的状态才算触达：``saved`` /
   ``duplicate`` / ``no_counterexample`` / ``tool_limitation`` /
   ``minimization_error`` / ``verdict_error``；``source_error``、``no_contracts``
@@ -16,8 +17,9 @@
 - **函数触达率**：``function_reach = 触达函数数 / 候选函数数``，触达记录与候选
   按 ``(path, func_name, lineno)`` 匹配去重；分母为 0 时记 0.0。
 - **行触达率**：行数取 ``coverage.parser.PythonParser.statements`` 的可执行语句
-  行口径。``total_lines`` 是候选所在文件的可执行语句行并集；``reached_lines``
-  是触达函数 ``[lineno, end_lineno]`` 范围内的可执行语句行并集；
+  行口径，行号只在单文件内有意义，跨文件按 ``(path, line)`` 计数。``total_lines``
+  是候选所在文件的可执行语句行并集；``reached_lines`` 是触达函数
+  ``[lineno, end_lineno]`` 范围内的可执行语句行并集；
   ``line_reach = reached_lines / total_lines``，分母为 0 时记 0.0。
 
 本模块只读数据库与源码，不修改 schema，也不写任何表。
@@ -252,17 +254,17 @@ def measure_reach(
         spans_by_path[path] = spans
         lines_by_path[path] = executable
 
-    all_lines: set[int] = set()
-    for executable in lines_by_path.values():
-        all_lines |= executable
+    all_lines: set[tuple[str, int]] = set()
+    for path, executable in lines_by_path.items():
+        all_lines |= {(path, line) for line in executable}
 
-    reached_line_set: set[int] = set()
+    reached_line_set: set[tuple[str, int]] = set()
     for path, func_name, lineno in matched_reached:
         end_lineno = spans_by_path.get(path, {}).get((func_name, lineno))
         if end_lineno is None:
             continue
         reached_line_set |= {
-            line
+            (path, line)
             for line in lines_by_path.get(path, set())
             if lineno <= line <= end_lineno
         }

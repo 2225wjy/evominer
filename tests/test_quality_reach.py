@@ -285,3 +285,67 @@ def test_missing_source_bad_paths_and_argument_validation(tmp_path: Path):
         store.candidate_functions([_candidate("acme/bad", "../escape.py", "escape")])
         with pytest.raises(ReachError, match="相对路径"):
             measure_reach(store, "acme/bad", repo_dir=repo, output_root=out)
+
+
+def test_line_reach_scopes_line_numbers_per_file(tmp_path: Path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.py").write_text(
+        "def f(x: int) -> int:\n"
+        "    y = x + 1\n"
+        "    y += 1\n"
+        "    return y\n",
+        encoding="utf-8",
+    )
+    (repo / "b.py").write_text(
+        "def g(x: int) -> int:\n"
+        "    y = x + 1\n"
+        "    y += 1\n"
+        "    return y\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    with QwertyStore(tmp_path / "multi.db") as store:
+        store.candidate_functions(
+            [
+                _candidate(PROJECT, "a.py", "f", 1),
+                _candidate(PROJECT, "b.py", "g", 1),
+            ]
+        )
+        store.add_finding(
+            Qwerty(
+                run_id="run-a",
+                project=PROJECT,
+                func_name="f",
+                contract_src="@_qwerty_icontract.ensure(lambda result: result >= 0)",
+                counterexample="# qwerty-module-sha256: " + "0" * 64 + "\n",
+                verdict="real_bug",
+                confidence="medium",
+            )
+        )
+        # 两个文件行号区间完全重叠（1..4），但只有 a.py:f 触达：分母 8、分子 4。
+        partial = measure_reach(store, PROJECT, repo_dir=repo, output_root=out)
+        assert (partial.total_lines, partial.reached_lines) == (8, 4)
+        assert partial.line_reach == pytest.approx(0.5)
+        assert partial.reached_functions == 1 and partial.function_reach == pytest.approx(0.5)
+
+        store.add_finding(
+            Qwerty(
+                run_id="run-b",
+                project=PROJECT,
+                func_name="g",
+                contract_src="@_qwerty_icontract.ensure(lambda result: result >= 0)",
+                counterexample="# qwerty-module-sha256: " + "0" * 64 + "\n",
+                verdict="real_bug",
+                confidence="medium",
+            )
+        )
+        # 按 run_id 过滤仍只计 run-a 的触达；不过滤时两个文件都触达，并集为 8。
+        filtered = measure_reach(
+            store, PROJECT, run_id="run-a", repo_dir=repo, output_root=out
+        )
+        assert (filtered.total_lines, filtered.reached_lines) == (8, 4)
+        assert filtered.line_reach == pytest.approx(0.5)
+        merged = measure_reach(store, PROJECT, repo_dir=repo, output_root=out)
+        assert (merged.total_lines, merged.reached_lines) == (8, 8)
+        assert merged.line_reach == pytest.approx(1.0)
