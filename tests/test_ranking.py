@@ -174,3 +174,22 @@ def test_rank_warns_when_no_production_sources(tmp_path, store):
     with pytest.warns(RuntimeWarning, match="没有找到生产"):
         rows = rank(store, "acme/empty", empty_repo)
     assert rows == []
+
+
+def test_rank_preserves_existing_executed_flags(store, repo):
+    """不带 executed 重跑 rank 时沿用库里已有的 executed_at_runtime 标记。"""
+    store.commit_facts([_commit("f" * 40, "acme/calc", [("pkg/calc.py", 100, 0)])])
+    first = rank(store, "acme/calc", repo)
+    add = next(r for r in first if r.func_name == "add")
+
+    marked = rank(store, "acme/calc", repo, executed={(add.path, add.lineno)})
+    a1 = next(r for r in marked if r.func_name == "add")
+    assert a1.executed_at_runtime is True
+
+    again = rank(store, "acme/calc", repo)
+    a2 = next(r for r in again if r.func_name == "add")
+    assert a2.executed_at_runtime is True
+    assert a2.score == a1.score
+
+    reset = rank(store, "acme/calc", repo, executed=set())
+    assert all(r.executed_at_runtime is False for r in reset)
