@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import os
 import warnings
 from collections.abc import Iterable
@@ -61,8 +62,10 @@ def rank(
     """扫描 ``repo_dir`` 的生产 .py 源码，产出按 score 降序的候选函数并写入存证库。
 
     ``repo_dir`` 缺省为 M1 的克隆约定 ``data/repos/<repo 短名>``。
-    ``executed`` 是 pysnooper 动态验证确认被执行到的 ``(path, lineno)`` 集合
-    （issue #7 接入前默认全部视为未执行）。
+    ``executed`` 是 pysnooper 动态验证确认被执行到的 ``(path, lineno)`` 集合；
+    传 ``None``（默认）时沿用 ``candidate_function`` 表里已有的
+    ``executed_at_runtime`` 标记（没有旧记录则视为未执行）——否则一次普通的
+    重跑 rank 会把动态验证结果全清成 False。显式传空集合可以强制清零。
 
     返回排序后的清单；同分按 (path, func_name, lineno) 稳定排序，保证可复现。
     目录存在但一个生产 ``.py`` 源码都没扫到时发 ``RuntimeWarning``——
@@ -82,7 +85,9 @@ def rank(
             stacklevel=2,
         )
 
-    executed_set = set(executed or ())
+    executed_set = (
+        _existing_executed(store, project) if executed is None else set(executed)
+    )
     churn_by_path = dict(store.hotspots(project, top_n=_HOTSPOT_LIMIT))
     rows: list[CandidateFunction] = []
 
@@ -165,3 +170,19 @@ def _attribute_hits(
         )
         buckets[innermost].add(hit.rule)
     return [tuple(sorted(b)) for b in buckets]
+
+
+def _existing_executed(store: QwertyStore, project: str) -> set[tuple[str, int]]:
+    """从 ``candidate_function`` 表读回已标记 ``executed_at_runtime=True`` 的 (path, lineno)。"""
+    rows = store.conn.execute(
+        "SELECT path, lineno, metrics_json FROM candidate_function WHERE project = ?",
+        (project,),
+    ).fetchall()
+    out: set[tuple[str, int]] = set()
+    for row in rows:
+        payload = json.loads(row["metrics_json"])
+        if not isinstance(payload, dict):
+            raise ValueError("candidate_function.metrics_json 不是 JSON 对象")
+        if payload.get("executed_at_runtime") is True:
+            out.add((row["path"], int(row["lineno"])))
+    return out
