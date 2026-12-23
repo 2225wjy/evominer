@@ -6,7 +6,8 @@ crosshair 已经通过符号求解把输入缩到较小范围，本模块在其�
 2. 在一个隔离的子进程里真实执行注入后的模块，记录原始调用的结果；
 3. 依次尝试去掉可省略的尾随位置参数与关键字参数，只保留仍产生**同一种**
    失败的调用；
-4. 生成不超过 10 行的可执行复现脚本。
+4. 生成不超过 10 行的可执行复现脚本；包内模块额外把包导入根加入 ``sys.path``
+   并以完整模块名导入，普通顶层模块仍保持四行脚本。
 
 比较失败时使用“返回值的类型与 repr”或“异常的完整限定类型名”，不比较异常
 消息全文，避免随机地址、路径等无关文本妨碍最小化。候选调用若因缺少必填参数
@@ -29,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .package import PackageContext, package_context
 from .runner import Counterexample
 
 __all__ = [
@@ -67,10 +69,20 @@ class MinimalRepro:
     removed_arguments: tuple[str, ...]
     oracle_calls: int
     module_sha256: str
+    module_name: str | None = None
+    import_root: Path | None = None
 
     @property
     def lines(self) -> tuple[str, ...]:
-        """四行复现脚本：标注注入模块摘要，加载副本并执行最小调用。"""
+        """可执行复现脚本：普通模块四行，包模块五行，均不超过 10 行。"""
+        if self.module_name is not None and self.import_root is not None:
+            return (
+                f"# qwerty-module-sha256: {self.module_sha256}",
+                "import importlib, sys",
+                f"sys.path.insert(0, {str(self.import_root)!r})",
+                f"_namespace = vars(importlib.import_module({self.module_name!r}))",
+                f"eval({self.invocation!r}, _namespace)",
+            )
         return (
             f"# qwerty-module-sha256: {self.module_sha256}",
             "import runpy",
@@ -161,6 +173,7 @@ def extract_invocation(message: str) -> ParsedInvocation:
 #: 独立验证子进程。标准输入是调用 JSON，输出最后一个哨兵行是执行结果。
 #: 该脚本不把用户代码 import 进主分析进程，并为每次候选创建全新状态。
 _WORKER_SOURCE = r"""
+import importlib
 import inspect
 import json
 import runpy
@@ -178,10 +191,17 @@ def type_name(value_type):
     return value_type.__module__ + "." + value_type.__qualname__
 
 path = payload["module_path"]
-if path not in sys.path:
-    sys.path.insert(0, str(__import__("pathlib").Path(path).resolve().parent))
+module_name = payload.get("module_name")
 try:
-    namespace = runpy.run_path(path, run_name="<qwerty_repro_target>")
+    if module_name:
+        import_root = payload["import_root"]
+        if import_root not in sys.path:
+            sys.path.insert(0, import_root)
+        namespace = vars(importlib.import_module(module_name))
+    else:
+        if path not in sys.path:
+            sys.path.insert(0, str(__import__("pathlib").Path(path).resolve().parent))
+        namespace = runpy.run_path(path, run_name="<qwerty_repro_target>")
 except BaseException as exc:
     emit({"ok": False, "kind": "load_error", "type": type_name(type(exc)), "message": str(exc)})
     raise SystemExit(0)
@@ -225,10 +245,15 @@ def _observe_call(
     python_executable: str | os.PathLike[str],
     timeout_seconds: float,
     cwd: Path | None,
+    context: PackageContext | None = None,
 ) -> dict[str, Any]:
     """在独立子进程观察一次调用的返回/异常，返回可比较的 outcome。"""
+    if context is None:
+        context = package_context(module_path)
     payload = {
         "module_path": str(module_path),
+        "module_name": context.module_name if context is not None else None,
+        "import_root": str(context.import_root) if context is not None else None,
         "function": ast.unparse(call.func),
         "args": [ast.unparse(item) for item in call.args],
         "keywords": [(item.arg, ast.unparse(item.value)) for item in call.keywords],
@@ -288,7 +313,7 @@ def minimize_counterexample(
     python_executable: str | os.PathLike[str] | None = None,
     timeout_seconds: float = 5.0,
 ) -> MinimalRepro:
-    """删除无关参数并返回带模块摘要的可执行复现（固定为四行）。
+    """删除无关参数并返回带模块摘要的可执行复现（普通四行、包模块五行）。
 
     ``workdir`` 用于解析 crosshair 输出中的相对文件名，默认当前目录。原始
     调用必须能在注入模块上复现同一失败，否则抛 ``MinimizationError``。
@@ -302,6 +327,7 @@ def minimize_counterexample(
     if not module_path.is_file():
         raise MinimizationError(f"找不到反例对应的注入模块：{module_path}")
     module_sha256 = hashlib.sha256(module_path.read_bytes()).hexdigest()
+    context = package_context(module_path)
     call = _parse_call_node(parsed.expression)
     executable = python_executable if python_executable is not None else sys.executable
     cwd = base if base.exists() and base.is_dir() else module_path.parent
@@ -313,6 +339,7 @@ def minimize_counterexample(
             python_executable=executable,
             timeout_seconds=timeout,
             cwd=cwd,
+            context=context,
         )
 
     baseline = observe(call)
@@ -367,4 +394,6 @@ def minimize_counterexample(
         removed_arguments=tuple(removed),
         oracle_calls=calls,
         module_sha256=module_sha256,
+        module_name=context.module_name if context is not None else None,
+        import_root=context.import_root if context is not None else None,
     )
