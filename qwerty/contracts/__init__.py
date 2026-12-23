@@ -24,6 +24,7 @@ from .minimize import (
     extract_invocation,
     minimize_counterexample,
 )
+from .package import PackageContext, package_context
 from .runner import (
     Counterexample,
     CrosshairStatus,
@@ -63,6 +64,7 @@ __all__ = [
     "HuntResult",
     "MinimalRepro",
     "MinimizationError",
+    "PackageContext",
     "ParsedInvocation",
     "VerdictDecision",
     "VerdictError",
@@ -74,6 +76,7 @@ __all__ = [
     "hunt",
     "inject_source",
     "minimize_counterexample",
+    "package_context",
     "parse_counterexamples",
     "run_crosshair",
     "write_instrumented_copy",
