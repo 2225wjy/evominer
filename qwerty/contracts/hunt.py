@@ -19,6 +19,7 @@ import importlib.metadata
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from collections.abc import Callable
@@ -39,6 +40,7 @@ from .minimize import (
     MinimizationError,
     minimize_counterexample,
 )
+from .package import PackageContext, package_context
 from .runner import Counterexample, ExecutionResult, run_crosshair
 from .templates import extract_function_contracts
 from .verdict import VerdictError, decide_verdict
@@ -272,9 +274,9 @@ def _finding_key_from_script(
     """从已保存的四行复现脚本重建跨 run_id 稳定的 finding 摘要。"""
     lines = script.splitlines()
     reproduction = "raw:" + hashlib.sha256(script.encode("utf-8")).hexdigest()
-    if len(lines) == 4 and lines[0].startswith(_MODULE_HASH_PREFIX):
+    if len(lines) in {4, 5} and lines[0].startswith(_MODULE_HASH_PREFIX):
         module_hash = lines[0][len(_MODULE_HASH_PREFIX):].strip()
-        matched = _EVAL_LINE.match(lines[3])
+        matched = _EVAL_LINE.match(lines[-1])
         if re.fullmatch(r"[0-9a-f]{64}", module_hash) and matched is not None:
             try:
                 invocation = ast.literal_eval(matched.group("literal"))
@@ -370,23 +372,53 @@ def _evaluate_candidate(
         f"L{candidate.lineno:05d}-"
         + hashlib.sha256(candidate.func_name.encode("utf-8")).hexdigest()[:8]
     )
-    destination = (
-        output_root
-        / _project_key(project)
-        / "candidates"
-        / candidate_token
-        / Path(*parts)
-    )
+    candidate_root = output_root / _project_key(project) / "candidates" / candidate_token
+    source_context: PackageContext | None = package_context(source_path)
+    run_cwd = repo_root
+    run_env: dict[str, str] | None = None
+    if source_context is not None:
+        try:
+            import_relative = source_context.import_root.relative_to(repo_root)
+        except ValueError:
+            return [_outcome(candidate, "source_error", detail="包导入根不在候选仓库内")]
+        staged_import_root = candidate_root / import_relative
+        staged_package = staged_import_root / source_context.top_package
+        try:
+            shutil.copytree(
+                source_context.import_root / source_context.top_package,
+                staged_package,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+            )
+        except OSError as exc:
+            return [_outcome(candidate, "source_error", detail=f"包副本准备失败：{exc}")]
+        destination = staged_import_root / source_path.relative_to(source_context.import_root)
+    else:
+        destination = candidate_root / Path(*parts)
     try:
         instrumented = write_instrumented_copy(source_path, destination, blocks)
     except (ContractInjectionError, OSError) as exc:
         return [_outcome(candidate, "source_error", detail=f"契约注入失败：{exc}")]
 
+    instrumented_context = package_context(instrumented)
+    if instrumented_context is not None:
+        run_target: str | Path = instrumented_context.module_name
+        run_cwd = instrumented_context.import_root
+        inherited = os.environ.get("PYTHONPATH", "")
+        run_env = {
+            "PYTHONPATH": str(run_cwd)
+            + (os.pathsep + inherited if inherited else "")
+        }
+    else:
+        run_target = instrumented.resolve()
+    runner_options: dict[str, Any] = {"cwd": run_cwd}
+    if run_env is not None:
+        runner_options["env"] = run_env
     result = runner(
-        instrumented.resolve(),
+        run_target,
         timeout_seconds=timeout_seconds,
         per_condition_timeout=per_condition_timeout,
-        cwd=repo_root,
+        **runner_options,
     )
     if result.status == "execution_error":
         return [
@@ -440,7 +472,7 @@ def _evaluate_candidate(
         try:
             repro = minimizer(
                 example,
-                workdir=repo_root,
+                workdir=run_cwd,
                 timeout_seconds=minimization_timeout_seconds,
             )
         except (MinimizationError, OSError) as exc:
