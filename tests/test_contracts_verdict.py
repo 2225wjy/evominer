@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     ContractCandidate,
     Counterexample,
     ExecutionResult,

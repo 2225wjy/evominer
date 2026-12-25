@@ -54,7 +54,7 @@ Refs #14
 
 ## 跨模块改动
 
-- `data/qwerty.db` 的 schema 与三个数据类（`CommitFact` / `CandidateFunction` / `Qwerty`）在 12/19 前冻结，
+- `data/evidence.db` 的 schema 与三个数据类（`CommitFact` / `CandidateFunction` / `Finding`）在 12/19 前冻结，
   之后任何改动必须走 PR 并在 issue 中通知全组。
 - 只改自己模块目录；需要动别人模块时先在 issue 里协商。
 - `requirements.txt` 由成员1 唯一维护。

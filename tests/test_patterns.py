@@ -1,6 +1,6 @@
 """缺陷易发模式规则测试（issue #4）。每条规则 ≥2 正例 + ≥2 反例。"""
 
-from qwerty.structure.patterns import RULE_NAMES, RULES, scan_source
+from evominer.structure.patterns import RULE_NAMES, RULES, scan_source
 
 
 def _rules(source: str) -> set[str]:

@@ -1,4 +1,4 @@
-"""`python -m qwerty.mining` 入口。"""
+"""`python -m evominer.mining` 入口。"""
 
 import sys
 

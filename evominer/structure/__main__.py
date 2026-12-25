@@ -1,4 +1,4 @@
-"""``python -m qwerty.structure`` 入口。"""
+"""``python -m evominer.structure`` 入口。"""
 
 from .cli import main
 

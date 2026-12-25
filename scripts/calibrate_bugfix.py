@@ -2,7 +2,7 @@
 """重新生成 reports/bugfix_calibration.txt —— 缺陷修复分类器的校准表。
 
 这份表原先是手工跑出来的（2026-12-17），没有任何代码能复现它，导致它与
-`python -m qwerty.mining metrics` 的输出对不上（flask 宽松口径 443 vs 425）。
+`python -m evominer.mining metrics` 的输出对不上（flask 宽松口径 443 vs 425）。
 分类器在 0d9348c 之后改过，手写的那份就成了孤证。
 
 本脚本只读存证库里已落库的 `bugfix_strong` / `bugfix_rules` 两列重新聚合，
@@ -10,7 +10,7 @@
 
 用法：
     python scripts/calibrate_bugfix.py                    # 写 reports/bugfix_calibration.txt
-    python scripts/calibrate_bugfix.py --db data/qwerty.db --out /tmp/cal.txt
+    python scripts/calibrate_bugfix.py --db data/evidence.db --out /tmp/cal.txt
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def render(stats: list[dict], db: Path) -> str:
         f"数据源：{db}（commit_fact 表，is_merge=0）",
         "复现命令：python scripts/calibrate_bugfix.py",
         "",
-        "本表由脚本从存证库聚合而来，与 `python -m qwerty.mining metrics` 同源，",
+        "本表由脚本从存证库聚合而来，与 `python -m evominer.mining metrics` 同源，",
         "两份报告的项目数字必然一致。口径定义：",
         "  宽松判定 = is_bugfix，命中任一规则（含裸 fix 弱规则）",
         "  严格判定 = bugfix_strong，仅命中强规则",
@@ -113,7 +113,7 @@ def render(stats: list[dict], db: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--db", default="data/qwerty.db", type=Path)
+    ap.add_argument("--db", default="data/evidence.db", type=Path)
     ap.add_argument("--out", default="reports/bugfix_calibration.txt", type=Path)
     args = ap.parse_args()
 
@@ -122,7 +122,7 @@ def main() -> int:
         return 2
     stats = collect(args.db)
     if not stats:
-        print(f"{args.db} 中没有 commit_fact 数据，先跑 `python -m qwerty.mining commits`",
+        print(f"{args.db} 中没有 commit_fact 数据，先跑 `python -m evominer.mining commits`",
               file=sys.stderr)
         return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)

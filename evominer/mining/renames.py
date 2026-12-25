@@ -15,7 +15,7 @@
 
 于是两处失真：
 
-1. M2 `ranking.rank()` 按**当前路径**查 `QwertyStore.hotspots()`，只拿到 8062，
+1. M2 `ranking.rank()` 按**当前路径**查 `EvidenceStore.hotspots()`，只拿到 8062，
    即真实值的 40%。任何被移动过的文件，churn 权重都被系统性低估。
 2. 热点榜本身混入死路径：jinja 前 20 热点里 10 条在当前工作树已不存在，榜首
    `jinja2/compiler.py` 就是其一。`metrics.hotspot_vs_bugfix_correlation()` 是
@@ -25,7 +25,7 @@
 ----
 补一次 `-M --diff-filter=R --name-status` 的重命名检测，把边写回
 `commit_file.renamed_from`（该列 schema v2 就存在，此前恒为 NULL），再由
-`QwertyStore.path_aliases()` 归并成 `历史路径 -> 当前路径` 的映射。
+`EvidenceStore.path_aliases()` 归并成 `历史路径 -> 当前路径` 的映射。
 
 选择**事后 UPDATE** 而不是改 `scan_history` 让它直接产出 4 元组：后者要重跑
 全量历史扫描（jinja+flask+requests 共 15012 条提交），前者能把已入库的数据
@@ -83,7 +83,7 @@ def scan_renames(
     """采集仓库历史里的全部重命名边（旧路径 → 新路径），按 git log 顺序返回。
 
     过滤参数必须与 `scan_history` 保持一致，否则边会指向未被采集的提交，
-    `QwertyStore.set_renamed_from` 更新不到任何行——调用方应当核对返回的
+    `EvidenceStore.set_renamed_from` 更新不到任何行——调用方应当核对返回的
     更新数与边数是否一致。
     """
     repo_dir = Path(repo_dir)

@@ -1,6 +1,6 @@
-"""M2 命令行入口：``python -m qwerty.structure <子命令>``。
+"""M2 命令行入口：``python -m evominer.structure <子命令>``。
 
-与 M1 的 ``python -m qwerty.mining`` 对齐：
+与 M1 的 ``python -m evominer.mining`` 对齐：
 
 - ``rank``  —— 扫描仓库生产 .py 源码，产出 ``CandidateFunction`` 并写入
   ``candidate_function`` 表，打印前 10 个候选；
@@ -12,21 +12,21 @@ from __future__ import annotations
 
 import argparse
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 from .ranking import rank
 from .runtime import apply_trace, execution_stats, trace_pytest
 
 __all__ = ["build_parser", "main"]
 
-DEFAULT_DB = "data/qwerty.db"
+DEFAULT_DB = "data/evidence.db"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m qwerty.structure",
-        description="QWERTY M2 程序结构分析子系统",
+        prog="python -m evominer.structure",
+        description="EvoMiner M2 程序结构分析子系统",
     )
-    parser.add_argument("--db", default=DEFAULT_DB, help="存证库路径（默认 data/qwerty.db）")
+    parser.add_argument("--db", default=DEFAULT_DB, help="存证库路径（默认 data/evidence.db）")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_rank = sub.add_parser(
@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cmd_rank(args: argparse.Namespace) -> int:
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         rows = rank(store, args.project, args.repo, top_n=args.top_n)
     print(f"{args.project}: 写入 {len(rows)} 个候选函数 -> {args.db}")
     for r in rows[:10]:
@@ -60,7 +60,7 @@ def cmd_rank(args: argparse.Namespace) -> int:
 
 def cmd_trace(args: argparse.Namespace) -> int:
     res = trace_pytest(args.repo, *args.pytest_args, depth=args.depth)
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         apply_trace(store, args.project, args.repo, res)
         stats = execution_stats(store, args.project)
     print(f"{args.project}: 触达率 {stats['rate']:.2%} ({stats['executed']}/{stats['total']})")

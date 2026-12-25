@@ -7,7 +7,7 @@
 | 被评审 | `pull/1`（head `247cc31`，已合并为 `22008f0`） |
 | 结论 | **1 个阻塞级缺陷 + 1 个覆盖遗漏**，需由作者提修复 PR |
 | 验证环境 | macOS arm64 / Python 3.12.14 / 本地克隆的 flask·requests·jinja |
-| 配套补丁 | [PR1-M2-suggested.patch](PR1-M2-suggested.patch)，14 增 12 删，仅动 `qwerty/structure/metrics.py` |
+| 配套补丁 | [PR1-M2-suggested.patch](PR1-M2-suggested.patch)，14 增 12 删，仅动 `evominer/structure/metrics.py` |
 
 作者应用方式（**请你自己提交，工作量与 commit 归属才归你**）：
 
@@ -77,13 +77,13 @@ params(含 self) = 5      coverage = 0.833     has_type_hints = False
 
 ## 3. 接口未接上（进度项，不是缺陷）
 
-本 PR 没有 `CandidateFunction` / `QwertyStore` 的引用，`candidate_function` 表还是空的，M3 拿不到输入。下一步把 `FunctionMetrics` + `ScoreBreakdown.final` 映射成 `CandidateFunction`，字段见 `docs/接口约定.md` v2 段。
+本 PR 没有 `CandidateFunction` / `EvidenceStore` 的引用，`candidate_function` 表还是空的，M3 拿不到输入。下一步把 `FunctionMetrics` + `ScoreBreakdown.final` 映射成 `CandidateFunction`，字段见 `docs/接口约定.md` v2 段。
 
 `WEIGHTS` 里「待成员1 校准」的部分：`reports/metrics_*.json` 已有文件级 churn 分布，直接拿来定权重，不用另跑。
 
 ## 补丁已验证
 
-只动 `qwerty/structure/metrics.py`（14 增 12 删），改上面 1、2 两处。**请你自己提修复 PR**，工作量和提交记录才归你。本地 Python 3.12.14 实测：
+只动 `evominer/structure/metrics.py`（14 增 12 删），改上面 1、2 两处。**请你自己提修复 PR**，工作量和提交记录才归你。本地 Python 3.12.14 实测：
 
 ```bash
 python -m pytest tests/test_structure_metrics.py tests/test_scoring.py -q   # 22 passed

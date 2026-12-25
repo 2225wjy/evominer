@@ -1,4 +1,4 @@
-"""M4 关系代数分析层（qwerty/quality/algebra.py）测试：算子、churn 密度与口径对照。"""
+"""M4 关系代数分析层（evominer/quality/algebra.py）测试：算子、churn 密度与口径对照。"""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.quality import (
+from evominer.quality import (
     ChurnBucket,
     ChurnDensityReport,
     FileChurn,
@@ -17,8 +17,8 @@ from qwerty.quality import (
     file_churn_table,
     verdict_summary,
 )
-from qwerty.store import QwertyStore
-from qwerty.types import CandidateFunction, CommitFact, Qwerty
+from evominer.store import EvidenceStore
+from evominer.types import CandidateFunction, CommitFact, Finding
 
 PROJECT = "acme/demo"
 OTHER = "acme/other"
@@ -60,7 +60,7 @@ def _candidate(project: str, path: str, func_name: str, lineno: int = 1) -> Cand
 
 
 def _finding(project: str, func_name: str, *, run_id="run-1", verdict="real_bug", confidence="high"):
-    return Qwerty(
+    return Finding(
         run_id=run_id,
         project=project,
         func_name=func_name,
@@ -71,7 +71,7 @@ def _finding(project: str, func_name: str, *, run_id="run-1", verdict="real_bug"
     )
 
 
-def _seed(store: QwertyStore) -> None:
+def _seed(store: EvidenceStore) -> None:
     store.commit_facts(
         [
             _commit(
@@ -106,7 +106,7 @@ def _seed(store: QwertyStore) -> None:
     store.add_finding(_finding(OTHER, "func_other"))
 
 
-def _handwritten_file_table(store: QwertyStore, project: str) -> list[FileChurn]:
+def _handwritten_file_table(store: EvidenceStore, project: str) -> list[FileChurn]:
     aliases = store.path_aliases(project)
     totals: dict[str, list[int]] = {}
     for path, added, deleted in store.conn.execute(
@@ -127,7 +127,7 @@ def _handwritten_file_table(store: QwertyStore, project: str) -> list[FileChurn]
     for path, n in store.conn.execute(
         """
         SELECT c.path, COUNT(DISTINCT f.id)
-        FROM qwerty_finding f
+        FROM finding f
         JOIN candidate_function c
           ON c.project = f.project AND c.func_name = f.func_name
         WHERE f.project = ?
@@ -146,7 +146,7 @@ def _handwritten_file_table(store: QwertyStore, project: str) -> list[FileChurn]
 
 
 def test_selection_projection_join_and_equijoin_on_fixture(tmp_path: Path):
-    with QwertyStore(tmp_path / "ops.db") as store:
+    with EvidenceStore(tmp_path / "ops.db") as store:
         _seed(store)
         qa = QualityAlgebra(store)
 
@@ -187,7 +187,7 @@ def test_selection_projection_join_and_equijoin_on_fixture(tmp_path: Path):
 
 
 def test_file_churn_table_matches_handwritten_sql_and_hotspots(tmp_path: Path):
-    with QwertyStore(tmp_path / "churn.db") as store:
+    with EvidenceStore(tmp_path / "churn.db") as store:
         _seed(store)
         rows = file_churn_table(store, PROJECT)
         assert rows == _handwritten_file_table(store, PROJECT)
@@ -202,7 +202,7 @@ def test_file_churn_table_matches_handwritten_sql_and_hotspots(tmp_path: Path):
 
 
 def test_churn_finding_density_buckets_and_overrides(tmp_path: Path):
-    with QwertyStore(tmp_path / "density.db") as store:
+    with EvidenceStore(tmp_path / "density.db") as store:
         _seed(store)
         report = churn_finding_density(store, PROJECT)
         assert isinstance(report, ChurnDensityReport)
@@ -232,7 +232,7 @@ def test_churn_finding_density_buckets_and_overrides(tmp_path: Path):
 
 
 def test_verdict_summary_groups_and_filters(tmp_path: Path):
-    with QwertyStore(tmp_path / "verdicts.db") as store:
+    with EvidenceStore(tmp_path / "verdicts.db") as store:
         _seed(store)
         assert verdict_summary(store) == [
             VerdictGroup(project=PROJECT, verdict="bad_contract", confidence="medium", findings=1),
@@ -249,7 +249,7 @@ def test_verdict_summary_groups_and_filters(tmp_path: Path):
 
 
 def test_empty_project_and_argument_validation(tmp_path: Path):
-    with QwertyStore(tmp_path / "empty.db") as store:
+    with EvidenceStore(tmp_path / "empty.db") as store:
         assert file_churn_table(store, "acme/empty") == []
         empty = churn_finding_density(store, "acme/empty")
         assert (empty.threshold, empty.median_churn) == (0.0, 0.0)

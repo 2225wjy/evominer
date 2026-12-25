@@ -8,9 +8,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from qwerty.mining import metrics
-from qwerty.store import QwertyStore
-from qwerty.types import CommitFact, IssueRecord
+from evominer.mining import metrics
+from evominer.store import EvidenceStore
+from evominer.types import CommitFact, IssueRecord
 
 T0 = datetime(2024, 1, 15, 12, 0, tzinfo=timezone.utc)
 
@@ -31,7 +31,7 @@ def _c(sha, *, author, paths, bugfix=False, strong=None, days=0, merge=False):
 @pytest.fixture
 def seeded(tmp_path):
     """两条路径：hot.py 高 churn 且反复出缺陷，cold.py 稳定。"""
-    store = QwertyStore(tmp_path / "qwerty.db")
+    store = EvidenceStore(tmp_path / "evidence.db")
     rows = [
         _c("1", author="alice <a@x>", paths=[("pkg/hot.py", 100, 20)], bugfix=True, days=0),
         _c("2", author="alice <a@x>", paths=[("pkg/hot.py", 60, 10)], bugfix=True, days=40),
@@ -84,7 +84,7 @@ def test_hotspots_order_by_churn_and_report_bugfix_share(seeded):
 def test_merge_commit_files_are_excluded_from_hotspots(tmp_path):
     """合并提交本身不该有 numstat，但若上游塞进了 first-parent 差分，
     一次大分支合并会把热点文件整个顶上去 —— SQL 侧必须再挡一道。"""
-    with QwertyStore(tmp_path / "m.db") as store:
+    with EvidenceStore(tmp_path / "m.db") as store:
         store.commit_facts([
             _c("a1", author="alice <a@x>", paths=[("pkg/x.py", 100, 100)], days=0),
             _c("a2", author="bob <b@x>", paths=[("pkg/y.py", 9000, 9000)], days=1, merge=True),
@@ -115,7 +115,7 @@ def test_code_only_filter_drops_changelogs_and_docs(seeded):
 def test_root_level_test_file_is_excluded_despite_underscore(tmp_path):
     """回归测试：SQLite 的 LIKE 里 `_` 是通配符、反斜杠不是转义符，
     所以 LIKE 'test\\_%' 挡不住根目录的 test_requests.py。改用 GLOB 才正确。"""
-    with QwertyStore(tmp_path / "g.db") as store:
+    with EvidenceStore(tmp_path / "g.db") as store:
         for i in range(4):
             store.commit_facts([
                 _c(f"t{i}", author="alice <a@x>", bugfix=True, days=i * 40,
@@ -188,7 +188,7 @@ def test_issue_stats_lifetimes_and_bug_share(seeded):
 
 def test_correlation_splits_files_into_high_and_low_churn(tmp_path):
     """需要至少 4 个"提交数 >= 3"的文件才能对半切，因此单独造一份稍大的数据。"""
-    with QwertyStore(tmp_path / "corr.db") as store:
+    with EvidenceStore(tmp_path / "corr.db") as store:
         rows = []
         # 前 4 个文件：高 churn 且每次都带缺陷修复
         for i in range(4):
@@ -224,7 +224,7 @@ def test_collect_returns_every_section(seeded):
 
 
 def test_empty_percentiles_are_none_not_zero(tmp_path):
-    with QwertyStore(tmp_path / "e.db") as store:
+    with EvidenceStore(tmp_path / "e.db") as store:
         st = metrics.issue_stats(store, "nothing/here")
         assert st["total"] == 0
         assert st["bug_share"] == 0.0

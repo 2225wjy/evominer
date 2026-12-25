@@ -6,7 +6,7 @@ import shutil
 
 import pytest
 
-from qwerty.structure.viz import (
+from evominer.structure.viz import (
     DotNotAvailableError,
     ast_to_nested,
     ast_viz_source,

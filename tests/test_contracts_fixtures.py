@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     BenchmarkReport,
     FixtureCheck,
     load_fixture_specs,
     render_markdown,
     run_fixture_suite,
 )
-from qwerty.contracts.benchmarks import _FIXTURE_DIR
+from evominer.contracts.benchmarks import _FIXTURE_DIR
 
 
 def test_manifest_declares_three_distinct_categories_and_existing_modules():
@@ -156,7 +156,7 @@ def test_report_serialization_and_markdown_are_honest_about_artificial_fixtures(
     assert "`decay_ratio(0, 1)`" in markdown
     assert "real_bug / medium" in markdown
     assert "3/3 通过" in markdown
-    assert "qwerty-fixture-suite-" not in markdown, "报告不应暴露临时绝对路径"
+    assert "evominer-fixture-suite-" not in markdown, "报告不应暴露临时绝对路径"
 
 
 def test_failed_markdown_renders_missing_observed_values():

@@ -1,4 +1,4 @@
-"""M4 分析能力度量（qwerty/quality/reach.py）测试：触达率、来源回退与边界。"""
+"""M4 分析能力度量（evominer/quality/reach.py）测试：触达率、来源回退与边界。"""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.contracts import Counterexample, ExecutionResult, hunt
-from qwerty.quality import ReachError, ReachReport, measure_reach
-from qwerty.store import QwertyStore
-from qwerty.structure.ranking import rank
-from qwerty.types import CandidateFunction, Qwerty
+from evominer.contracts import Counterexample, ExecutionResult, hunt
+from evominer.quality import ReachError, ReachReport, measure_reach
+from evominer.store import EvidenceStore
+from evominer.structure.ranking import rank
+from evominer.types import CandidateFunction, Finding
 
 PROJECT = "acme/demo"
 
@@ -80,7 +80,7 @@ def test_measure_reach_uses_hunt_checkpoint_and_groups_by_run_id(tmp_path: Path)
 
     def mixed_runner(target, **kwargs):
         text = Path(target).read_text(encoding="utf-8")
-        if "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))" in text:
+        if "@_evominer_icontract.ensure(lambda result: isinstance(result, str))" in text:
             return _result(
                 target,
                 "counterexample",
@@ -91,7 +91,7 @@ def test_measure_reach_uses_hunt_checkpoint_and_groups_by_run_id(tmp_path: Path)
     def clean_runner(target, **kwargs):
         return _result(target)
 
-    with QwertyStore(tmp_path / "reach.db") as store:
+    with EvidenceStore(tmp_path / "reach.db") as store:
         ranked = rank(store, PROJECT, repo)
         assert {item.func_name for item in ranked} == {
             "clamp_positive", "reciprocal", "untyped",
@@ -162,15 +162,15 @@ def test_measure_reach_uses_hunt_checkpoint_and_groups_by_run_id(tmp_path: Path)
 def test_findings_fallback_when_checkpoint_absent(tmp_path: Path):
     repo = _make_repo(tmp_path)
     out = tmp_path / "no_contracts_out"
-    with QwertyStore(tmp_path / "findings.db") as store:
+    with EvidenceStore(tmp_path / "findings.db") as store:
         rank(store, PROJECT, repo)
         store.add_finding(
-            Qwerty(
+            Finding(
                 run_id="run-finding",
                 project=PROJECT,
                 func_name="reciprocal",
-                contract_src="@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
-                counterexample="# qwerty-module-sha256: " + "0" * 64 + "\n",
+                contract_src="@_evominer_icontract.ensure(lambda result: isinstance(result, str))",
+                counterexample="# evominer-module-sha256: " + "0" * 64 + "\n",
                 verdict="real_bug",
                 confidence="medium",
             )
@@ -197,7 +197,7 @@ def test_findings_fallback_when_checkpoint_absent(tmp_path: Path):
 
 
 def test_zero_denominators_and_empty_findings(tmp_path: Path):
-    with QwertyStore(tmp_path / "empty.db") as store:
+    with EvidenceStore(tmp_path / "empty.db") as store:
         empty = measure_reach(store, "acme/empty", repo_dir=tmp_path / "missing-repo")
         assert empty.source == "findings"
         assert (empty.candidates, empty.reached_functions, empty.function_reach) == (0, 0, 0.0)
@@ -236,7 +236,7 @@ def test_checkpoint_status_classification_and_malformed_checkpoint(tmp_path: Pat
     }
     (ckpt_dir / "hunt-run-raw.json").write_text(json.dumps(payload), encoding="utf-8")
 
-    with QwertyStore(tmp_path / "ckpt.db") as store:
+    with EvidenceStore(tmp_path / "ckpt.db") as store:
         rank(store, PROJECT, repo)
         report = measure_reach(
             store, PROJECT, run_id="run-raw", repo_dir=repo, output_root=out
@@ -270,7 +270,7 @@ def test_checkpoint_status_classification_and_malformed_checkpoint(tmp_path: Pat
 def test_missing_source_bad_paths_and_argument_validation(tmp_path: Path):
     repo = _make_repo(tmp_path)
     out = tmp_path / "out"
-    with QwertyStore(tmp_path / "edge.db") as store:
+    with EvidenceStore(tmp_path / "edge.db") as store:
         with pytest.raises(ValueError, match="project"):
             measure_reach(store, "   ")
 
@@ -305,7 +305,7 @@ def test_line_reach_scopes_line_numbers_per_file(tmp_path: Path):
         encoding="utf-8",
     )
     out = tmp_path / "out"
-    with QwertyStore(tmp_path / "multi.db") as store:
+    with EvidenceStore(tmp_path / "multi.db") as store:
         store.candidate_functions(
             [
                 _candidate(PROJECT, "a.py", "f", 1),
@@ -313,12 +313,12 @@ def test_line_reach_scopes_line_numbers_per_file(tmp_path: Path):
             ]
         )
         store.add_finding(
-            Qwerty(
+            Finding(
                 run_id="run-a",
                 project=PROJECT,
                 func_name="f",
-                contract_src="@_qwerty_icontract.ensure(lambda result: result >= 0)",
-                counterexample="# qwerty-module-sha256: " + "0" * 64 + "\n",
+                contract_src="@_evominer_icontract.ensure(lambda result: result >= 0)",
+                counterexample="# evominer-module-sha256: " + "0" * 64 + "\n",
                 verdict="real_bug",
                 confidence="medium",
             )
@@ -330,12 +330,12 @@ def test_line_reach_scopes_line_numbers_per_file(tmp_path: Path):
         assert partial.reached_functions == 1 and partial.function_reach == pytest.approx(0.5)
 
         store.add_finding(
-            Qwerty(
+            Finding(
                 run_id="run-b",
                 project=PROJECT,
                 func_name="g",
-                contract_src="@_qwerty_icontract.ensure(lambda result: result >= 0)",
-                counterexample="# qwerty-module-sha256: " + "0" * 64 + "\n",
+                contract_src="@_evominer_icontract.ensure(lambda result: result >= 0)",
+                counterexample="# evominer-module-sha256: " + "0" * 64 + "\n",
                 verdict="real_bug",
                 confidence="medium",
             )

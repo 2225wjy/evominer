@@ -1,6 +1,6 @@
 import ast
 
-from qwerty.structure.metrics import analyze_function, analyze_module
+from evominer.structure.metrics import analyze_function, analyze_module
 
 
 def _one(source: str):

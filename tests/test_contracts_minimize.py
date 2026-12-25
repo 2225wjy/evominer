@@ -9,7 +9,7 @@ from pathlib import Path
 import icontract
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     Counterexample,
     MinimalRepro,
     MinimizationError,
@@ -108,7 +108,7 @@ def test_minimize_removes_trailing_positional_args_and_builds_executable_script(
     assert result.oracle_calls == 5, "1 次基准 + 3 次成功删参 + 1 次必填参数保留"
     assert result.module_sha256 == hashlib.sha256(injected_module.read_bytes()).hexdigest()
     assert result.line_count == 4 <= 10
-    assert result.script.startswith(f"# qwerty-module-sha256: {result.module_sha256}\n")
+    assert result.script.startswith(f"# evominer-module-sha256: {result.module_sha256}\n")
     assert result.script.endswith("\n")
     assert "runpy.run_path" in result.script
     with pytest.raises(icontract.ViolationError):

@@ -1,4 +1,4 @@
-"""演化指标：全部基于 `qwerty.db` 的 SQL 聚合，不重新读 git。
+"""演化指标：全部基于 `evidence.db` 的 SQL 聚合，不重新读 git。
 
 分成 SQL 与 Python 两部分的原则：能一条 GROUP BY 算清的走 SQL（快、可复现），
 分位数这种 SQLite 写起来既慢又难读的取回列表后在 Python 里算。
@@ -46,7 +46,7 @@ def _churn_path(store, project: str, fold_renames: bool) -> tuple[str, str]:
     """返回 churn 类查询要用的 (路径表达式, 需要补的 JOIN 片段)。
 
     `fold_renames=True` 时先把重命名前后的路径归并到当前路径（映射由
-    `QwertyStore.prepare_path_alias` 装进 temp.path_alias），否则按历史路径切碎。
+    `EvidenceStore.prepare_path_alias` 装进 temp.path_alias），否则按历史路径切碎。
     四个 churn 指标共用这一处口径，免得各自实现慢慢走偏。
 
     `_CODE_SQL` 仍然过滤 `cf.path`（原始路径）而不是归并后的路径：一个文件如果

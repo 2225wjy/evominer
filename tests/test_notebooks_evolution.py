@@ -7,7 +7,7 @@ from pathlib import Path
 import nbformat
 from nbclient import NotebookClient
 
-from qwerty.store import QwertyStore
+from evominer.store import EvidenceStore
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "01_evolution.ipynb"
@@ -21,8 +21,8 @@ FIGURES = (
 
 def _execute(monkeypatch, tmp_path: Path, db_path: Path) -> nbformat.NotebookNode:
     fig_dir = tmp_path / "figures"
-    monkeypatch.setenv("QWERTY_DB", str(db_path))
-    monkeypatch.setenv("QWERTY_FIG_DIR", str(fig_dir))
+    monkeypatch.setenv("EVOMINER_DB", str(db_path))
+    monkeypatch.setenv("EVOMINER_FIG_DIR", str(fig_dir))
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     NotebookClient(
         notebook,
@@ -68,7 +68,7 @@ def _seed_db(db_path: Path) -> None:
         ("acme/evolve", 1, "Crash on empty", "closed", 1, base, base + 2 * day, 7),
         ("acme/evolve", 2, "Open bug", "open", 1, base + 3 * day, None, None),
     ]
-    with QwertyStore(db_path) as store:
+    with EvidenceStore(db_path) as store:
         with store.conn:
             store.conn.executemany(
                 "INSERT INTO commit_fact (sha, project, author, ts, ts_iso, message, "
@@ -111,7 +111,7 @@ def test_notebook_01_renders_figures_and_matches_metrics(monkeypatch, tmp_path: 
 
 def test_notebook_01_handles_empty_database(monkeypatch, tmp_path: Path):
     db = tmp_path / "empty.db"
-    QwertyStore(db).close()
+    EvidenceStore(db).close()
     notebook = _execute(monkeypatch, tmp_path, db)
     streams, _ = _outputs(notebook)
     assert "空结果" in streams

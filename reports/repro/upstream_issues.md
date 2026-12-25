@@ -8,7 +8,7 @@
 
 ## 提交前准入清单
 
-- [ ] `Qwerty.verdict == "real_bug"`，人工排除 `bad_contract`、`tool_limitation` 与 `duplicate`；
+- [ ] `Finding.verdict == "real_bug"`，人工排除 `bad_contract`、`tool_limitation` 与 `duplicate`；
 - [ ] 在目标项目独立的干净虚拟环境复现，记录项目版本 tag/commit、Python/依赖版本、操作系统；
 - [ ] 反例脚本不超过 10 行，去除与触发缺陷无关的参数；能直接运行并明确展示期望与实际差异；
 - [ ] 核对文档、类型注解与维护者约定，确认不是契约写错、测试环境问题或未定义行为；
@@ -35,12 +35,12 @@
 - Python: `<version>`
 - Dependency versions: `<json from analysis_run.tool_versions>`
 - OS: `<system>`
-- QWERTY run_id: `<run_id>`，finding id: `<id>`，verdict/confidence: `<real_bug / ...>`
+- EvoMiner run_id: `<run_id>`，finding id: `<id>`，verdict/confidence: `<real_bug / ...>`
 
 ### Minimal reproduction
 
 ```python
-# 直接粘贴 Qwerty.counterexample 的四行脚本或其自包含最小版本
+# 直接粘贴 Finding.counterexample 的四行脚本或其自包含最小版本
 ```
 
 ### Expected behavior
@@ -55,7 +55,7 @@
 
 ### Additional context
 
-- 注入契约：`<Qwerty.contract_src>`
+- 注入契约：`<Finding.contract_src>`
 - 最小复现模块 SHA-256：`<脚本第一行中的摘要>`
 - 是否已人工确认不是错误契约：是，说明理由：`<...>`
 - 是否存在相关 issue/PR：`<链接或未发现>`

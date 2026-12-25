@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from qwerty.store import SCHEMA_VERSION, QwertyStore
-from qwerty.types import CommitFact, IssueRecord, Qwerty
+from evominer.store import SCHEMA_VERSION, EvidenceStore
+from evominer.types import CommitFact, IssueRecord, Finding
 
 
 def _fact(sha="a" * 40, **kw):
@@ -18,7 +18,7 @@ def _fact(sha="a" * 40, **kw):
 
 @pytest.fixture
 def store(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as s:
+    with EvidenceStore(tmp_path / "evidence.db") as s:
         yield s
 
 
@@ -26,7 +26,7 @@ def test_creates_all_frozen_tables(store):
     names = {r["name"] for r in store.conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"commit_fact", "commit_file", "issue", "candidate_function",
-            "qwerty_finding", "analysis_run", "meta"} <= names
+            "finding", "analysis_run", "meta"} <= names
     # 提交表刻意不叫 commit：它是 SQLite 保留字，会让 CREATE TABLE 直接语法失败
     assert "commit" not in names
 
@@ -94,8 +94,8 @@ def test_issue_upsert_keeps_existing_closing_pr(store):
     assert got["labels"] == ""
 
 
-def test_finding_round_trips_through_qwerty_class(store):
-    f = Qwerty(run_id="r1", project="demo", func_name="reciprocal",
+def test_finding_round_trips_through_evominer_class(store):
+    f = Finding(run_id="r1", project="demo", func_name="reciprocal",
                contract_src="@require(lambda x: x > 0)",
                counterexample="reciprocal(101)", verdict="real_bug", confidence="high")
     assert store.add_finding(f) > 0
@@ -106,20 +106,20 @@ def test_finding_round_trips_through_qwerty_class(store):
 
 
 def test_schema_version_mismatch_refuses_to_run_quietly(tmp_path):
-    path = tmp_path / "qwerty.db"
-    with QwertyStore(path) as s:
+    path = tmp_path / "evidence.db"
+    with EvidenceStore(path) as s:
         s.conn.execute("UPDATE meta SET value='999' WHERE key='schema_version'")
         s.conn.commit()
     with pytest.raises(Exception) as exc:
-        QwertyStore(path)
+        EvidenceStore(path)
     assert "schema" in str(exc.value).lower() or "999" in str(exc.value)
 
 
 def test_persists_across_reopen(tmp_path):
-    path = tmp_path / "qwerty.db"
-    with QwertyStore(path) as s:
+    path = tmp_path / "evidence.db"
+    with EvidenceStore(path) as s:
         s.commit_facts([_fact()])
-    with QwertyStore(path) as s:
+    with EvidenceStore(path) as s:
         assert s.counts("demo")["commits"] == 1
 
 
@@ -134,7 +134,7 @@ def test_schema_version_is_positive_and_recorded_on_creation(tmp_path):
     """不硬编码具体数字（每次演进都要改测试），但必须验证"代码期望的版本"
     与"新建库写入的版本"一致 —— 不一致意味着迁移逻辑漏了写入。"""
     assert isinstance(SCHEMA_VERSION, int) and SCHEMA_VERSION >= 1
-    with QwertyStore(tmp_path / "v.db") as s:
+    with EvidenceStore(tmp_path / "v.db") as s:
         row = s.conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
         assert int(row["value"]) == SCHEMA_VERSION
 

@@ -9,14 +9,14 @@ from pathlib import Path
 import icontract
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     Counterexample,
     ExecutionResult,
     HuntError,
     hunt,
 )
-from qwerty.store import QwertyStore
-from qwerty.types import CandidateFunction, Qwerty
+from evominer.store import EvidenceStore
+from evominer.types import CandidateFunction, Finding
 
 
 def _line_of(source: str, name: str) -> int:
@@ -88,11 +88,11 @@ def _pipeline_repo(tmp_path: Path) -> tuple[Path, str]:
 def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_path: Path):
     repo, source = _pipeline_repo(tmp_path)
     project = "acme/calc"
-    db = tmp_path / "qwerty.db"
+    db = tmp_path / "evidence.db"
     output = tmp_path / "contracts_out"
     original_bytes = (repo / "calc.py").read_bytes()
 
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         store.candidate_functions(
             [
                 _candidate(project, "calc.py", source, "safe_identity", 10),
@@ -105,7 +105,7 @@ def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_
         def fake_runner(target, **kwargs):
             calls.append(Path(target))
             text = Path(target).read_text(encoding="utf-8")
-            if "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))" in text:
+            if "@_evominer_icontract.ensure(lambda result: isinstance(result, str))" in text:
                 return _result(
                     target,
                     "counterexample",
@@ -114,7 +114,7 @@ def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_
                         "false when calling reciprocal( 1 ) (which returns 100)",
                     ),
                 )
-            if "@_qwerty_icontract.require(lambda x: x > 0)" in text:
+            if "@_evominer_icontract.require(lambda x: x > 0)" in text:
                 return _result(
                     target,
                     "counterexample",
@@ -156,21 +156,21 @@ def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_
         stored_ids = tuple(
             row["id"]
             for row in store.conn.execute(
-                "SELECT id FROM qwerty_finding WHERE run_id = 'run-hunt-e2e' ORDER BY id"
+                "SELECT id FROM finding WHERE run_id = 'run-hunt-e2e' ORDER BY id"
             )
         )
         assert result.finding_ids == stored_ids
         reciprocal, positive = stored
-        assert isinstance(reciprocal, Qwerty)
+        assert isinstance(reciprocal, Finding)
         assert (reciprocal.func_name, reciprocal.verdict, reciprocal.confidence) == (
             "reciprocal",
             "real_bug",
             "medium",
         )
         assert reciprocal.contract_src == (
-            "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))"
+            "@_evominer_icontract.ensure(lambda result: isinstance(result, str))"
         )
-        assert reciprocal.counterexample.startswith("# qwerty-module-sha256: ")
+        assert reciprocal.counterexample.startswith("# evominer-module-sha256: ")
         assert len(reciprocal.counterexample.splitlines()) == 4
         with pytest.raises(icontract.ViolationError):
             exec(compile(reciprocal.counterexample, "<stored-repro>", "exec"), {})
@@ -180,7 +180,7 @@ def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_
             "bad_contract",
             "high",
         )
-        assert positive.contract_src == "@_qwerty_icontract.require(lambda x: x > 0)"
+        assert positive.contract_src == "@_evominer_icontract.require(lambda x: x > 0)"
         with pytest.raises(icontract.ViolationError):
             exec(compile(positive.counterexample, "<stored-repro>", "exec"), {})
 
@@ -199,7 +199,7 @@ def test_hunt_end_to_end_with_real_injection_minimization_verdict_and_store(tmp_
     assert len(payload["outcomes"]) == 4
 
     # 同一 run_id 重跑：检查点跳过所有候选，不触达 runner，也不重复写 finding。
-    with QwertyStore(db) as reopened:
+    with EvidenceStore(db) as reopened:
         def forbidden_runner(*args, **kwargs):
             raise AssertionError("断点续跑不应再次运行已处理候选")
 
@@ -256,7 +256,7 @@ def test_budget_checkpoint_resume_and_fresh_overwrite(tmp_path: Path):
         calls.append(Path(target).name)
         return _result(target)
 
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions(
             [
                 _candidate(project, "mod.py", source, "first", 30),
@@ -334,7 +334,7 @@ def test_tool_and_environment_failures_are_checkpointed_but_not_persisted(
     repo.mkdir()
     (repo / "mod.py").write_text(source, encoding="utf-8")
     project = "acme/tool"
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions([_candidate(project, "mod.py", source, "risky", 5)])
         result = hunt(
             store,
@@ -359,7 +359,7 @@ def test_no_contract_missing_source_traversal_and_minimization_error_are_reporte
     repo.mkdir()
     (repo / "mod.py").write_text(source, encoding="utf-8")
     project = "acme/errors"
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions(
             [
                 _candidate(project, "mod.py", source, "plain", 30),
@@ -393,7 +393,7 @@ def test_unparseable_counterexample_is_not_persisted(tmp_path: Path):
     repo.mkdir()
     (repo / "mod.py").write_text(source, encoding="utf-8")
     project = "acme/minfail"
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions([_candidate(project, "mod.py", source, "f", 1)])
         result = hunt(
             store,
@@ -416,7 +416,7 @@ def test_unparseable_counterexample_is_not_persisted(tmp_path: Path):
 def test_argument_validation_and_malformed_candidate_row(tmp_path: Path):
     repo = tmp_path / "repo"
     repo.mkdir()
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         with pytest.raises(ValueError, match="budget"):
             hunt(store, "p", repo, budget=-1)
         with pytest.raises(ValueError, match="budget"):
@@ -444,7 +444,7 @@ def test_real_crosshair_hunt_smoke(tmp_path: Path):
     repo.mkdir()
     (repo / "calc.py").write_text(source, encoding="utf-8")
     project = "acme/real-hunt"
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions([_candidate(project, "calc.py", source, "reciprocal", 1)])
         result = hunt(
             store,

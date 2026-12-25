@@ -7,8 +7,8 @@ from pathlib import Path
 import nbformat
 from nbclient import NotebookClient
 
-from qwerty.store import QwertyStore
-from qwerty.types import CandidateFunction, Qwerty
+from evominer.store import EvidenceStore
+from evominer.types import CandidateFunction, Finding
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "03_findings.ipynb"
@@ -21,8 +21,8 @@ FIGURES = (
 
 def _execute(monkeypatch, tmp_path: Path, db_path: Path) -> nbformat.NotebookNode:
     fig_dir = tmp_path / "figures"
-    monkeypatch.setenv("QWERTY_DB", str(db_path))
-    monkeypatch.setenv("QWERTY_FIG_DIR", str(fig_dir))
+    monkeypatch.setenv("EVOMINER_DB", str(db_path))
+    monkeypatch.setenv("EVOMINER_FIG_DIR", str(fig_dir))
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     NotebookClient(
         notebook,
@@ -50,7 +50,7 @@ def _outputs(notebook: nbformat.NotebookNode) -> tuple[str, str]:
 
 
 def _seed_db(db_path: Path) -> None:
-    with QwertyStore(db_path) as store:
+    with EvidenceStore(db_path) as store:
         with store.conn:
             store.conn.execute(
                 "INSERT INTO commit_file (sha, project, path, added, deleted) VALUES (?,?,?,?,?)",
@@ -70,12 +70,12 @@ def _seed_db(db_path: Path) -> None:
             ]
         )
         store.add_finding(
-            Qwerty(
+            Finding(
                 run_id="run-demo",
                 project="acme/calc",
                 func_name="ratio",
-                contract_src="@_qwerty_icontract.ensure(lambda result: result >= 0)",
-                counterexample="# qwerty-module-sha256: " + "a" * 64 + "\ndef __check__():\n    ratio(1, 0)\n",
+                contract_src="@_evominer_icontract.ensure(lambda result: result >= 0)",
+                counterexample="# evominer-module-sha256: " + "a" * 64 + "\ndef __check__():\n    ratio(1, 0)\n",
                 verdict="real_bug",
                 confidence="high",
             )
@@ -100,7 +100,7 @@ def test_notebook_03_renders_figures_from_database(monkeypatch, tmp_path: Path):
 
 def test_notebook_03_handles_empty_database(monkeypatch, tmp_path: Path):
     db = tmp_path / "empty.db"
-    QwertyStore(db).close()
+    EvidenceStore(db).close()
     notebook = _execute(monkeypatch, tmp_path, db)
     streams, _ = _outputs(notebook)
     assert "空结果" in streams

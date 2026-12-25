@@ -1,7 +1,7 @@
 """M1 CLI 未覆盖分支回归：分批写入、异常上报、issues / enrich / run 与错误码。
 
 `test_cli.py` 覆盖了 commits / metrics / rules 的正常路径；这里补 #19 列出的
-`qwerty/mining/cli.py` 覆盖缺口：批次阈值刷新、脏时间戳异常统计、
+`evominer/mining/cli.py` 覆盖缺口：批次阈值刷新、脏时间戳异常统计、
 GitError / RateLimitError 退出码、时间线补全与配额中止、enrich 的抓取成功/失败，
 以及 Markdown 的 churn 对比 / 反复出问题 / 巴士因子三个分段。
 全部离线：GitHub 客户端与 requests.Session 用替身替换。
@@ -17,12 +17,12 @@ from pathlib import Path
 
 import requests
 
-from qwerty.mining import cli
-from qwerty.mining.cli import _jsonable, main
-from qwerty.mining.github_api import RateLimitError
-from qwerty.mining.metrics import BugfixStats
-from qwerty.store import QwertyStore
-from qwerty.types import CommitFact, IssueRecord
+from evominer.mining import cli
+from evominer.mining.cli import _jsonable, main
+from evominer.mining.github_api import RateLimitError
+from evominer.mining.metrics import BugfixStats
+from evominer.store import EvidenceStore
+from evominer.types import CommitFact, IssueRecord
 
 RAW_ISSUES = [
     {
@@ -120,7 +120,7 @@ def test_commits_flushes_in_batches_and_reports_dirty_timestamps(
     assert "已写入 2" in captured.err, "达到 BATCH 阈值时要落库并打印进度"
     assert "数据异常 invalid-offset: 2 条" in captured.err
     assert "cafebabe 2011-09-09T02:38:50+518:00" in captured.err
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         assert store.counts("acme/small")["commits"] == 3
 
 
@@ -146,7 +146,7 @@ def test_issues_subcommand_writes_records_and_attaches_closing_pr(
     assert "时间线补全 1 条" in out
     assert "API 用量：请求 1 次，命中缓存 2 次，剩余配额 4998" in out
     assert client.timeline_calls == [1], "只给已关闭的缺陷报告补 closing_pr"
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         rows = {r["issue_no"]: dict(r) for r in store.conn.execute("SELECT * FROM issue")}
     assert set(rows) == {1, 2}, "列表接口里的 PR 不应作为 issue 入库"
     assert rows[1]["closing_pr"] == 42 and rows[2]["closing_pr"] is None
@@ -161,7 +161,7 @@ def test_issues_timeline_rate_limit_stops_at_the_issue(monkeypatch, tmp_path, ca
     captured = capsys.readouterr()
     assert "时间线补全 0 条" in captured.out
     assert "中止于 #1" in captured.err
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         row = store.conn.execute("SELECT closing_pr FROM issue WHERE issue_no = 1").fetchone()
     assert row["closing_pr"] is None
 
@@ -176,7 +176,7 @@ def test_main_returns_3_when_issue_listing_hits_rate_limit(monkeypatch, tmp_path
 
 def test_enrich_fetches_rendered_pages_and_counts_failures(monkeypatch, tmp_path, capsys):
     db = str(tmp_path / "enrich.db")
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         store.issue_records([
             IssueRecord(project="acme/app", issue_no=1, title="Crash", state="open", is_bug=True,
                         opened_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
@@ -217,7 +217,7 @@ def test_enrich_fetches_rendered_pages_and_counts_failures(monkeypatch, tmp_path
         "https://github.com/acme/app/issues/1",
         "https://github.com/acme/app/issues/2",
     ]
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         langs = {r["issue_no"]: r["body_langs"]
                  for r in store.conn.execute("SELECT issue_no, body_langs FROM issue")}
     assert langs == {1: "python", 2: None}
@@ -235,7 +235,7 @@ def test_run_subcommand_combines_commits_and_issues(monkeypatch, tmp_path, capsy
     out = capsys.readouterr().out
     assert "pallets/flask: 写入 1 条提交" in out
     assert "pallets/flask: 写入 2 条 issue" in out
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         counts = store.counts("pallets/flask")
     assert counts["commits"] == 1 and counts["issues"] == 2
 
@@ -299,7 +299,7 @@ def test_metrics_markdown_renders_churn_comparison_recurring_and_coupling(
     facts += [_fact("c20", 1, "pkg/cold2.py", 1, False),
               _fact("c21", 2, "pkg/cold2.py", 1, True),
               _fact("c22", 3, "pkg/cold2.py", 1, False)]
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         assert store.commit_facts(facts) == len(facts)
 
     assert main(["--db", db, "--run-id", "run-trend", "metrics", "--project", PROJECT]) == 0

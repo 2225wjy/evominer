@@ -2,7 +2,7 @@
 
 import pytest
 
-from qwerty.contracts.templates import (
+from evominer.contracts.templates import (
     ContractCandidate,
     extract_function_contracts,
 )

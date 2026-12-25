@@ -1,7 +1,7 @@
 """M3 确定性夹具回归：三个已知缺陷跑通真实契约平台。
 
 夹具清单、预期契约来源、verdict、置信度、最小调用与异常类型保存在
-``qwerty/contracts/fixtures/manifest.json``。每次运行都把夹具复制到新的
+``evominer/contracts/fixtures/manifest.json``。每次运行都把夹具复制到新的
 临时仓库并使用新的 SQLite 数据库，因此不会污染课程项目的 ``data/``，也不会
 把人工缺陷误记为真实开源项目 finding。
 """
@@ -21,8 +21,8 @@ from functools import partial
 from pathlib import Path
 from typing import Any, get_args
 
-from ..store import QwertyStore
-from ..types import CandidateFunction, Confidence, Qwerty, Verdict
+from ..store import EvidenceStore
+from ..types import CandidateFunction, Confidence, Finding, Verdict
 from .injector import DEFAULT_ALIAS
 from .minimize import minimize_counterexample
 from .runner import run_crosshair
@@ -40,7 +40,7 @@ __all__ = [
 
 _FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 _MANIFEST = _FIXTURE_DIR / "manifest.json"
-_SENTINEL = "__QWERTY_FIXTURE_EXCEPTION__"
+_SENTINEL = "__EVOMINER_FIXTURE_EXCEPTION__"
 _EVAL_LINE = re.compile(r"^eval\((?P<literal>.+), _namespace\)$")
 
 
@@ -165,9 +165,9 @@ import json
 import sys
 
 script = sys.stdin.read()
-sentinel = "__QWERTY_FIXTURE_EXCEPTION__"
+sentinel = "__EVOMINER_FIXTURE_EXCEPTION__"
 try:
-    exec(compile(script, "<qwerty-fixture-repro>", "exec"), {})
+    exec(compile(script, "<evominer-fixture-repro>", "exec"), {})
 except BaseException as exc:
     print(sentinel + json.dumps({"exception": type(exc).__name__, "message": str(exc)[:300]}))
 else:
@@ -244,7 +244,7 @@ def run_fixture_suite(
     if python_executable is not None:
         runner = partial(run_crosshair, python_executable=python_executable)
         minimizer = partial(minimize_counterexample, python_executable=python_executable)
-    with tempfile.TemporaryDirectory(prefix="qwerty-fixture-suite-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="evominer-fixture-suite-") as temporary:
         root = Path(temporary)
         repo = root / "repo"
         repo.mkdir()
@@ -257,7 +257,7 @@ def run_fixture_suite(
             sources[spec.module] = source
             rows.append(
                 CandidateFunction(
-                    project="qwerty/fixture-suite",
+                    project="evominer/fixture-suite",
                     path=spec.module,
                     func_name=spec.function,
                     lineno=_function_lineno(source, spec.function),
@@ -271,11 +271,11 @@ def run_fixture_suite(
             )
 
         run_id = "m3-fixture-suite"
-        with QwertyStore(root / "qwerty.db") as store:
+        with EvidenceStore(root / "evidence.db") as store:
             store.candidate_functions(rows)
             result: HuntResult = hunt(
                 store,
-                "qwerty/fixture-suite",
+                "evominer/fixture-suite",
                 repo,
                 run_id=run_id,
                 output_root=root / "contracts_out",
@@ -307,7 +307,7 @@ def run_fixture_suite(
                 (item for item in result.outcomes if item.func_name == spec.function),
                 None,
             )
-            finding: Qwerty | None = findings.get(spec.function)
+            finding: Finding | None = findings.get(spec.function)
             observed_invocation = _script_invocation(finding.counterexample) if finding else None
             observed_exception = (
                 _observe_script_exception(finding.counterexample, executable) if finding else None
@@ -321,7 +321,7 @@ def run_fixture_suite(
             elif outcome.status != "saved":
                 mismatches.append(f"hunt status={outcome.status}: {outcome.detail}")
             if finding is None:
-                mismatches.append("qwerty_finding 未持久化该夹具")
+                mismatches.append("finding 未持久化该夹具")
             else:
                 if finding.verdict != spec.verdict:
                     mismatches.append(f"verdict 期望 {spec.verdict} 实际 {finding.verdict}")

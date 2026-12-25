@@ -11,7 +11,7 @@
       "confidence": "medium",
       "contract_kind": "ensure",
       "contract_origin": "type_annotation",
-      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, int))",
+      "contract_src": "@_evominer_icontract.ensure(lambda result: isinstance(result, int))",
       "minimal_invocation": "nth_item([], 0)",
       "exception": "IndexError",
       "defect": "docstring 只约束 index 非负，类型契约也未保证列表非空或下标在上界内，访问 values[index] 触发 IndexError。"
@@ -25,7 +25,7 @@
       "confidence": "medium",
       "contract_kind": "ensure",
       "contract_origin": "type_annotation",
-      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "contract_src": "@_evominer_icontract.ensure(lambda result: isinstance(result, str))",
       "minimal_invocation": "status_label(False)",
       "exception": "ViolationError",
       "defect": "返回注解声明 -> str，但 flag=False 分支返回 int 0，违反 icontract 后置返回值类型契约。"
@@ -39,7 +39,7 @@
       "confidence": "medium",
       "contract_kind": "ensure",
       "contract_origin": "type_annotation",
-      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, float))",
+      "contract_src": "@_evominer_icontract.ensure(lambda result: isinstance(result, float))",
       "minimal_invocation": "decay_ratio(0, 1)",
       "exception": "ZeroDivisionError",
       "defect": "前置约束 count>0 允许 count=1，而实现以 count-1 为分母，合法输入下抛出 ZeroDivisionError。"

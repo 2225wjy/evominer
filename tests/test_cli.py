@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.mining.cli import PROJECTS, _resolve_project, build_parser, main
-from qwerty.mining.metrics import bugfix_stats
-from qwerty.store import QwertyStore
+from evominer.mining.cli import PROJECTS, _resolve_project, build_parser, main
+from evominer.mining.metrics import bugfix_stats
+from evominer.store import EvidenceStore
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -52,10 +52,10 @@ def test_unknown_short_name_fails_loudly():
 
 
 def test_commits_subcommand_fills_the_store(small_repo, tmp_path, capsys):
-    db = str(tmp_path / "qwerty.db")
+    db = str(tmp_path / "evidence.db")
     rc = main(["--db", db, "commits", "--project", "pallets/jinja", "--repo", str(small_repo)])
     assert rc == 0
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         stats = bugfix_stats(store, "pallets/jinja")
     assert stats.total == 4
     assert stats.bugfix == 1, "Fix typo in docs 应被排除项过滤"
@@ -68,7 +68,7 @@ def test_commits_is_idempotent_on_rerun(small_repo, tmp_path):
     argv = ["--db", db, "commits", "--project", "acme/small", "--repo", str(small_repo)]
     main(argv)
     main(argv)
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         n = store.conn.execute("SELECT COUNT(*) AS c FROM commit_fact").fetchone()["c"]
     assert n == 4, "重跑必须 upsert，不能翻倍"
 
@@ -105,7 +105,7 @@ def test_metrics_subcommand_emits_both_json_and_markdown(small_repo, tmp_path, c
 def test_run_id_defaults_to_a_timestamp(small_repo, tmp_path):
     db = str(tmp_path / "r.db")
     main(["--db", db, "commits", "--project", "acme/small", "--repo", str(small_repo)])
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         row = store.conn.execute("SELECT run_id, started_at, finished_at FROM analysis_run").fetchone()
     assert row["run_id"].startswith("run-") and row["finished_at"] is not None
 
