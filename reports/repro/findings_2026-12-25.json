@@ -1,0 +1,261 @@
+{
+  "_provenance": {
+    "generated_at": "2026-12-25",
+    "source": "data/qwerty.db 的 qwerty_finding / analysis_run 表导出（库本身在 .gitignore 内）",
+    "command": "python -m qwerty.structure rank ... && hunt(...) 全量跑三项目，1435 个候选",
+    "note": "verdict/confidence 是 hunt 自动判定的原始值；人工分诊结论见 hunt_triage.md，两者不一致——19 条 real_bug 经实跑复核后可提交上游的为 0 条"
+  },
+  "analysis_runs": [
+    {
+      "run_id": "hunt-jinja-20261225",
+      "started_at": 1798178363,
+      "finished_at": 1798178778,
+      "tool_versions": "{\"python\": \"3.12.14\", \"libcst\": \"1.10.0\", \"icontract\": \"2.7.3\", \"crosshair-tool\": \"0.0.118\", \"z3-solver\": \"5.5.0.0\"}",
+      "notes": "M3 contracts hunt: pallets/jinja"
+    },
+    {
+      "run_id": "hunt-flask-20261225",
+      "started_at": 1798178778,
+      "finished_at": 1798178828,
+      "tool_versions": "{\"python\": \"3.12.14\", \"libcst\": \"1.10.0\", \"icontract\": \"2.7.3\", \"crosshair-tool\": \"0.0.118\", \"z3-solver\": \"5.5.0.0\"}",
+      "notes": "M3 contracts hunt: pallets/flask"
+    },
+    {
+      "run_id": "hunt-requests-20261225",
+      "started_at": 1798178828,
+      "finished_at": 1798178993,
+      "tool_versions": "{\"python\": \"3.12.14\", \"libcst\": \"1.10.0\", \"icontract\": \"2.7.3\", \"crosshair-tool\": \"0.0.118\", \"z3-solver\": \"5.5.0.0\"}",
+      "notes": "M3 contracts hunt: psf/requests"
+    }
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "do_filesizeformat",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "counterexample": "# qwerty-module-sha256: 8e86c74046e817a3f5c739cd81188a5d9dfa5889e902deab6c5437569a0aa528\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00700-d0a725ac/src')\n_namespace = vars(importlib.import_module('jinja2.filters'))\neval(\"do_filesizeformat('\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207170
+    },
+    {
+      "id": 2,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "split_template_path",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, list))",
+      "counterexample": "# qwerty-module-sha256: 5076a562fe749c995f3a238db0b9b11772587628906aef96f6522c59919a1df5\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00025-9d76e15b/src')\n_namespace = vars(importlib.import_module('jinja2.loaders'))\neval(\"split_template_path('..')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207224
+    },
+    {
+      "id": 3,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "get_template_locals",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, dict))",
+      "counterexample": "# qwerty-module-sha256: 086905ecb60a24050cb3ae2a2134a0ad70629307f6723830e5f22e901101adf6\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00131-83a3a331/src')\n_namespace = vars(importlib.import_module('jinja2.debug'))\neval(\"get_template_locals({'context': ''})\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207229
+    },
+    {
+      "id": 4,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "fake_traceback",
+      "contract_src": "@_qwerty_icontract.require(lambda filename: isinstance(filename, str))",
+      "counterexample": "# qwerty-module-sha256: 717a65a5a2c0f5684b9f3d946489dfcce5746c4a4f70cf1a98728f314511c1ad\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00076-23454b07/src')\n_namespace = vars(importlib.import_module('jinja2.debug'))\neval(\"fake_traceback(BaseException(), None, '\\\\x00\\\\x00', 2)\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207231
+    },
+    {
+      "id": 5,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "rewrite_traceback_stack",
+      "contract_src": "@_qwerty_icontract.require(lambda source: (source is None or isinstance(source, str)))",
+      "counterexample": "# qwerty-module-sha256: 12c2a4e25b0a9e8b2e408f8b4f3538fe8a4be308149cc50a311ece8052f78152\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00014-da53c2bd/src')\n_namespace = vars(importlib.import_module('jinja2.debug'))\neval('rewrite_traceback_stack()', _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207262
+    },
+    {
+      "id": 6,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "args_as_const",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, tuple))",
+      "counterexample": "# qwerty-module-sha256: ace042d558f9cb1fffbd767eba181f65a0a7ca5f9e3607e6d795233824219728\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00714-4ebfab6d/src')\n_namespace = vars(importlib.import_module('jinja2.nodes'))\neval('args_as_const(Call(), None)', _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207264
+    },
+    {
+      "id": 7,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "import_string",
+      "contract_src": "@_qwerty_icontract.require(lambda import_name: isinstance(import_name, str))",
+      "counterexample": "# qwerty-module-sha256: 3b7076fe57d0c14b8c93c8ea47578621fd80dd01c05d2571f5a15923f8d6cf68\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00140-06618f87/src')\n_namespace = vars(importlib.import_module('jinja2.utils'))\neval(\"import_string('\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207265
+    },
+    {
+      "id": 8,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "url_quote",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "counterexample": "# qwerty-module-sha256: 500ce00e9367752a37150be4b179dd420b49063cac8bc8c97887e311079446dc\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00408-ace00eb0/src')\n_namespace = vars(importlib.import_module('jinja2.utils'))\neval(\"url_quote('', charset='\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207274
+    },
+    {
+      "id": 9,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "_prepare_attribute_parts",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, list))",
+      "counterexample": "# qwerty-module-sha256: 17108ca661ce68a6058d7222b4c64ee8397cc43be9ef8e4f0a56c347108c146d\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00127-614251db/src')\n_namespace = vars(importlib.import_module('jinja2.filters'))\neval(\"_prepare_attribute_parts('₀')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207327
+    },
+    {
+      "id": 10,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "_get_zipimporter_files",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, dict))",
+      "counterexample": "# qwerty-module-sha256: 2cd7224222d4780ff6f5462ebc95ce557bf8fc9371231ab9216528136a5da86c\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00259-9f7611a2/src')\n_namespace = vars(importlib.import_module('jinja2.loaders'))\neval(\"_get_zipimporter_files('')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207392
+    },
+    {
+      "id": 11,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "__getattr__",
+      "contract_src": "@_qwerty_icontract.require(lambda name: isinstance(name, str))",
+      "counterexample": "# qwerty-module-sha256: 4c27c578b54059a82e0b583736870148af610f36165e1a5ab64bea20c922a41d\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00043-81d1c939/src')\n_namespace = vars(importlib.import_module('jinja2'))\neval(\"__getattr__('')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207405
+    },
+    {
+      "id": 12,
+      "run_id": "hunt-jinja-20261225",
+      "project": "pallets/jinja",
+      "func_name": "test_divisibleby",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, bool))",
+      "counterexample": "# qwerty-module-sha256: 84dccbf97c23cad2b83a10af9095687f3121c4213555f7d6e317bc48c5dcc530\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/pallets__jinja/candidates/L00025-32fff865/src')\n_namespace = vars(importlib.import_module('jinja2.tests'))\neval('test_divisibleby(0, 0)', _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207563
+    },
+    {
+      "id": 13,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "_validate_header_part",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: result is None)",
+      "counterexample": "# qwerty-module-sha256: 2f1f2b0a759670adde6b36322f1217b0aef2fc56f4c794ed121cd63f157e0f62\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L01098-cd576a2f/src')\n_namespace = vars(importlib.import_module('requests.utils'))\neval(\"_validate_header_part(((v1 := b''), v1), '\\\\x00', -3)\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207651
+    },
+    {
+      "id": 14,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "check_compatibility",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: result is None)",
+      "counterexample": "# qwerty-module-sha256: af4bf4e433c2def942a5d5d1be7af1416e941db8eaa56f88f1318e920814956a\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L00060-b556f508/src')\n_namespace = vars(importlib.import_module('requests'))\neval(\"check_compatibility('', None, '\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207652
+    },
+    {
+      "id": 15,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "prepend_scheme_if_needed",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "counterexample": "# qwerty-module-sha256: 60b9e50881af1036c6329e2aba0529de3a8269a7fa4f3513b07593d422f78e53\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L01040-577abf7c/src')\n_namespace = vars(importlib.import_module('requests.utils'))\neval(\"prepend_scheme_if_needed('[', '\\\\x00\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207658
+    },
+    {
+      "id": 16,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "_basic_auth_str",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "counterexample": "# qwerty-module-sha256: 9c097ed70c81332d13cc6e8bbf5f7cec84dd67849119ac9fe19743c826c63077\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L00034-0bc7bc5e/src')\n_namespace = vars(importlib.import_module('requests.auth'))\neval(\"_basic_auth_str('', 'Ā')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207662
+    },
+    {
+      "id": 17,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "is_ipv4_address",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, bool))",
+      "counterexample": "# qwerty-module-sha256: 8f67dba2897af88416fd9204d24cb770453f5caa33e0567e5d31e56a2af03bc3\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L00752-29ff60af/src')\n_namespace = vars(importlib.import_module('requests.utils'))\neval(\"is_ipv4_address('\\\\x00\\\\x00\\\\x00')\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207707
+    },
+    {
+      "id": 18,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "check_header_validity",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: result is None)",
+      "counterexample": "# qwerty-module-sha256: b13fac0a01e8da777fa0e38dde785f942c2329dce0578558d8380c689b78d8e1\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L01087-f0b0b051/src')\n_namespace = vars(importlib.import_module('requests.utils'))\neval(\"check_header_validity(((v1 := b''), v1))\", _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207749
+    },
+    {
+      "id": 19,
+      "run_id": "hunt-requests-20261225",
+      "project": "psf/requests",
+      "func_name": "dotted_netmask",
+      "contract_src": "@_qwerty_icontract.ensure(lambda result: isinstance(result, str))",
+      "counterexample": "# qwerty-module-sha256: 5f2d915693096d5750fd9941376300606af1b2486e0087920bc9bd11cb112742\nimport importlib, sys\nsys.path.insert(0, '/Users/wangjiaying/Documents/Qoder/2026-12-17/c2d3f1c7/evominer/contracts_out/psf__requests/candidates/L00741-dd24a634/src')\n_namespace = vars(importlib.import_module('requests.utils'))\neval('dotted_netmask(-1)', _namespace)\n",
+      "verdict": "real_bug",
+      "confidence": "medium",
+      "upstream_issue": null,
+      "created_at": 1798207750
+    }
+  ]
+}
