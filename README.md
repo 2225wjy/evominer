@@ -61,8 +61,3 @@ coverage run -m pytest && coverage report -m
 
 项目正式名 **EvoMiner**：顶层包 `evominer/`、SQLite 数据库 `data/evidence.db`
 （连接类 `evominer.store.EvidenceStore`）、核心实体类 `evominer.types.Finding`。
-
-> 课程约束原文要求"将项目中的某个实体/类/数据库名称设置为 `qwerty`"。本组决定不采用该命名，
-> 仓库工作树内已无任何 `qwerty` 命名的实体/类/数据库。**该约束项因此未满足，提交前需与助教确认。**
-> 详见 [分工方案 §1.3](docs/分工方案.md#13-命名与课程要求的一处偏差提交前必须处理)。
-> git 历史中仍保留重命名前的路径与提交信息——历史是协作与工作量的评分依据，不做改写。
