@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.store import QwertyStore
-from qwerty.structure.ranking import is_production_python, rank
-from qwerty.types import CommitFact
+from evominer.store import EvidenceStore
+from evominer.structure.ranking import is_production_python, rank
+from evominer.types import CommitFact
 
 
 def _commit(sha: str, project: str, files, is_merge: bool = False) -> CommitFact:
@@ -25,7 +25,7 @@ def _commit(sha: str, project: str, files, is_merge: bool = False) -> CommitFact
 
 @pytest.fixture
 def store(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as s:
+    with EvidenceStore(tmp_path / "evidence.db") as s:
         yield s
 
 
@@ -76,7 +76,7 @@ def test_rank_end_to_end_writes_sorted_candidates(store, repo):
     assert [r.path for r in rows] == ["pkg/calc.py", "pkg/calc.py"]
     assert [r.score for r in rows] == sorted([r.score for r in rows], reverse=True)
 
-    # 写库可被 QwertyStore 读回（同库同表）
+    # 写库可被 EvidenceStore 读回（同库同表）
     stored = store.conn.execute(
         "SELECT func_name, lineno, score, metrics_json FROM candidate_function "
         "WHERE project = ? ORDER BY score DESC", ("acme/calc",),

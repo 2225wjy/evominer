@@ -8,13 +8,13 @@ from pathlib import Path
 import icontract
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     PackageContext,
     hunt,
     package_context,
 )
-from qwerty.store import QwertyStore
-from qwerty.types import CandidateFunction
+from evominer.store import EvidenceStore
+from evominer.types import CandidateFunction
 
 
 def test_package_context_for_src_layout_nested_packages_init_and_plain_module(tmp_path: Path):
@@ -74,7 +74,7 @@ def test_src_layout_relative_import_runs_real_pipeline_and_package_script_reprod
     )
     project = "acme/package"
     output = tmp_path / "contracts_out"
-    with QwertyStore(tmp_path / "q.db") as store:
+    with EvidenceStore(tmp_path / "q.db") as store:
         store.candidate_functions(
             [
                 CandidateFunction(
@@ -115,7 +115,7 @@ def test_src_layout_relative_import_runs_real_pipeline_and_package_script_reprod
         )
         lines = finding.counterexample.splitlines()
         assert len(lines) == 5
-        assert lines[0].startswith("# qwerty-module-sha256: ")
+        assert lines[0].startswith("# evominer-module-sha256: ")
         assert lines[1] == "import importlib, sys"
         assert "sys.path.insert(0, " in lines[2]
         assert lines[3].endswith("import_module('demo_pkg.lexer'))")

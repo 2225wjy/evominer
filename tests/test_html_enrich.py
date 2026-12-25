@@ -6,7 +6,7 @@ HTML 片段按 GitHub 实际渲染结构（`div.highlight.highlight-source-pytho
 
 import pytest
 
-from qwerty.mining.html_enrich import (
+from evominer.mining.html_enrich import (
     extract_code_block_langs,
     issue_page_url,
     report_shape,

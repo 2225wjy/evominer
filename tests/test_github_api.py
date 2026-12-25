@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from qwerty.mining.github_api import (
+from evominer.mining.github_api import (
     GitHubClient,
     RateLimitError,
     build_issue_records,
@@ -50,7 +50,7 @@ class FakeSession:
 
 def _client(routes, **kw):
     kw.setdefault("token", "t" * 40)
-    return GitHubClient(session=FakeSession(routes), cache_dir=kw.pop("cache_dir", "/tmp/qwerty-test-cache"), **kw)
+    return GitHubClient(session=FakeSession(routes), cache_dir=kw.pop("cache_dir", "/tmp/evominer-test-cache"), **kw)
 
 
 # ---------- 配额保护 ----------
@@ -190,7 +190,7 @@ def test_open_pr_reference_is_not_treated_as_closing():
 
 
 def test_authored_datetime_parsing_tolerates_bad_input():
-    from qwerty.mining.github_api import _parse_dt
+    from evominer.mining.github_api import _parse_dt
     assert _parse_dt(None) is None
     assert _parse_dt("not a date") is None
     parsed = _parse_dt("2024-01-02T03:04:05Z")

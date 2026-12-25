@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.mining.gitlog import (
+from evominer.mining.gitlog import (
     GitError,
     _parse_iso,
     clone_if_absent,

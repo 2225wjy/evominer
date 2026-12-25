@@ -1,4 +1,4 @@
-# QWERTY · Python 开源项目演化挖掘与契约化符号执行缺陷检测平台
+# EvoMiner · Python 开源项目演化挖掘与契约化符号执行缺陷检测平台
 
 开源软件基础课程大作业。以知名 Python 开源项目为对象，先从 git 历史与 bug 报告中挖掘缺陷易发规律，
 再用 AST/CST 静态定位高风险函数、icontract 注入契约、crosshair 符号执行求解反例，目标是发现真实 bug 并提交上游。
@@ -13,10 +13,10 @@
 
 | 包 | 职责 | 核心库 |
 |----|------|--------|
-| `qwerty.mining` | 演化挖掘：commit / issue 采集与统计 | GitPython, requests, beautifulsoup4 |
-| `qwerty.structure` | 程序结构分析：静态指标与缺陷模式定位 | ast, libcst, lolviz, pysnooper |
-| `qwerty.contracts` | 契约注入与符号执行挖 bug | icontract, crosshair-tool, z3-solver |
-| `qwerty.quality` | 覆盖率度量、关系代数分析、实证报告 | coverage, coddpiece, pytest, jupyter |
+| `evominer.mining` | 演化挖掘：commit / issue 采集与统计 | GitPython, requests, beautifulsoup4 |
+| `evominer.structure` | 程序结构分析：静态指标与缺陷模式定位 | ast, libcst, lolviz, pysnooper |
+| `evominer.contracts` | 契约注入与符号执行挖 bug | icontract, crosshair-tool, z3-solver |
+| `evominer.quality` | 覆盖率度量、关系代数分析、实证报告 | coverage, coddpiece, pytest, jupyter |
 
 ## 当前进度
 
@@ -24,7 +24,7 @@
 |------|------|------|
 | 接口冻结 / 存证库 | **已合入 main** | schema v2，13 个用例 |
 | M1 演化挖掘 | **已合入 main** | 125 个用例，三项目真实数据已入库 |
-| M2 结构分析 | 待开工 | 空包，可直接调 `qwerty.mining.metrics` |
+| M2 结构分析 | 待开工 | 空包，可直接调 `evominer.mining.metrics` |
 | M3 契约与符号执行 | 待开工 | 靶点建议见 `reports/metrics_jinja.md` |
 | M4 质量保障与报告 | 待开工 | CI 门禁已就位（`fail_under=80`，实测 86%） |
 
@@ -32,8 +32,8 @@ M1 的方法、实测结论与踩坑记录见 **[docs/M1_实现说明.md](docs/M
 本地已克隆三个目标项目后即可复现全部数字：
 
 ```bash
-python -m qwerty.mining commits --project jinja --repo data/repos/jinja
-python -m qwerty.mining metrics --project jinja --md reports/metrics_jinja.md
+python -m evominer.mining commits --project jinja --repo data/repos/jinja
+python -m evominer.mining metrics --project jinja --md reports/metrics_jinja.md
 ```
 
 ## 环境要求
@@ -59,5 +59,10 @@ coverage run -m pytest && coverage report -m
 
 ## 命名说明
 
-课程要求将项目中某个实体/类/数据库命名为 `qwerty`。本项目落在三处：顶层包 `qwerty/`、
-SQLite 数据库 `data/qwerty.db`（连接类 `qwerty.store.QwertyStore`）、核心实体类 `Qwerty`（一条缺陷发现记录）。
+项目正式名 **EvoMiner**：顶层包 `evominer/`、SQLite 数据库 `data/evidence.db`
+（连接类 `evominer.store.EvidenceStore`）、核心实体类 `evominer.types.Finding`。
+
+> 课程约束原文要求"将项目中的某个实体/类/数据库名称设置为 `qwerty`"。本组决定不采用该命名，
+> 仓库工作树内已无任何 `qwerty` 命名的实体/类/数据库。**该约束项因此未满足，提交前需与助教确认。**
+> 详见 [分工方案 §1.3](docs/分工方案.md#13-命名与课程要求的一处偏差提交前必须处理)。
+> git 历史中仍保留重命名前的路径与提交信息——历史是协作与工作量的评分依据，不做改写。

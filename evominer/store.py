@@ -1,6 +1,6 @@
-"""`qwerty` 存证库：SQLite 之上的唯一写入入口。
+"""`evominer` 存证库：SQLite 之上的唯一写入入口。
 
-数据库文件名即课程要求中"数据库名称设置为 qwerty"的落点。
+数据库文件名即课程要求中"数据库名称设置为 evominer"的落点。
 
 设计要点：
 - 时间统一以 UTC epoch 秒（INTEGER）存储，另存一份 ISO 文本便于人读。
@@ -16,7 +16,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .types import CandidateFunction, CommitFact, IssueRecord, Qwerty
+from .types import CandidateFunction, CommitFact, IssueRecord, Finding
 
 SCHEMA_VERSION = 2
 
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS candidate_function (
     PRIMARY KEY (project, path, func_name, lineno)
 );
 
-CREATE TABLE IF NOT EXISTS qwerty_finding (
+CREATE TABLE IF NOT EXISTS finding (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id         TEXT NOT NULL,
     project        TEXT NOT NULL,
@@ -104,7 +104,7 @@ CREATE INDEX IF NOT EXISTS ix_commit_project_ts ON commit_fact (project, ts);
 CREATE INDEX IF NOT EXISTS ix_commit_bugfix ON commit_fact (project, is_bugfix);
 CREATE INDEX IF NOT EXISTS ix_cf_path ON commit_file (project, path);
 CREATE INDEX IF NOT EXISTS ix_issue_bug ON issue (project, is_bug);
-CREATE INDEX IF NOT EXISTS ix_finding_project ON qwerty_finding (project, verdict);
+CREATE INDEX IF NOT EXISTS ix_finding_project ON finding (project, verdict);
 """
 
 # churn 类查询共用的路径归并片段。`temp.path_alias` 由 `prepare_path_alias()` 装载，
@@ -128,10 +128,10 @@ def _iso(dt: datetime) -> str:
         else dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-class QwertyStore:
+class EvidenceStore:
     """四个模块共用的存证库连接。"""
 
-    def __init__(self, path: str | os.PathLike[str] = "data/qwerty.db") -> None:
+    def __init__(self, path: str | os.PathLike[str] = "data/evidence.db") -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path)
@@ -161,7 +161,7 @@ class QwertyStore:
     def close(self) -> None:
         self.conn.close()
 
-    def __enter__(self) -> "QwertyStore":
+    def __enter__(self) -> "EvidenceStore":
         return self
 
     def __exit__(self, *exc) -> None:
@@ -348,11 +348,11 @@ class QwertyStore:
             )
         return len(rows)
 
-    def add_finding(self, f: Qwerty) -> int:
+    def add_finding(self, f: Finding) -> int:
         with self.conn:
             cur = self.conn.execute(
                 """
-                INSERT INTO qwerty_finding (run_id, project, func_name, contract_src,
+                INSERT INTO finding (run_id, project, func_name, contract_src,
                                             counterexample, verdict, confidence,
                                             upstream_issue, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -491,15 +491,15 @@ class QwertyStore:
         ).fetchone()
         return {k: int(r[k]) for k in r.keys()}
 
-    def findings(self, run_id: str | None = None) -> list[Qwerty]:
+    def findings(self, run_id: str | None = None) -> list[Finding]:
         if run_id is None:
-            rows = self.conn.execute("SELECT * FROM qwerty_finding").fetchall()
+            rows = self.conn.execute("SELECT * FROM finding").fetchall()
         else:
             rows = self.conn.execute(
-                "SELECT * FROM qwerty_finding WHERE run_id = ?", (run_id,)
+                "SELECT * FROM finding WHERE run_id = ?", (run_id,)
             ).fetchall()
         return [
-            Qwerty(
+            Finding(
                 run_id=r["run_id"], project=r["project"], func_name=r["func_name"],
                 contract_src=r["contract_src"], counterexample=r["counterexample"],
                 verdict=r["verdict"], confidence=r["confidence"],

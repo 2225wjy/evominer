@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.store import QwertyStore
-from qwerty.structure.ranking import rank
-from qwerty.structure.runtime import (
+from evominer.store import EvidenceStore
+from evominer.structure.ranking import rank
+from evominer.structure.runtime import (
     TraceResult,
     apply_trace,
     execution_stats,
@@ -18,7 +18,7 @@ from qwerty.structure.runtime import (
     trace_callable,
     trace_pytest,
 )
-from qwerty.types import CommitFact
+from evominer.types import CommitFact
 
 
 def _load_module(path: Path, name: str):
@@ -72,7 +72,7 @@ def _commit(sha: str, project_name: str, path: str, added: int = 10) -> CommitFa
 # ---------- trace_callable ----------
 
 def test_snoop_sink_parses_source_paths_and_call_events():
-    from qwerty.structure.runtime import _SnoopSink
+    from evominer.structure.runtime import _SnoopSink
 
     sink = _SnoopSink()
     sink.write(
@@ -144,7 +144,7 @@ def test_functions_executed_ignores_outside_and_test_files(project):
 # ---------- apply_trace + 闭环 ----------
 
 def test_apply_trace_writes_back_and_rescores(project):
-    with QwertyStore(project.parent / "qwerty.db") as store:
+    with EvidenceStore(project.parent / "evidence.db") as store:
         store.commit_facts([_commit("a" * 40, "acme/calc", "pkg/calc.py", 100)])
         before = rank(store, "acme/calc", project)
         assert before and all(r.executed_at_runtime is False for r in before)
@@ -182,7 +182,7 @@ def test_apply_trace_writes_back_and_rescores(project):
 # ---------- execution_stats ----------
 
 def test_execution_stats_reports_touch_rate(project):
-    with QwertyStore(project.parent / "qwerty.db") as store:
+    with EvidenceStore(project.parent / "evidence.db") as store:
         store.commit_facts([_commit("b" * 40, "acme/calc", "pkg/calc.py", 10)])
         # 初始全未执行
         rank(store, "acme/calc", project)

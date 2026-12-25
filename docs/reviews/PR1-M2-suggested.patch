@@ -1,7 +1,7 @@
-diff --git a/qwerty/structure/metrics.py b/qwerty/structure/metrics.py
+diff --git a/evominer/structure/metrics.py b/evominer/structure/metrics.py
 index 107e40f..7cc9ee7 100644
---- a/qwerty/structure/metrics.py
-+++ b/qwerty/structure/metrics.py
+--- a/evominer/structure/metrics.py
++++ b/evominer/structure/metrics.py
 @@ -138,24 +138,26 @@ def analyze_function(node: ast.FunctionDef | ast.AsyncFunctionDef, path: str = "
  
  def analyze_module(tree: ast.Module, path: str = "<string>") -> list[FunctionMetrics]:

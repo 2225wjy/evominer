@@ -7,8 +7,8 @@
 
 import ast
 
-from qwerty.structure.metrics import analyze_function, analyze_module
-from qwerty.structure.scoring import blend_churn, score_function
+from evominer.structure.metrics import analyze_function, analyze_module
+from evominer.structure.scoring import blend_churn, score_function
 
 
 def test_nested_async_def_and_nested_class_do_not_leak_into_outer_function():

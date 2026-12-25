@@ -6,7 +6,7 @@
     patterns.scan_source     —— libcst 缺陷易发模式命中
     scoring.score_function   —— 静态风险 × churn 因子 × 运行时因子
 
-读 M1 ``QwertyStore.hotspots()`` 的 churn 给文件加权（查不到按 churn=0 处理，
+读 M1 ``EvidenceStore.hotspots()`` 的 churn 给文件加权（查不到按 churn=0 处理，
 ``scoring.blend_churn(0) == 0.5``），产出**按 score 降序**的 ``CandidateFunction``
 清单写入 ``candidate_function`` 表。该顺序即 M3 消耗符号执行预算的顺序。
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from libcst import ParserSyntaxError
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 from ..types import CandidateFunction
 from .metrics import FunctionMetrics, analyze_module
 from .patterns import PatternHit, scan_source
@@ -50,7 +50,7 @@ def is_production_python(rel_path: str) -> bool:
 
 
 def rank(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     repo_dir: str | os.PathLike[str] | None = None,
     *,

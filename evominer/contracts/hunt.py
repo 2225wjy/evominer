@@ -3,7 +3,7 @@
 入口 :func:`hunt` 只读 M2 写入的 ``candidate_function``，按 ``score`` 降序
 消耗调用方给定的候选预算；契约只会注入到 ``contracts_out/`` 下的源码副本。
 得到反例后依次执行最小化与 verdict 判定，并通过既有
-``QwertyStore.add_finding()`` 写入冻结的 ``qwerty_finding`` 表。
+``EvidenceStore.add_finding()`` 写入冻结的 ``finding`` 表。
 
 为了支持断点重跑，每个 ``run_id`` 在输出目录保存一个 JSON 检查点，记录已经
 处理过的候选及每条结果。检查点不属于数据库 schema，也不能替代数据库中的
@@ -28,8 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
-from ..store import QwertyStore
-from ..types import CandidateFunction, Confidence, Qwerty, Verdict
+from ..store import EvidenceStore
+from ..types import CandidateFunction, Confidence, Finding, Verdict
 from .injector import (
     DEFAULT_ALIAS,
     ContractInjectionError,
@@ -67,7 +67,7 @@ HuntStatus = Literal[
 _CHECKPOINT_SCHEMA = 1
 _PROJECT_UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 _SAFE_RUN_ID = re.compile(r"[^A-Za-z0-9_.-]+")
-_MODULE_HASH_PREFIX = "# qwerty-module-sha256: "
+_MODULE_HASH_PREFIX = "# evominer-module-sha256: "
 _EVAL_LINE = re.compile(r"^eval\((?P<literal>.+), _namespace\)$")
 
 
@@ -165,7 +165,7 @@ def _candidate_key(candidate: CandidateFunction) -> str:
     return f"{candidate.path}\x1f{candidate.func_name}\x1f{candidate.lineno}"
 
 
-def _load_candidates(store: QwertyStore, project: str) -> list[CandidateFunction]:
+def _load_candidates(store: EvidenceStore, project: str) -> list[CandidateFunction]:
     rows = store.conn.execute(
         """
         SELECT project, path, func_name, lineno, metrics_json, score
@@ -290,7 +290,7 @@ def _finding_key_from_script(
     return hashlib.sha256(payload).hexdigest()[:24]
 
 
-def _persisted_finding_keys(store: QwertyStore, project: str) -> set[str]:
+def _persisted_finding_keys(store: EvidenceStore, project: str) -> set[str]:
     return {
         _finding_key_from_script(
             project,
@@ -338,7 +338,7 @@ def _evaluate_candidate(
     output_root: Path,
     project: str,
     run_id: str,
-    store: QwertyStore,
+    store: EvidenceStore,
     existing_keys: set[str],
     timeout_seconds: float,
     per_condition_timeout: float | None,
@@ -508,7 +508,7 @@ def _evaluate_candidate(
             )
             continue
 
-        finding = Qwerty(
+        finding = Finding(
             run_id=run_id,
             project=project,
             func_name=candidate.func_name,
@@ -534,7 +534,7 @@ def _evaluate_candidate(
 
 
 def hunt(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     repo_dir: str | os.PathLike[str],
     *,

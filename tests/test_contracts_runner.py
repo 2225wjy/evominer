@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-import qwerty.contracts.runner as runner_module
-from qwerty.contracts import (
+import evominer.contracts.runner as runner_module
+from evominer.contracts import (
     Counterexample,
     ExecutionResult,
     build_crosshair_command,
@@ -170,7 +170,7 @@ def test_run_passes_safe_subprocess_options_environment_and_parses_result(monkey
         max_uninteresting_iterations=3,
         python_executable="C:/custom/python.exe",
         cwd=tmp_path,
-        env={"QWERTY_TEST": "yes", "PYTHONUTF8": "0"},
+        env={"EVOMINER_TEST": "yes", "PYTHONUTF8": "0"},
         extra_args=("--report_verbose",),
     )
 
@@ -199,7 +199,7 @@ def test_run_passes_safe_subprocess_options_environment_and_parses_result(monkey
     assert child_env["PYTHONDONTWRITEBYTECODE"] == "1"
     assert child_env["PYTHONIOENCODING"] == "utf-8"
     assert child_env["PYTHONUTF8"] == "0", "调用方显式 env 应可覆盖默认值"
-    assert child_env["QWERTY_TEST"] == "yes"
+    assert child_env["EVOMINER_TEST"] == "yes"
     assert "PATH" in child_env or "Path" in child_env
 
 

@@ -42,7 +42,7 @@ import requests
 API_ROOT = "https://api.github.com"
 _ACCEPT = "application/vnd.github+json"
 _API_VERSION = "2022-11-28"
-_DEFAULT_UA = "qwerty-evolution-mining/0.1 (course project)"
+_DEFAULT_UA = "evominer/0.1 (course project)"
 
 _BUG_LABEL = re.compile(r"(?:^|[:/\-_ ])bug(?:$|s\b|[:/\-_ ])|defect|regression|crash|incorrect|fault", re.I)
 _BUG_TITLE = re.compile(

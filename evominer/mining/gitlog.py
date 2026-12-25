@@ -24,7 +24,7 @@
   改写），且避免解析 `{a => b}` 这种花括号路径格式。原重命名信息在 `commit_file.renamed_from`
   留空，报告里要写明这是有意取舍。
 - 合并提交：`git log --numstat` 对 merge 不输出 diff。这类提交 `files` 为空、
-  added/deleted 记 0，只保留 `is_merge=True` 供指标排除使用（见 `QwertyStore.hotspots`）。
+  added/deleted 记 0，只保留 `is_merge=True` 供指标排除使用（见 `EvidenceStore.hotspots`）。
 """
 
 from __future__ import annotations

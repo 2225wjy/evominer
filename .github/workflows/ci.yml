@@ -102,18 +102,19 @@ jobs:
           printf 'def f():\n    return 1\n' > a.py && git add -A && git commit -qm "Add module"
           printf 'def f():\n    return 2\n' > a.py && git commit -qam "Fix crash on empty input"
           cd "$GITHUB_WORKSPACE"
-          python -m qwerty.mining --db /tmp/qwerty.db commits --project acme/smoke --repo /tmp/smoke
-          python -m qwerty.mining --db /tmp/qwerty.db metrics --project acme/smoke
-          python -m qwerty.mining rules --out /tmp/rules.md
+          python -m evominer.mining --db /tmp/evidence.db commits --project acme/smoke --repo /tmp/smoke
+          python -m evominer.mining --db /tmp/evidence.db metrics --project acme/smoke
+          python -m evominer.mining rules --out /tmp/rules.md
           test -s /tmp/rules.md
 
-      - name: 校验 qwerty 命名落点存在（课程硬性要求）
+      - name: 校验存证库与冻结数据类可用
         run: |
-          grep -q "class QwertyStore" qwerty/store.py
-          grep -q "^class Qwerty" qwerty/types.py
+          grep -q "class EvidenceStore" evominer/store.py
+          grep -q "^class Finding" evominer/types.py
           python -c "
-          from qwerty.store import QwertyStore
-          with QwertyStore('/tmp/naming.db') as s:
-              s.conn.execute(\"INSERT INTO meta (key,value) VALUES ('probe','qwerty')\")
-          print('qwerty 数据库名与实体类校验通过')
+          from evominer.store import EvidenceStore
+          from evominer.types import CommitFact, CandidateFunction, Finding
+          with EvidenceStore('/tmp/smoke-store.db') as s:
+              s.conn.execute(\"INSERT INTO meta (key,value) VALUES ('probe','ok')\")
+          print('存证库建库、写入与数据类导入校验通过')
           "
