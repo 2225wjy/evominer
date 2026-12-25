@@ -126,16 +126,23 @@ def trace_pytest(
 ) -> TraceResult:
     """在 ``pysnooper.snoop()`` 下跑目标项目的 pytest 套件，返回执行行集合。
 
-    ``repo_dir`` 加入 ``sys.path`` 后跑 ``pytest.main``，追完后恢复原状。
+    ``repo_dir`` 加入 ``sys.path`` 后跑 ``pytest.main``，追完后恢复原状；
+    **存在 ``<repo_dir>/src`` 时把 src 目录也放到最前**——jinja/flask/requests
+    都是 src 布局（包在 ``src/<pkg>`` 下），只加仓库根会让测试 import 到
+    site-packages 里的同名包而不是仓库源码，追踪结果归属不到候选函数。
     返回的 ``exit_code`` 是 pytest 退出码（0 表示全部通过，1 表示有失败，
     5 表示没有收集到测试）。追踪本身不影响测试结果。
     """
     import pytest
 
     root = Path(repo_dir).resolve()
-    added = str(root) not in sys.path
-    if added:
-        sys.path.insert(0, str(root))
+    paths = [str(root)]
+    src = root / "src"
+    if src.is_dir():
+        paths.insert(0, str(src))
+    added = [p for p in paths if p not in sys.path]
+    for p in reversed(added):
+        sys.path.insert(0, p)
 
     sink = _SnoopSink()
     try:
@@ -150,8 +157,9 @@ def trace_pytest(
                 *pytest_args,
             ]))
     finally:
-        if added:
-            sys.path.remove(str(root))
+        for p in added:
+            if p in sys.path:
+                sys.path.remove(p)
     return sink.result(exit_code=code)
 
 
