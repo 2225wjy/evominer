@@ -414,12 +414,23 @@ def _evaluate_candidate(
     runner_options: dict[str, Any] = {"cwd": run_cwd}
     if run_env is not None:
         runner_options["env"] = run_env
-    result = runner(
-        run_target,
-        timeout_seconds=timeout_seconds,
-        per_condition_timeout=per_condition_timeout,
-        **runner_options,
-    )
+    try:
+        result = runner(
+            run_target,
+            timeout_seconds=timeout_seconds,
+            per_condition_timeout=per_condition_timeout,
+            **runner_options,
+        )
+    except Exception as exc:
+        # 单个候选的 runner 实现异常不能中断整轮；检查点仍会记录该候选，
+        # 已保存的 finding 与其他候选不受影响。KeyboardInterrupt/SystemExit 不吞。
+        return [
+            _outcome(
+                candidate,
+                "execution_error",
+                detail=f"crosshair runner 未预期异常：{type(exc).__name__}: {exc}",
+            )
+        ]
     if result.status == "execution_error":
         return [
             _outcome(
@@ -484,6 +495,17 @@ def _evaluate_candidate(
                     verdict=decision.verdict,
                     confidence=decision.confidence,
                     fingerprint=decision.fingerprint,
+                )
+            )
+            continue
+        except Exception as exc:
+            # minimizer 自身的程序错误同样收敛为候选级 execution_error，
+            # 不伪装成代码缺陷或最小化不可复现。
+            outcomes.append(
+                _outcome(
+                    candidate,
+                    "execution_error",
+                    detail=f"反例最小化器未预期异常：{type(exc).__name__}: {exc}",
                 )
             )
             continue
