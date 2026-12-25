@@ -1,0 +1,961 @@
+{
+  "project": "pallets/jinja",
+  "summary": {
+    "project": "pallets/jinja",
+    "generated_at": "2026-12-20T09:51:41Z",
+    "candidate_count": 778,
+    "candidate_files": 23,
+    "pattern_hit_functions": 24,
+    "pattern_rule_counts": {
+      "except-pass": 16,
+      "unchecked-index": 8
+    },
+    "top_score": 41.2,
+    "top_function": "src/jinja2/lexer.py:669 tokeniter",
+    "elapsed_seconds": 8.12
+  },
+  "top_candidates": [
+    {
+      "path": "src/jinja2/lexer.py",
+      "func_name": "tokeniter",
+      "lineno": 669,
+      "score": 41.2,
+      "cyclomatic": 44,
+      "max_depth": 9,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "urlize",
+      "lineno": 230,
+      "score": 34.35,
+      "cyclomatic": 25,
+      "max_depth": 7,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "visit_For",
+      "lineno": 1175,
+      "score": 30.0,
+      "cyclomatic": 30,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/runtime.py",
+      "func_name": "call",
+      "lineno": 263,
+      "score": 29.38,
+      "cyclomatic": 10,
+      "max_depth": 3,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "func_name": "is_internal_attribute",
+      "lineno": 115,
+      "score": 28.16,
+      "cyclomatic": 17,
+      "max_depth": 8,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "func_name": "wrap",
+      "lineno": 615,
+      "score": 28.09,
+      "cyclomatic": 15,
+      "max_depth": 11,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "func_name": "parse",
+      "lineno": 335,
+      "score": 26.66,
+      "cyclomatic": 25,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "visit_Output",
+      "lineno": 1497,
+      "score": 22.25,
+      "cyclomatic": 19,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "visit_Template",
+      "lineno": 825,
+      "score": 22.25,
+      "cyclomatic": 19,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "func_name": "_parse_block",
+      "lineno": 460,
+      "score": 22.05,
+      "cyclomatic": 11,
+      "max_depth": 7,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "parse_primary",
+      "lineno": 639,
+      "score": 21.62,
+      "cyclomatic": 12,
+      "max_depth": 6,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "pop_assign_tracking",
+      "lineno": 780,
+      "score": 21.38,
+      "cyclomatic": 18,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/runtime.py",
+      "func_name": "__init__",
+      "lineno": 665,
+      "score": 21.38,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "subparse",
+      "lineno": 990,
+      "score": 20.75,
+      "cyclomatic": 11,
+      "max_depth": 6,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "signature",
+      "lineno": 477,
+      "score": 20.5,
+      "cyclomatic": 17,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "func_name": "getitem",
+      "lineno": 288,
+      "score": 20.5,
+      "cyclomatic": 7,
+      "max_depth": 5,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "func_name": "do_filesizeformat",
+      "lineno": 700,
+      "score": 19.75,
+      "cyclomatic": 14,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "func_name": "iter_fields",
+      "lineno": 147,
+      "score": 19.71,
+      "cyclomatic": 9,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "func_name": "__new__",
+      "lineno": 59,
+      "score": 19.46,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "_filter_test_common",
+      "lineno": 497,
+      "score": 18.88,
+      "cyclomatic": 13,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/runtime.py",
+      "func_name": "__call__",
+      "lineno": 696,
+      "score": 18.75,
+      "cyclomatic": 15,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "func_name": "extract_from_ast",
+      "lineno": 635,
+      "score": 18.18,
+      "cyclomatic": 15,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "getitem",
+      "lineno": 467,
+      "score": 18.12,
+      "cyclomatic": 5,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "func_name": "sync_do_join",
+      "lineno": 580,
+      "score": 18.0,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/meta.py",
+      "func_name": "find_referenced_templates",
+      "lineno": 62,
+      "score": 17.89,
+      "cyclomatic": 12,
+      "max_depth": 6,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "generate_lorem_ipsum",
+      "lineno": 353,
+      "score": 17.66,
+      "cyclomatic": 12,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/runtime.py",
+      "func_name": "__init__",
+      "lineno": 165,
+      "score": 17.62,
+      "cyclomatic": 3,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "func_name": "call",
+      "lineno": 386,
+      "score": 17.56,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "parse_call_args",
+      "lineno": 866,
+      "score": 17.02,
+      "cyclomatic": 11,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "macro_body",
+      "lineno": 610,
+      "score": 17.0,
+      "cyclomatic": 13,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "_fail_ut_eof",
+      "lineno": 90,
+      "score": 16.9,
+      "cyclomatic": 8,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "scripts/generate_identifier_pattern.py",
+      "func_name": "build_pattern",
+      "lineno": 37,
+      "score": 16.89,
+      "cyclomatic": 4,
+      "max_depth": 3,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "select_template",
+      "lineno": 1018,
+      "score": 16.12,
+      "cyclomatic": 7,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "__init__",
+      "lineno": 295,
+      "score": 15.88,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "func_name": "__init__",
+      "lineno": 325,
+      "score": 15.85,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/lexer.py",
+      "func_name": "__new__",
+      "lineno": 461,
+      "score": 15.85,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/ext.py",
+      "func_name": "_make_node",
+      "lineno": 507,
+      "score": 15.63,
+      "cyclomatic": 12,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "scripts/generate_identifier_pattern.py",
+      "func_name": "get_characters",
+      "lineno": 7,
+      "score": 15.58,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "enter_frame",
+      "lineno": 580,
+      "score": 15.5,
+      "cyclomatic": 7,
+      "max_depth": 5,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/visitor.py",
+      "func_name": "generic_visit",
+      "lineno": 61,
+      "score": 15.36,
+      "cyclomatic": 9,
+      "max_depth": 6,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/bccache.py",
+      "func_name": "__init__",
+      "lineno": 372,
+      "score": 14.55,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "compile_templates",
+      "lineno": 817,
+      "score": 14.5,
+      "cyclomatic": 8,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "func_name": "_dump",
+      "lineno": 253,
+      "score": 14.47,
+      "cyclomatic": 8,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "visit_FromImport",
+      "lineno": 1120,
+      "score": 14.37,
+      "cyclomatic": 10,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "visit_Include",
+      "lineno": 1036,
+      "score": 14.37,
+      "cyclomatic": 10,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "parse_from",
+      "lineno": 360,
+      "score": 14.29,
+      "cyclomatic": 10,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "__getitem__",
+      "lineno": 508,
+      "score": 14.23,
+      "cyclomatic": 3,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/exceptions.py",
+      "func_name": "__init__",
+      "lineno": 65,
+      "score": 14.15,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/bccache.py",
+      "func_name": "_get_default_cache_dir",
+      "lineno": 210,
+      "score": 13.86,
+      "cyclomatic": 13,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/exceptions.py",
+      "func_name": "__reduce__",
+      "lineno": 131,
+      "score": 13.82,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": false,
+      "pattern_hits": [],
+      "executed_at_runtime": false
+    }
+  ],
+  "pattern_functions": [
+    {
+      "path": "src/jinja2/sandbox.py",
+      "func_name": "getitem",
+      "lineno": 288,
+      "score": 20.5,
+      "cyclomatic": 7,
+      "max_depth": 5,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/nodes.py",
+      "func_name": "iter_fields",
+      "lineno": 147,
+      "score": 19.71,
+      "cyclomatic": 9,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "getitem",
+      "lineno": 467,
+      "score": 18.12,
+      "cyclomatic": 5,
+      "max_depth": 4,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "func_name": "sync_do_join",
+      "lineno": 580,
+      "score": 18.0,
+      "cyclomatic": 7,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/parser.py",
+      "func_name": "_fail_ut_eof",
+      "lineno": 90,
+      "score": 16.9,
+      "cyclomatic": 8,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "select_template",
+      "lineno": 1018,
+      "score": 16.12,
+      "cyclomatic": 7,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "__getitem__",
+      "lineno": 508,
+      "score": 14.23,
+      "cyclomatic": 3,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/exceptions.py",
+      "func_name": "__init__",
+      "lineno": 65,
+      "score": 14.15,
+      "cyclomatic": 5,
+      "max_depth": 3,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/sandbox.py",
+      "func_name": "getattr",
+      "lineno": 312,
+      "score": 13.55,
+      "cyclomatic": 5,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/exceptions.py",
+      "func_name": "__str__",
+      "lineno": 108,
+      "score": 13.28,
+      "cyclomatic": 6,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "blockvisit",
+      "lineno": 440,
+      "score": 12.62,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/compiler.py",
+      "func_name": "find_undeclared",
+      "lineno": 142,
+      "score": 12.62,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/loaders.py",
+      "func_name": "get_source",
+      "lineno": 577,
+      "score": 12.04,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/loaders.py",
+      "func_name": "load",
+      "lineno": 588,
+      "score": 12.04,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/bccache.py",
+      "func_name": "clear",
+      "lineno": 313,
+      "score": 11.57,
+      "cyclomatic": 3,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "__delitem__",
+      "lineno": 543,
+      "score": 11.53,
+      "cyclomatic": 2,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/optimizer.py",
+      "func_name": "generic_visit",
+      "lineno": 31,
+      "score": 11.45,
+      "cyclomatic": 4,
+      "max_depth": 2,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "getattr",
+      "lineno": 484,
+      "score": 10.75,
+      "cyclomatic": 3,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "func_name": "sort_func",
+      "lineno": 374,
+      "score": 9.88,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/bccache.py",
+      "func_name": "remove_silent",
+      "lineno": 288,
+      "score": 9.05,
+      "cyclomatic": 2,
+      "max_depth": 1,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "except-pass"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/environment.py",
+      "func_name": "_from_namespace",
+      "lineno": 1245,
+      "score": 7.12,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/utils.py",
+      "func_name": "__init__",
+      "lineno": 749,
+      "score": 6.99,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/async_utils.py",
+      "func_name": "is_async",
+      "lineno": 22,
+      "score": 5.04,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    },
+    {
+      "path": "src/jinja2/async_utils.py",
+      "func_name": "is_async",
+      "lineno": 27,
+      "score": 5.04,
+      "cyclomatic": 1,
+      "max_depth": 0,
+      "has_type_hints": true,
+      "pattern_hits": [
+        "unchecked-index"
+      ],
+      "executed_at_runtime": false
+    }
+  ],
+  "top_files": [
+    [
+      "src/jinja2/compiler.py",
+      118
+    ],
+    [
+      "src/jinja2/filters.py",
+      85
+    ],
+    [
+      "src/jinja2/runtime.py",
+      82
+    ],
+    [
+      "src/jinja2/environment.py",
+      73
+    ],
+    [
+      "src/jinja2/parser.py",
+      58
+    ],
+    [
+      "src/jinja2/utils.py",
+      52
+    ],
+    [
+      "src/jinja2/nodes.py",
+      48
+    ],
+    [
+      "src/jinja2/ext.py",
+      41
+    ],
+    [
+      "src/jinja2/idtracking.py",
+      40
+    ],
+    [
+      "src/jinja2/lexer.py",
+      33
+    ],
+    [
+      "src/jinja2/loaders.py",
+      32
+    ],
+    [
+      "src/jinja2/bccache.py",
+      26
+    ],
+    [
+      "src/jinja2/tests.py",
+      23
+    ],
+    [
+      "src/jinja2/sandbox.py",
+      18
+    ],
+    [
+      "src/jinja2/async_utils.py",
+      11
+    ]
+  ]
+}
