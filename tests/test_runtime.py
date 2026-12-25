@@ -200,6 +200,17 @@ def test_execution_stats_reports_touch_rate(project):
         assert stats2["rate"] == pytest.approx(2 / 3, abs=0.001)
 
 
+def test_execution_stats_surfaces_corrupt_metrics_json(project):
+    """损坏的 metrics_json 要直接报错，不能静默返回 rate=0.0（PR #29 评审意见）。"""
+    with QwertyStore(project.parent / "qwerty.db") as store:
+        store.commit_facts([_commit("c" * 40, "acme/calc", "pkg/calc.py", 10)])
+        rank(store, "acme/calc", project)
+        store.conn.execute("UPDATE candidate_function SET metrics_json = ?", ("{broken",))
+        store.conn.commit()
+        with pytest.raises(json.JSONDecodeError):
+            execution_stats(store, "acme/calc")
+
+
 # ---------- trace_pytest（集成，较慢） ----------
 
 def test_trace_pytest_runs_suite_and_captures_functions(project):

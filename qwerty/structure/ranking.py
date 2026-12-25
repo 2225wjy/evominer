@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ast
 import os
+import warnings
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -64,16 +65,28 @@ def rank(
     （issue #7 接入前默认全部视为未执行）。
 
     返回排序后的清单；同分按 (path, func_name, lineno) 稳定排序，保证可复现。
+    目录存在但一个生产 ``.py`` 源码都没扫到时发 ``RuntimeWarning``——
+    工作树被清空（``git status`` 全是 ``D``）这种情况目录仍在，若不告警会静默
+    产出 0 个候选函数，报告第 6 章才会发现数据是空的。
     """
     root = Path(repo_dir) if repo_dir is not None else Path("data/repos") / project.rsplit("/", 1)[-1]
     if not root.is_dir():
         raise FileNotFoundError(f"repo_dir 不存在: {root}")
 
+    source_files = _iter_source_files(root)
+    if not source_files:
+        warnings.warn(
+            f"{root} 下没有找到生产 .py 源码（工作树可能被清空或仓库为空），"
+            "rank() 将产出 0 个候选函数",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
     executed_set = set(executed or ())
     churn_by_path = dict(store.hotspots(project, top_n=_HOTSPOT_LIMIT))
     rows: list[CandidateFunction] = []
 
-    for rel_path, file_path in _iter_source_files(root):
+    for rel_path, file_path in source_files:
         try:
             source = file_path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):

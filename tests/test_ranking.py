@@ -1,11 +1,13 @@
 """ranking.rank() 端到端测试（issue #5）。"""
 
 import json
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
+from qwerty.mining.metrics import _CODE_SQL
 from qwerty.store import QwertyStore
 from qwerty.structure.ranking import is_production_python, rank
 from qwerty.types import CommitFact
@@ -145,3 +147,30 @@ def test_rank_is_idempotent(store, repo):
 def test_rank_top_n_limits_result(store, repo):
     rows = rank(store, "acme/calc", repo, top_n=1)
     assert len(rows) == 1
+
+
+def test_is_production_python_matches_m1_code_sql():
+    """与 M1 ``metrics._CODE_SQL`` 同口径：任一方改了 GLOB 规则另一边没跟上时测试变红。"""
+    paths = [
+        "pkg/calc.py", "pkg/sub/mod.py", "pkg/__init__.py", "setup.py",
+        "tests/test_calc.py", "pkg/tests/helper.py", "tests/x/y.py",
+        "test_root.py", "pkg/test_calc.py", "pkg/test_x/foo.py",
+        "docs/conf.py", "examples/demo.py", "README.md",
+        "foo/testsuite/basic.py", "src/a/b/c.py", "foo/docs/conf.py",
+    ]
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE cf (path TEXT)")
+    conn.executemany("INSERT INTO cf VALUES (?)", [(p,) for p in paths])
+    sql_kept = {r[0] for r in conn.execute(f"SELECT path FROM cf WHERE {_CODE_SQL}")}
+    py_kept = {p for p in paths if is_production_python(p)}
+    assert sql_kept == py_kept
+
+
+def test_rank_warns_when_no_production_sources(tmp_path, store):
+    """目录存在但无生产 .py 时发 RuntimeWarning，而不是静默返回空清单（PR #28 评审意见）。"""
+    empty_repo = tmp_path / "empty"
+    (empty_repo / "tests").mkdir(parents=True)
+    (empty_repo / "tests" / "test_x.py").write_text("def test_x():\n    pass\n", encoding="utf-8")
+    with pytest.warns(RuntimeWarning, match="没有找到生产"):
+        rows = rank(store, "acme/empty", empty_repo)
+    assert rows == []
