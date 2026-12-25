@@ -1,8 +1,8 @@
-分类器校准 —— 生成于 2026-12-25 13:41 +0800 · Python 3.12.14
-数据源：data/qwerty.db（commit_fact 表，is_merge=0）
+分类器校准 —— 生成于 2026-12-25 15:10 +0800 · Python 3.12.14
+数据源：data/evidence.db（commit_fact 表，is_merge=0）
 复现命令：python scripts/calibrate_bugfix.py
 
-本表由脚本从存证库聚合而来，与 `python -m qwerty.mining metrics` 同源，
+本表由脚本从存证库聚合而来，与 `python -m evominer.mining metrics` 同源，
 两份报告的项目数字必然一致。口径定义：
   宽松判定 = is_bugfix，命中任一规则（含裸 fix 弱规则）
   严格判定 = bugfix_strong，仅命中强规则

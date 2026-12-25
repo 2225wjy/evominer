@@ -1,6 +1,6 @@
 """冻结接口契约测试：`docs/接口约定.md`（v2）与代码必须同源。
 
-四个模块通过数据类与 `qwerty.db` 解耦，接口冻结后任何字段、列名、导出名的
+四个模块通过数据类与 `evidence.db` 解耦，接口冻结后任何字段、列名、导出名的
 漂移都应先让这里的测试失败，而不是让下游模块在运行时才发现。
 只校验文档明文承诺的东西，不锁定内部实现。
 """
@@ -12,11 +12,11 @@ from typing import get_args
 
 import pytest
 
-from qwerty import contracts, types
-from qwerty.mining import cli as mining_cli
-from qwerty.structure import metrics as structure_metrics
-from qwerty.structure import scoring as structure_scoring
-from qwerty.store import SCHEMA_VERSION, QwertyStore
+from evominer import contracts, types
+from evominer.mining import cli as mining_cli
+from evominer.structure import metrics as structure_metrics
+from evominer.structure import scoring as structure_scoring
+from evominer.store import SCHEMA_VERSION, EvidenceStore
 
 # docs/接口约定.md（v2）§数据类 列出的字段全集
 DOCUMENTED_DATACLASS_FIELDS = {
@@ -32,7 +32,7 @@ DOCUMENTED_DATACLASS_FIELDS = {
         "project", "path", "func_name", "lineno", "cyclomatic", "max_depth",
         "has_type_hints", "pattern_hits", "executed_at_runtime", "score",
     },
-    "Qwerty": {
+    "Finding": {
         "run_id", "project", "func_name", "contract_src", "counterexample",
         "verdict", "confidence", "upstream_issue", "created_at",
     },
@@ -50,7 +50,7 @@ DOCUMENTED_TABLE_COLUMNS = {
         "labels", "body", "closing_pr", "body_langs",
     },
     "candidate_function": {"project", "path", "func_name", "lineno", "metrics_json", "score"},
-    "qwerty_finding": {
+    "finding": {
         "id", "run_id", "project", "func_name", "contract_src", "counterexample",
         "verdict", "confidence", "upstream_issue", "created_at",
     },
@@ -87,7 +87,7 @@ def test_dataclasses_reject_mutation_and_keep_documented_defaults():
     )
     assert (issue.labels, issue.closed_at, issue.closing_pr, issue.body_langs) == ((), None, None, None)
 
-    finding = types.Qwerty(
+    finding = types.Finding(
         run_id="r", project="demo", func_name="f",
         contract_src="@require(lambda x: x > 0)", counterexample="f(0)",
         verdict="real_bug", confidence="high",
@@ -101,7 +101,7 @@ def test_verdict_and_confidence_literals_match_docs():
 
 
 def test_store_schema_contains_every_documented_column(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as store:
+    with EvidenceStore(tmp_path / "evidence.db") as store:
         for table, required in DOCUMENTED_TABLE_COLUMNS.items():
             cols = {r["name"] for r in store.conn.execute(f"PRAGMA table_info({table})")}
             assert required <= cols, f"{table} 缺少接口约定里的列：{sorted(required - cols)}"
@@ -115,7 +115,7 @@ def test_store_public_methods_from_docs_are_present():
         "candidate_functions", "add_finding", "findings", "start_run",
         "finish_run", "hotspots", "counts",
     ):
-        assert callable(getattr(QwertyStore, name)), f"QwertyStore 缺少接口约定里的 {name}"
+        assert callable(getattr(EvidenceStore, name)), f"EvidenceStore 缺少接口约定里的 {name}"
 
 
 def test_contracts_package_exports_are_importable():

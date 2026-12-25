@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.mining.gitlog import GitError, repo_is_valid
-from qwerty.mining.renames import RenameEdge, _parse_name_status, scan_renames
-from qwerty.store import QwertyStore
-from qwerty.types import CommitFact
+from evominer.mining.gitlog import GitError, repo_is_valid
+from evominer.mining.renames import RenameEdge, _parse_name_status, scan_renames
+from evominer.store import EvidenceStore
+from evominer.types import CommitFact
 
 _T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
@@ -30,7 +30,7 @@ def _fact(sha: str, files, *, day: int = 0, project: str = "demo") -> CommitFact
 
 @pytest.fixture
 def store(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as s:
+    with EvidenceStore(tmp_path / "evidence.db") as s:
         yield s
 
 
@@ -262,7 +262,7 @@ def test_fold_renames_default_matches_explicit_true(store):
 # ---------- metrics 四个 churn 指标 ----------
 
 def test_metrics_churn_functions_accept_fold_renames(store):
-    from qwerty.mining import metrics
+    from evominer.mining import metrics
 
     store.commit_facts([
         _fact("a", [("pkg/old.py", 300, 300)], day=0),
@@ -290,7 +290,7 @@ def test_correlation_loses_the_hottest_file_without_folding(store):
     `HAVING commits >= 3`，于是样本只剩 B/C/D 三个文件，低于函数要求的 4 个，
     直接返回 available=False —— 报告第 6 章的核心结论会变成"样本不足"。
     """
-    from qwerty.mining import metrics
+    from evominer.mining import metrics
 
     facts = [
         _fact("a1", [("A_old.py", 500, 500)], day=0),
@@ -315,7 +315,7 @@ def test_correlation_loses_the_hottest_file_without_folding(store):
 
 def test_commits_subcommand_auto_applies_renames(tmp_path, renamed_repo, capsys):
     """`commits` 扫完历史要自动补采重命名边，否则 churn 口径默认就是错的。"""
-    from qwerty.mining.cli import main
+    from evominer.mining.cli import main
 
     db = str(tmp_path / "cli.db")
     assert main(["--db", db, "commits", "--project", "acme/ren",
@@ -323,7 +323,7 @@ def test_commits_subcommand_auto_applies_renames(tmp_path, renamed_repo, capsys)
     out = capsys.readouterr().out
     assert "重命名边 4 条，写回 renamed_from 4 行" in out
 
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         assert store.path_aliases("acme/ren") == {"a.py": "c.py", "b.py": "c.py"}
         raw = store.hotspots("acme/ren", fold_renames=False)
         folded = store.hotspots("acme/ren")
@@ -335,7 +335,7 @@ def test_commits_subcommand_auto_applies_renames(tmp_path, renamed_repo, capsys)
 
 def test_commits_rerun_is_idempotent_for_renames(tmp_path, renamed_repo, capsys):
     """重跑 `commits` 不能让重命名边翻倍，也不能改动冻结的 CLI 表面。"""
-    from qwerty.mining.cli import build_parser, main
+    from evominer.mining.cli import build_parser, main
 
     db = str(tmp_path / "cli2.db")
     argv = ["--db", db, "commits", "--project", "acme/ren", "--repo", str(renamed_repo)]
@@ -345,7 +345,7 @@ def test_commits_rerun_is_idempotent_for_renames(tmp_path, renamed_repo, capsys)
     out = capsys.readouterr().out
     assert "重命名边 4 条，写回 renamed_from 4 行" in out
 
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         assert store.path_aliases("acme/ren") == {"a.py": "c.py", "b.py": "c.py"}
         raw = store.hotspots("acme/ren", fold_renames=False)
         folded = store.hotspots("acme/ren")
@@ -370,12 +370,12 @@ def test_real_jinja_folds_compiler_py_and_drops_dead_paths(tmp_path):
     归并前实测：jinja2/compiler.py 8181（死路径）、src/jinja2/compiler.py 8062、
     src/jinja/compiler.py 3696、jinja2-compat/src/jinja2/compiler.py 6。
     """
-    db = tmp_path / "qwerty.db"
+    db = tmp_path / "evidence.db"
     edges = scan_renames(_REAL)
     assert len(edges) > 100
 
-    with QwertyStore(db) as store:
-        from qwerty.mining.gitlog import scan_history
+    with EvidenceStore(db) as store:
+        from evominer.mining.gitlog import scan_history
         store.commit_facts(list(scan_history(_REAL, "pallets/jinja")))
         updated = store.set_renamed_from("pallets/jinja", edges)
         # 边必须全部命中：scan_renames 与 scan_history 用的是同一套过滤参数

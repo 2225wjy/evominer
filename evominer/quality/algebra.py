@@ -1,6 +1,6 @@
 """基于 coddpiece 的关系代数分析层（M4 issue #21）。
 
-在 ``QwertyStore.conn``（SQLite，DB-API 2.0）之上用 coddpiece 的 ``Engine`` /
+在 ``EvidenceStore.conn``（SQLite，DB-API 2.0）之上用 coddpiece 的 ``Engine`` /
 ``Relation`` 做选择（σ）、投影（π）、连接（⋈）与分组聚合（γ），回答
 「高 churn 文件的契约违反密度是否显著高于低 churn 文件」，并给 notebook 03
 提供按 verdict / confidence 分组的取数接口。本模块只读数据库，不修改 schema，
@@ -10,9 +10,9 @@
 
 - **文件 churn**：``commit_file.added + commit_file.deleted``，只统计
   ``commit_fact.is_merge = 0`` 的非 merge 提交；历史路径按
-  ``QwertyStore.path_aliases()`` 归并到当前路径，与
-  ``QwertyStore.hotspots(fold_renames=True)`` 一致。
-- **finding 归属**：``qwerty_finding`` 没有 path 列，按 ``(project, func_name)``
+  ``EvidenceStore.path_aliases()`` 归并到当前路径，与
+  ``EvidenceStore.hotspots(fold_renames=True)`` 一致。
+- **finding 归属**：``finding`` 没有 path 列，按 ``(project, func_name)``
   连接 ``candidate_function`` 取得 path；同名函数出现在多个文件时按 path 字典序
   取最小者，保证一条 finding 只归属一个文件。找不到候选文件的 finding 计入
   ``unattributed_findings``，不进入分桶。
@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from coddpiece import Engine, count, min_, sum_
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 
 if TYPE_CHECKING:
     from coddpiece.aggregates import AggSpec
@@ -97,13 +97,13 @@ class VerdictGroup:
 
 
 class QualityAlgebra:
-    """把 ``QwertyStore.conn`` 适配成 coddpiece 关系代数表达式。
+    """把 ``EvidenceStore.conn`` 适配成 coddpiece 关系代数表达式。
 
     只暴露读操作需要的算子；``collect`` 统一把 ``sqlite3.Row`` 转成普通元组，
     其余方法与 coddpiece 同名同义（选择 / 投影 / 自然连接 / 等值连接 / 分组）。
     """
 
-    def __init__(self, store: QwertyStore) -> None:
+    def __init__(self, store: EvidenceStore) -> None:
         self.store = store
         self.engine = Engine(store.conn)
 
@@ -158,7 +158,7 @@ def _finding_attribution(
     )
     cand_one = qa.group(cand_rows, "project", "func_name", path=min_("path"))
 
-    findings = qa.relation("qwerty_finding")
+    findings = qa.relation("finding")
     finding_rows = qa.project(
         qa.select(findings, findings.attr("project") == project),
         "id",
@@ -176,7 +176,7 @@ def _finding_attribution(
 
 
 def _collect_file_churn(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
 ) -> tuple[list[FileChurn], int]:
     """返回 (按 churn 降序排列的文件表, 未归属到任何 churn 文件的 finding 数)。"""
@@ -230,7 +230,7 @@ def _collect_file_churn(
     return rows, len(all_finding_ids - attributed_ids)
 
 
-def file_churn_table(store: QwertyStore, project: str) -> list[FileChurn]:
+def file_churn_table(store: EvidenceStore, project: str) -> list[FileChurn]:
     """一个项目每个文件的 churn 与归属 finding 数，按 churn 降序、path 升序。"""
     _require_project(project)
     rows, _ = _collect_file_churn(store, project)
@@ -238,7 +238,7 @@ def file_churn_table(store: QwertyStore, project: str) -> list[FileChurn]:
 
 
 def churn_finding_density(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     *,
     threshold: int | float | None = None,
@@ -287,12 +287,12 @@ def churn_finding_density(
     )
 
 
-def verdict_summary(store: QwertyStore, project: str | None = None) -> list[VerdictGroup]:
+def verdict_summary(store: EvidenceStore, project: str | None = None) -> list[VerdictGroup]:
     """按 project / verdict / confidence 分组统计 finding 数（可按项目过滤）。"""
     if project is not None:
         _require_project(project)
     qa = QualityAlgebra(store)
-    findings = qa.relation("qwerty_finding")
+    findings = qa.relation("finding")
     filtered = (
         qa.select(findings, findings.attr("project") == project)
         if project is not None

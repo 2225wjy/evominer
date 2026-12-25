@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from qwerty.mining.cli import main
-from qwerty.mining.gitlog import (
+from evominer.mining.cli import main
+from evominer.mining.gitlog import (
     GitError,
     ScanReport,
     clone_if_absent,
@@ -23,8 +23,8 @@ from qwerty.mining.gitlog import (
     repo_is_valid,
     scan_history,
 )
-from qwerty.store import QwertyStore
-from qwerty.types import IssueRecord
+from evominer.store import EvidenceStore
+from evominer.types import IssueRecord
 
 
 def _git(repo: Path, *args: str, env: dict[str, str] | None = None) -> str:
@@ -144,7 +144,7 @@ def test_enrich_subcommand_with_no_pending_issues_is_a_noop(tmp_path, capsys):
     assert main(["--db", db, "enrich", "--project", "acme/small"]) == 0
     assert "没有待补全的 issue" in capsys.readouterr().out
 
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         store.issue_records([IssueRecord(
             project="acme/small", issue_no=1, title="t", state="open", is_bug=False,
             opened_at=datetime(2026, 1, 1, tzinfo=timezone.utc), body="x",

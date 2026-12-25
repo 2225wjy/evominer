@@ -1,8 +1,8 @@
 # M2 程序结构分析 —— psf/requests 实测结果
 
 ```bash
-python -m qwerty.mining --db data/qwerty.db commits --project requests --repo data/repos/requests
-python -c "from qwerty.store import QwertyStore; from qwerty.structure.ranking import rank; s=QwertyStore(); rows=rank(s, 'psf/requests', 'data/repos/requests'); print(len(rows))"
+python -m evominer.mining --db data/evidence.db commits --project requests --repo data/repos/requests
+python -c "from evominer.store import EvidenceStore; from evominer.structure.ranking import rank; s=EvidenceStore(); rows=rank(s, 'psf/requests', 'data/repos/requests'); print(len(rows))"
 ```
 
 | 指标 | 值 |

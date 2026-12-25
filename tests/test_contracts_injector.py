@@ -6,12 +6,12 @@ import runpy
 import icontract
 import pytest
 
-from qwerty.contracts.injector import (
+from evominer.contracts.injector import (
     ContractInjectionError,
     inject_source,
     write_instrumented_copy,
 )
-from qwerty.contracts.templates import (
+from evominer.contracts.templates import (
     ContractCandidate,
     FunctionContracts,
     extract_function_contracts,
@@ -39,16 +39,16 @@ def test_inject_source_adds_import_after_docstring_and_future_then_decorates():
 
     doc = output.index('"""模块说明。"""')
     future = output.index("from __future__ import annotations")
-    marker = output.index("import icontract as _qwerty_icontract")
+    marker = output.index("import icontract as _evominer_icontract")
     stdlib = output.index("import os")
     assert doc < future < marker < stdlib
     assert (
-        "@_qwerty_icontract.require(lambda x: isinstance(x, int))\n"
-        "@_qwerty_icontract.ensure(lambda result: isinstance(result, int))\n"
-        "@_qwerty_icontract.require(lambda x: x > 0)\n"
+        "@_evominer_icontract.require(lambda x: isinstance(x, int))\n"
+        "@_evominer_icontract.ensure(lambda result: isinstance(result, int))\n"
+        "@_evominer_icontract.require(lambda x: x > 0)\n"
         "def positive"
     ) in output
-    assert output.count("import icontract as _qwerty_icontract") == 1
+    assert output.count("import icontract as _evominer_icontract") == 1
     compile(output, "<instrumented>", "exec")
 
 
@@ -90,8 +90,8 @@ def test_injection_is_idempotent_for_source():
     # 行号随新增装饰器下移；流水线重跑时会从副本重新提取契约与位置。
     twice = inject_source(once, extract_function_contracts(once))
     assert twice == once
-    assert once.count("import icontract as _qwerty_icontract") == 1
-    assert once.count("@_qwerty_icontract.require(lambda x: x > 0)") == 1
+    assert once.count("import icontract as _evominer_icontract") == 1
+    assert once.count("@_evominer_icontract.require(lambda x: x > 0)") == 1
 
 
 def test_custom_alias_can_reuse_existing_icontract_import():
@@ -102,7 +102,7 @@ def test_custom_alias_can_reuse_existing_icontract_import():
 
 
 def test_alias_bound_to_another_module_is_rejected():
-    source = _sample_source().replace("import os", "import os as _qwerty_icontract")
+    source = _sample_source().replace("import os", "import os as _evominer_icontract")
     with pytest.raises(ContractInjectionError, match="绑定"):
         inject_source(source, extract_function_contracts(_sample_source()))
 
@@ -124,8 +124,8 @@ def test_existing_decorators_stay_outermost():
     assert "    # 保留原注释\n" in output
     assert (
         "    @staticmethod\n"
-        "    @_qwerty_icontract.require(lambda x: isinstance(x, int))\n"
-        "    @_qwerty_icontract.ensure(lambda result: isinstance(result, int))\n"
+        "    @_evominer_icontract.require(lambda x: isinstance(x, int))\n"
+        "    @_evominer_icontract.ensure(lambda result: isinstance(result, int))\n"
         "    def f"
     ) in output
 
@@ -142,10 +142,10 @@ def test_same_name_functions_are_disambiguated_by_line_number():
     )
     target = extract_function_contracts(source, func_name="inner", lineno=6)
     output = inject_source(source, target)
-    assert output.count("@_qwerty_icontract") == 1
+    assert output.count("@_evominer_icontract") == 1
     assert "lambda y" not in output
     assert (
-        "@_qwerty_icontract.require(lambda z: isinstance(z, float))\n"
+        "@_evominer_icontract.require(lambda z: isinstance(z, float))\n"
         "def inner(z: float):"
     ) in output
 
@@ -185,7 +185,7 @@ def test_write_copy_never_overwrites_source_and_preserves_original_bytes(tmp_pat
     assert returned == destination
     assert source_path.read_bytes() == source.encode("utf-8")
     copied = destination.read_text(encoding="utf-8")
-    assert "@_qwerty_icontract.require(lambda x: x > 0)" in copied
+    assert "@_evominer_icontract.require(lambda x: x > 0)" in copied
 
     with pytest.raises(ContractInjectionError, match="相同"):
         write_instrumented_copy(source_path, source_path, blocks)

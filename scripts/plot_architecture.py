@@ -38,17 +38,17 @@ DOT = r'''digraph G {
         fillcolor="#f3e8fd"];
   }
 
-  db [label="存证库 data/qwerty.db\ncommit_fact · commit_file · issue\ncandidate_function · qwerty_finding · analysis_run",
+  db [label="存证库 data/evidence.db\ncommit_fact · commit_file · issue\ncandidate_function · finding · analysis_run",
       shape=cylinder, fillcolor="#eef2f7"];
 
   project -> m1 [label=" git log / issue API"];
   m1 -> m2 [label=" hotspots()\n当前路径 → churn"];
   m2 -> m3 [label=" candidate_function\n按 score 降序"];
-  m3 -> m4 [label=" qwerty_finding"];
+  m3 -> m4 [label=" finding"];
 
   m1 -> db [label=" commit_fact / commit_file / issue"];
   m2 -> db [label=" candidate_function"];
-  m3 -> db [label=" qwerty_finding"];
+  m3 -> db [label=" finding"];
   db -> m4 [label=" 全表读 + coverage / analysis_run", style=bold];
   m4 -> db [label=" analysis_run / coverage_pct", style=dashed];
 }

@@ -29,7 +29,7 @@ from typing import Any
 
 import pysnooper
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 from ..types import CandidateFunction
 from .metrics import analyze_module
 from .ranking import is_production_python, rank
@@ -216,7 +216,7 @@ def functions_executed(
 
 
 def apply_trace(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     repo_dir: str | os.PathLike[str],
     trace: TraceResult,
@@ -233,7 +233,7 @@ def apply_trace(
     return rank(store, project, repo_dir, top_n=top_n, executed=executed)
 
 
-def execution_stats(store: QwertyStore, project: str) -> dict[str, float | int]:
+def execution_stats(store: EvidenceStore, project: str) -> dict[str, float | int]:
     """从 ``candidate_function`` 表统计「触达率」，供报告 4.2 节直接引用。"""
     rows = store.conn.execute(
         "SELECT metrics_json FROM candidate_function WHERE project = ?", (project,)

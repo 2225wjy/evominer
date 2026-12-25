@@ -1,6 +1,6 @@
 # hunt 结果假阳性分诊
 
-生成于 2026-12-25 14:13 +0800 · Python 3.12.14 · 数据源 `data/qwerty.db` 的 `qwerty_finding` 表
+生成于 2026-12-25 15:11 +0800 · Python 3.12.14 · 数据源 `data/evidence.db` 的 `finding` 表
 复现命令：`python scripts/triage_findings.py`（会实跑每条反例，约 20 秒）
 
 ## 结论
@@ -27,6 +27,11 @@
    这是 M3 下一步最该改的地方：给契约补 `@requires` 收窄入参域，   并在 verdict 里把"被检函数自身 raise 的异常类型"排除出 real_bug。
 
 ## 逐条明细
+
+> 「注入契约」一列已剥去注入别名前缀以便阅读。逐字原文保存在
+> `reports/repro/findings_2026-12-25.json` 的 `contract_src` 字段中，其中 2026-12-25
+> 那次运行的记录仍带当时的别名 `_qwerty_icontract`（代码中现已改名 `_evominer_icontract`）。
+> 那是实验记录，不随重命名改写——改了就无法与实际注入过的源码副本对应。
 
 | # | 项目 | 函数 | 注入契约 | 实跑异常 | 分类 |
 |---|---|---|---|---|---|

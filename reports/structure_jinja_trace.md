@@ -3,11 +3,11 @@
 复现（约 2 分钟）：
 
 ```python
-from qwerty.structure.runtime import trace_pytest, apply_trace, execution_stats
-from qwerty.store import QwertyStore
+from evominer.structure.runtime import trace_pytest, apply_trace, execution_stats
+from evominer.store import EvidenceStore
 jinja = 'data/repos/jinja'
 res = trace_pytest(jinja, depth=60)   # pysnooper 逐帧追踪 pytest 全套
-with QwertyStore('data/qwerty.db') as store:
+with EvidenceStore('data/evidence.db') as store:
     rows = apply_trace(store, 'pallets/jinja', jinja, res)
     print(execution_stats(store, 'pallets/jinja'))
 ```

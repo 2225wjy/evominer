@@ -11,11 +11,11 @@
 
 ```powershell
 $env:LIBCST_PARSER_TYPE = 'pure'  # 仅本机 libcst 原生扩展受限时需要
-.\.venv\Scripts\python.exe -m qwerty.contracts.fixture_cli
+.\.venv\Scripts\python.exe -m evominer.contracts.fixture_cli
 ```
 
 基准入口会在全新的临时仓库和 SQLite 数据库中真实执行：
 
-`类型注解/断言/docstring 模板 → libcst 注入 contracts_out → crosshair → verdict → 最小化 → QwertyStore → 重新 exec 最小复现`。
+`类型注解/断言/docstring 模板 → libcst 注入 contracts_out → crosshair → verdict → 最小化 → EvidenceStore → 重新 exec 最小复现`。
 
-注意：`qwerty/contracts/fixtures/` 下三个模块是**人工注入缺陷的验证夹具**，不是从上游项目挖出的真实 bug。它们的结果可用于证明流水线有检出能力，但不得提交到任何开源项目 issue tracker。
+注意：`evominer/contracts/fixtures/` 下三个模块是**人工注入缺陷的验证夹具**，不是从上游项目挖出的真实 bug。它们的结果可用于证明流水线有检出能力，但不得提交到任何开源项目 issue tracker。

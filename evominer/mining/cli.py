@@ -1,4 +1,4 @@
-"""M1 命令行入口：`python -m qwerty.mining <子命令>`。
+"""M1 命令行入口：`python -m evominer.mining <子命令>`。
 
 设计约束：
 - **幂等**：所有写入都是 upsert，重跑同一命令不会产生重复数据。全组会反复重跑。
@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 from ..types import IssueRecord
 from . import metrics
 from .bugfix import rule_manifest
@@ -30,7 +30,7 @@ from .github_api import (
 from .renames import DEFAULT_MIN_SCORE, scan_renames
 
 BATCH = 500
-DEFAULT_DB = "data/qwerty.db"
+DEFAULT_DB = "data/evidence.db"
 
 PROJECTS = {
     "flask": {"repo": "pallets/flask", "url": "https://github.com/pallets/flask.git"},
@@ -70,7 +70,7 @@ def cmd_commits(args: argparse.Namespace) -> int:
     if not repo_dir.exists():
         raise SystemExit(f"{repo_dir} 不存在，先跑 clone 子命令")
 
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         store.start_run(args.run_id, tool_versions=_tool_versions(), notes=f"commits {full}")
         batch: list = []
         total = 0
@@ -135,7 +135,7 @@ def cmd_issues(args: argparse.Namespace) -> int:
                               labels=args.labels or None))
     records = build_issue_records(full, raws)
 
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         store.start_run(args.run_id, tool_versions=_tool_versions(), notes=f"issues {full}")
         n = store.issue_records(records)
         bug = sum(1 for r in records if r.is_bug)
@@ -151,7 +151,7 @@ def cmd_issues(args: argparse.Namespace) -> int:
     return 0
 
 
-def _attach_closing_prs(client: GitHubClient, store: QwertyStore, project: str,
+def _attach_closing_prs(client: GitHubClient, store: EvidenceStore, project: str,
                         records: list[IssueRecord], limit: int) -> int:
     """只给"已关闭的缺陷报告"补 closing_pr —— 未认证配额下必须挑样本。"""
     targets = [r for r in records if r.is_bug and r.state == "closed"][-limit:]
@@ -180,9 +180,9 @@ def cmd_enrich(args: argparse.Namespace) -> int:
 
     full, _ = _resolve_project(args.project)
     session = requests.Session()
-    session.headers["User-Agent"] = "qwerty-evolution-mining/0.1 (course project)"
+    session.headers["User-Agent"] = "evominer/0.1 (course project)"
 
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         rows = store.conn.execute(
             """
             SELECT issue_no, body FROM issue
@@ -214,7 +214,7 @@ def cmd_enrich(args: argparse.Namespace) -> int:
 
 def cmd_metrics(args: argparse.Namespace) -> int:
     full, _ = _resolve_project(args.project)
-    with QwertyStore(args.db) as store:
+    with EvidenceStore(args.db) as store:
         data = metrics.collect(store, full)
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
@@ -314,8 +314,8 @@ def _markdown(data: dict) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="python -m qwerty.mining",
-                                 description="QWERTY M1 演化挖掘子系统")
+    ap = argparse.ArgumentParser(prog="python -m evominer.mining",
+                                 description="EvoMiner M1 演化挖掘子系统")
     ap.add_argument("--db", default=DEFAULT_DB, help=f"存证库路径（默认 {DEFAULT_DB}）")
     ap.add_argument("--run-id", default=None, help="分析批次号，默认按时间生成")
     sub = ap.add_subparsers(dest="cmd", required=True)

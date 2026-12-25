@@ -1,9 +1,9 @@
-"""M2 CLI 测试（python -m qwerty.structure）。"""
+"""M2 CLI 测试（python -m evominer.structure）。"""
 
-from qwerty.store import QwertyStore
-from qwerty.structure import cli
-from qwerty.structure.cli import build_parser, main
-from qwerty.structure.runtime import TraceResult
+from evominer.store import EvidenceStore
+from evominer.structure import cli
+from evominer.structure.cli import build_parser, main
+from evominer.structure.runtime import TraceResult
 
 
 def _repo(tmp_path):
@@ -32,7 +32,7 @@ def test_rank_command_writes_candidates_and_prints_summary(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "acme/calc: 写入 1 个候选函数" in out
     assert "add" in out
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         n, = store.conn.execute(
             "SELECT COUNT(*) FROM candidate_function WHERE project = ?", ("acme/calc",)
         ).fetchone()

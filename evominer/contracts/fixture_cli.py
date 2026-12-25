@@ -1,4 +1,4 @@
-"""命令行运行 M3 已知缺陷夹具回归：``python -m qwerty.contracts.fixture_cli``。"""
+"""命令行运行 M3 已知缺陷夹具回归：``python -m evominer.contracts.fixture_cli``。"""
 
 from __future__ import annotations
 

@@ -8,7 +8,7 @@
 - **执行记录**：优先读 M3 ``hunt`` 的检查点
   ``<output_root>/<project>/hunt-<run_id>.json`` 里的 ``outcomes``；给定 ``run_id``
   时只读该次运行，未给定时合并该项目目录下全部检查点。没有检查点时退回读
-  ``qwerty_finding``（按 ``func_name`` 匹配候选；不同路径的同名函数会被同时计为
+  ``finding``（按 ``func_name`` 匹配候选；不同路径的同名函数会被同时计为
   触达，属保守上界），并在 ``source`` 中如实标注。
 - **触达判定**：检查点里只有真正跑到 crosshair 的状态才算触达：``saved`` /
   ``duplicate`` / ``no_counterexample`` / ``tool_limitation`` /
@@ -38,7 +38,7 @@ from typing import Literal
 
 from coverage.parser import PythonParser
 
-from ..store import QwertyStore
+from ..store import EvidenceStore
 
 __all__ = [
     "REACHED_STATUSES",
@@ -60,8 +60,8 @@ REACHED_STATUSES: frozenset[str] = frozenset(
     }
 )
 
-# 与 qwerty/contracts/hunt.py 的 _PROJECT_UNSAFE / _SAFE_RUN_ID / _checkpoint_path
-# 保持一致；若那边改了命名，这里会退回 qwerty_finding 来源而不是读错文件。
+# 与 evominer/contracts/hunt.py 的 _PROJECT_UNSAFE / _SAFE_RUN_ID / _checkpoint_path
+# 保持一致；若那边改了命名，这里会退回 finding 来源而不是读错文件。
 _PROJECT_UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 _SAFE_RUN_ID = re.compile(r"[^A-Za-z0-9_.-]+")
 
@@ -130,7 +130,7 @@ def _read_checkpoint_outcomes(path: Path) -> list[tuple[str, str, int, str]]:
 
 
 def _collect_execution_records(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     run_id: str | None,
     output_root: Path,
@@ -150,7 +150,7 @@ def _collect_execution_records(
             records.extend(_read_checkpoint_outcomes(path))
         return "checkpoint", records
 
-    sql = "SELECT DISTINCT func_name FROM qwerty_finding WHERE project = ?"
+    sql = "SELECT DISTINCT func_name FROM finding WHERE project = ?"
     params: list[str] = [project]
     if run_id is not None:
         sql += " AND run_id = ?"
@@ -175,7 +175,7 @@ def _executable_lines(text: str, filename: str) -> set[int]:
 
 
 def measure_reach(
-    store: QwertyStore,
+    store: EvidenceStore,
     project: str,
     *,
     run_id: str | None = None,

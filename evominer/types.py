@@ -82,8 +82,8 @@ class CandidateFunction:
 
 
 @dataclass(frozen=True)
-class Qwerty:
-    """一条缺陷发现记录 —— 课程要求命名为 qwerty 的核心实体。
+class Finding:
+    """一条缺陷发现记录 —— 平台的核心实体，M3 产出、M4 统计。
 
     `counterexample` 必须是可直接 exec 的 Python 片段，否则报告里的 bug 无法复现。
     `verdict` 为 duplicate 时表示与已有发现重复，用于避免同一根因重复计入统计。

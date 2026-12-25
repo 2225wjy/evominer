@@ -42,7 +42,7 @@ __all__ = [
 ]
 
 _CALL_MARKER = "when calling "
-_SENTINEL = "__QWERTY_REPRO__"
+_SENTINEL = "__EVOMINER_REPRO__"
 
 
 class MinimizationError(ValueError):
@@ -77,14 +77,14 @@ class MinimalRepro:
         """可执行复现脚本：普通模块四行，包模块五行，均不超过 10 行。"""
         if self.module_name is not None and self.import_root is not None:
             return (
-                f"# qwerty-module-sha256: {self.module_sha256}",
+                f"# evominer-module-sha256: {self.module_sha256}",
                 "import importlib, sys",
                 f"sys.path.insert(0, {str(self.import_root)!r})",
                 f"_namespace = vars(importlib.import_module({self.module_name!r}))",
                 f"eval({self.invocation!r}, _namespace)",
             )
         return (
-            f"# qwerty-module-sha256: {self.module_sha256}",
+            f"# evominer-module-sha256: {self.module_sha256}",
             "import runpy",
             f"_namespace = runpy.run_path({str(self.source_path)!r})",
             f"eval({self.invocation!r}, _namespace)",
@@ -180,7 +180,7 @@ import runpy
 import sys
 
 payload = json.loads(sys.stdin.read())
-sentinel = "__QWERTY_REPRO__"
+sentinel = "__EVOMINER_REPRO__"
 result_stream = sys.stdout
 
 def emit(value):
@@ -201,7 +201,7 @@ try:
     else:
         if path not in sys.path:
             sys.path.insert(0, str(__import__("pathlib").Path(path).resolve().parent))
-        namespace = runpy.run_path(path, run_name="<qwerty_repro_target>")
+        namespace = runpy.run_path(path, run_name="<evominer_repro_target>")
 except BaseException as exc:
     emit({"ok": False, "kind": "load_error", "type": type_name(type(exc)), "message": str(exc)})
     raise SystemExit(0)

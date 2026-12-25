@@ -1,5 +1,5 @@
-from qwerty.structure.metrics import analyze_function
-from qwerty.structure.scoring import (
+from evominer.structure.metrics import analyze_function
+from evominer.structure.scoring import (
     UNEXECUTED_FACTOR,
     WEIGHTS,
     blend_churn,

@@ -1,4 +1,4 @@
-"""QwertyStore 公共接口契约测试。
+"""EvidenceStore 公共接口契约测试。
 
 `test_store.py` 主要覆盖 M1 的写入路径；本文件补齐 `docs/接口约定.md` 里
 M2/M3/M4 依赖、但此前没有任何测试触达的公共方法：`candidate_functions`、
@@ -12,8 +12,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from qwerty.store import QwertyStore
-from qwerty.types import CandidateFunction, CommitFact, IssueRecord, Qwerty
+from evominer.store import EvidenceStore
+from evominer.types import CandidateFunction, CommitFact, IssueRecord, Finding
 
 
 def _candidate(**kw):
@@ -29,16 +29,16 @@ def _candidate(**kw):
 def _finding(run_id="r1", **kw):
     base = dict(
         run_id=run_id, project="demo", func_name="normalize",
-        contract_src="@_qwerty_icontract.require(lambda values: len(values) > 0)",
+        contract_src="@_evominer_icontract.require(lambda values: len(values) > 0)",
         counterexample="normalize([])", verdict="real_bug", confidence="low",
     )
     base.update(kw)
-    return Qwerty(**base)
+    return Finding(**base)
 
 
 @pytest.fixture
 def store(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as s:
+    with EvidenceStore(tmp_path / "evidence.db") as s:
         yield s
 
 
@@ -171,7 +171,7 @@ def test_timestamps_are_normalized_to_utc_on_write(store):
 
 
 def test_context_manager_closes_connection_on_exit(tmp_path):
-    with QwertyStore(tmp_path / "qwerty.db") as s:
+    with EvidenceStore(tmp_path / "evidence.db") as s:
         assert s.counts("demo")["commits"] == 0
     with pytest.raises(sqlite3.ProgrammingError):
         s.conn.execute("SELECT 1")

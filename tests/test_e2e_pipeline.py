@@ -1,7 +1,7 @@
 """离线端到端集成测试：小样本仓库跑通 M1 → M2 → M3 → M4 全流水线。
 
-不联网、不依赖 `data/qwerty.db`：在 tmp_path 里造一个带缺陷样本的小 git 仓库，
-从 `python -m qwerty.mining commits` 采集开始，依次经过 M2 静态指标与打分、
+不联网、不依赖 `data/evidence.db`：在 tmp_path 里造一个带缺陷样本的小 git 仓库，
+从 `python -m evominer.mining commits` 采集开始，依次经过 M2 静态指标与打分、
 M3 契约提取 + libcst 注入 + 执行反例，最后把 finding 与覆盖率写入存证库并重开校验。
 任何一段的接口对不上，这里会先红。
 """
@@ -18,18 +18,18 @@ from pathlib import Path
 import icontract
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     DEFAULT_ALIAS,
     ORIGIN_CONFIDENCE,
     extract_function_contracts,
     write_instrumented_copy,
 )
-from qwerty.mining import metrics
-from qwerty.mining.cli import main
-from qwerty.store import QwertyStore
-from qwerty.structure.metrics import analyze_module
-from qwerty.structure.scoring import score_function
-from qwerty.types import CandidateFunction, Qwerty
+from evominer.mining import metrics
+from evominer.mining.cli import main
+from evominer.store import EvidenceStore
+from evominer.structure.metrics import analyze_module
+from evominer.structure.scoring import score_function
+from evominer.types import CandidateFunction, Finding
 
 PROJECT = "acme/calc"
 
@@ -111,13 +111,13 @@ def sample_repo(tmp_path: Path) -> Path:
 
 
 def test_offline_pipeline_from_git_history_to_finding(sample_repo, tmp_path):
-    db = str(tmp_path / "qwerty.db")
+    db = str(tmp_path / "evidence.db")
 
     # ---------- M1：git 历史 → commit_fact / commit_file → 演化指标 ----------
     assert main(["--db", db, "--run-id", "run-e2e-m1", "commits",
                  "--project", PROJECT, "--repo", str(sample_repo)]) == 0
 
-    with QwertyStore(db) as store:
+    with EvidenceStore(db) as store:
         stats = metrics.bugfix_stats(store, PROJECT)
         assert (stats.total, stats.non_merge, stats.merges) == (3, 3, 0)
         assert (stats.bugfix, stats.strict, stats.weak_only) == (1, 1, 0), (
@@ -183,7 +183,7 @@ def test_offline_pipeline_from_git_history_to_finding(sample_repo, tmp_path):
             calc_path, tmp_path / "contracts_out" / "calc.py", extract_function_contracts(source))
         assert instrumented == tmp_path / "contracts_out" / "calc.py"
         assert calc_path.read_bytes() == original_bytes, "契约注入绝不能改原仓库文件"
-        assert "import icontract as _qwerty_icontract" in instrumented.read_text(encoding="utf-8")
+        assert "import icontract as _evominer_icontract" in instrumented.read_text(encoding="utf-8")
 
         ns = runpy.run_path(str(instrumented))
         assert ns["clamp_positive"](2) == 2
@@ -203,7 +203,7 @@ def test_offline_pipeline_from_git_history_to_finding(sample_repo, tmp_path):
         run_id = "run-e2e-offline"
         store.start_run(run_id, tool_versions={"python": "3.11", "icontract": icontract.__version__},
                         notes="offline e2e pipeline")
-        finding_id = store.add_finding(Qwerty(
+        finding_id = store.add_finding(Finding(
             run_id=run_id, project=PROJECT, func_name="normalize",
             contract_src=empty_guard.render_decorator(DEFAULT_ALIAS),
             counterexample="normalize([])",
@@ -213,12 +213,12 @@ def test_offline_pipeline_from_git_history_to_finding(sample_repo, tmp_path):
         store.finish_run(run_id, coverage_pct=89.0)
 
     # ---------- 重开数据库：所有模块写入的事实都还在且形状正确 ----------
-    with QwertyStore(db) as reopened:
+    with EvidenceStore(db) as reopened:
         assert reopened.counts(PROJECT)["commits"] == 3
         got = reopened.findings(run_id)
         assert len(got) == 1
         assert (got[0].func_name, got[0].verdict, got[0].confidence) == ("normalize", "real_bug", "low")
-        assert got[0].contract_src == "@_qwerty_icontract.require(lambda values: len(values) > 0)"
+        assert got[0].contract_src == "@_evominer_icontract.require(lambda values: len(values) > 0)"
         assert got[0].counterexample == "normalize([])"
 
         run_row = reopened.conn.execute(

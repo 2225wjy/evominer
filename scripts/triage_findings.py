@@ -14,7 +14,7 @@
 
 用法：
     python scripts/triage_findings.py                 # 写 reports/repro/hunt_triage.md
-    python scripts/triage_findings.py --db data/qwerty.db --out /tmp/triage.md
+    python scripts/triage_findings.py --db data/evidence.db --out /tmp/triage.md
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def triage(db: pathlib.Path) -> tuple[list[dict], collections.Counter]:
     rows, counts = [], collections.Counter()
     for r in conn.execute(
         "SELECT id, project, func_name, contract_src, counterexample, verdict, confidence "
-        "FROM qwerty_finding ORDER BY id"
+        "FROM finding ORDER BY id"
     ):
         exc, msg = run_counterexample(r["counterexample"])
         src = load_function_source(r["counterexample"], r["func_name"])
@@ -103,7 +103,7 @@ def render(rows: list[dict], counts: collections.Counter, db: pathlib.Path) -> s
     out = [
         "# hunt 结果假阳性分诊",
         "",
-        f"生成于 {now} · Python {sys.version.split()[0]} · 数据源 `{db}` 的 `qwerty_finding` 表",
+        f"生成于 {now} · Python {sys.version.split()[0]} · 数据源 `{db}` 的 `finding` 表",
         "复现命令：`python scripts/triage_findings.py`（会实跑每条反例，约 20 秒）",
         "",
         "## 结论",
@@ -141,11 +141,16 @@ def render(rows: list[dict], counts: collections.Counter, db: pathlib.Path) -> s
         "",
         "## 逐条明细",
         "",
+        "> 「注入契约」一列已剥去注入别名前缀以便阅读。逐字原文保存在",
+        "> `reports/repro/findings_2026-12-25.json` 的 `contract_src` 字段中，其中 2026-12-25",
+        "> 那次运行的记录仍带当时的别名 `_qwerty_icontract`（代码中现已改名 `_evominer_icontract`）。",
+        "> 那是实验记录，不随重命名改写——改了就无法与实际注入过的源码副本对应。",
+        "",
         "| # | 项目 | 函数 | 注入契约 | 实跑异常 | 分类 |",
         "|---|---|---|---|---|---|",
     ]
     for r in rows:
-        contract = r["contract"].replace("_qwerty_icontract.", "").replace("\n", " ")
+        contract = re.sub(r"@[\w.]*icontract\.", "@", r["contract"]).replace("\n", " ")
         out.append(
             f"| {r['id']} | {r['project'].split('/')[-1]} | `{r['func']}` | "
             f"`{contract}` | `{r['exc']}` | {r['class']} |"
@@ -170,7 +175,7 @@ def render(rows: list[dict], counts: collections.Counter, db: pathlib.Path) -> s
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--db", default="data/qwerty.db", type=pathlib.Path)
+    ap.add_argument("--db", default="data/evidence.db", type=pathlib.Path)
     ap.add_argument("--out", default="reports/repro/hunt_triage.md", type=pathlib.Path)
     args = ap.parse_args()
     if not args.db.exists():
@@ -178,7 +183,7 @@ def main() -> int:
         return 2
     rows, counts = triage(args.db)
     if not rows:
-        print("qwerty_finding 表为空，先跑 hunt", file=sys.stderr)
+        print("finding 表为空，先跑 hunt", file=sys.stderr)
         return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(render(rows, counts, args.db), encoding="utf-8")

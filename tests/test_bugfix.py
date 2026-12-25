@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from qwerty.mining.bugfix import (
+from evominer.mining.bugfix import (
     EXCLUDE_NAMES,
     RULE_NAMES,
     WEAK_RULE,

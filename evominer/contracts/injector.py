@@ -12,7 +12,7 @@ from libcst.metadata import MetadataWrapper, PositionProvider
 
 from .templates import ContractCandidate, FunctionContracts
 
-DEFAULT_ALIAS = "_qwerty_icontract"
+DEFAULT_ALIAS = "_evominer_icontract"
 
 __all__ = [
     "DEFAULT_ALIAS",

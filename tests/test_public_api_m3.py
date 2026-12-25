@@ -6,7 +6,7 @@
 
 import pytest
 
-from qwerty.contracts import (
+from evominer.contracts import (
     ContractInjectionError,
     extract_function_contracts,
     inject_source,
