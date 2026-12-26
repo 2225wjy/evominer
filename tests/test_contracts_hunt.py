@@ -437,6 +437,84 @@ def test_argument_validation_and_malformed_candidate_row(tmp_path: Path):
             hunt(store, "p", repo, output_root=tmp_path / "out")
 
 
+def test_unexpected_runner_exception_is_isolated_to_one_candidate(tmp_path: Path):
+    source = (
+        "def first(x: int) -> int:\n    return x\n"
+        "def second(x: int) -> int:\n    return x\n"
+    )
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "mod.py").write_text(source, encoding="utf-8")
+    project = "acme/flaky-runner"
+    calls: list[str] = []
+
+    def flaky_runner(target, **kwargs):
+        calls.append(str(target))
+        if len(calls) == 1:
+            raise RuntimeError("runner adapter crashed")
+        return _result(target)
+
+    with EvidenceStore(tmp_path / "q.db") as store:
+        store.candidate_functions(
+            [
+                _candidate(project, "mod.py", source, "first", 20),
+                _candidate(project, "mod.py", source, "second", 10),
+            ]
+        )
+        result = hunt(
+            store,
+            project,
+            repo,
+            run_id="flaky-runner",
+            output_root=tmp_path / "out",
+            runner=flaky_runner,
+        )
+        assert len(calls) == 2, "第一个候选异常后仍应继续处理第二个候选"
+        assert [(item.func_name, item.status) for item in result.outcomes] == [
+            ("first", "execution_error"),
+            ("second", "no_counterexample"),
+        ]
+        assert "crosshair runner 未预期异常：RuntimeError: runner adapter crashed" in result.outcomes[0].detail
+        payload = json.loads(result.checkpoint_path.read_text(encoding="utf-8"))
+        assert len(payload["processed"]) == 2
+        assert store.findings() == []
+
+
+def test_unexpected_minimizer_exception_becomes_execution_error_outcome(tmp_path: Path):
+    repo, source = _pipeline_repo(tmp_path)
+    project = "acme/flaky-minimizer"
+
+    def flaky_minimizer(*args, **kwargs):
+        raise RuntimeError("minimizer adapter crashed")
+
+    with EvidenceStore(tmp_path / "q.db") as store:
+        store.candidate_functions(
+            [_candidate(project, "calc.py", source, "reciprocal", 90)]
+        )
+        result = hunt(
+            store,
+            project,
+            repo,
+            run_id="flaky-minimizer",
+            output_root=tmp_path / "out",
+            runner=lambda target, **kwargs: _result(
+                target,
+                "counterexample",
+                ("false when calling reciprocal(1) (which returns 100)",),
+            ),
+            minimizer=flaky_minimizer,
+        )
+        assert len(result.outcomes) == 1
+        outcome = result.outcomes[0]
+        assert outcome.status == "execution_error"
+        assert outcome.verdict is None and outcome.finding_id is None
+        assert "反例最小化器未预期异常：RuntimeError: minimizer adapter crashed" in outcome.detail
+        assert result.saved_count == 0
+        assert store.findings() == []
+        payload = json.loads(result.checkpoint_path.read_text(encoding="utf-8"))
+        assert len(payload["processed"]) == 1
+
+
 def test_real_crosshair_hunt_smoke(tmp_path: Path):
     """真实求解全链路；本机原生扩展被策略拦截时按明确原因跳过，Linux CI 执行。"""
     source = "def reciprocal(x: int) -> str:\n    return 100 // x\n"
