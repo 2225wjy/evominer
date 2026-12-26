@@ -4,7 +4,9 @@
 上游真 bug：
 
 - ``timeout`` / ``tool_limitation`` → ``tool_limitation``（高置信度）；
-- 契约谓词自身求值出错，或命中的是低置信度 docstring 规则 → ``bad_contract``；
+- 契约谓词自身求值出错、含 NUL 控制字符的无效域输入、函数自身显式
+  ``raise`` 的正常校验异常、私有辅助函数或低置信度 docstring 命中 →
+  ``bad_contract``；
 - 显式 assert 在满足前置条件的输入上抛出 AssertionError → ``real_bug``（高）；
 - 类型注解返回值契约被违反、或显式前置契约下的函数体异常 → ``real_bug``
   （中；类型提示可能滞后于实现，仍需人工复核）；
@@ -17,6 +19,7 @@
 from __future__ import annotations
 
 import hashlib
+import ast
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -27,8 +30,10 @@ from .runner import Counterexample, ExecutionResult
 from .templates import ContractCandidate
 
 __all__ = [
+    "FunctionSemantics",
     "VerdictError",
     "VerdictDecision",
+    "analyze_function_semantics",
     "finding_fingerprint",
     "decide_verdict",
 ]
@@ -36,6 +41,9 @@ __all__ = [
 _PRECONDITION: re.Pattern[str] = re.compile(r"\bpre[-_ ]?condition\b", re.IGNORECASE)
 _POSTCONDITION: re.Pattern[str] = re.compile(r"\bpost[-_ ]?condition\b", re.IGNORECASE)
 _CONFIDENCE_RANK: dict[Confidence, int] = {"low": 0, "medium": 1, "high": 2}
+_EXCEPTION_PREFIX: re.Pattern[str] = re.compile(
+    r"^\s*([A-Za-z_][A-Za-z0-9_.]*)\s*:"
+)
 
 
 class VerdictError(ValueError):
@@ -51,6 +59,80 @@ class VerdictDecision:
     reason: str
     contract: ContractCandidate | None = None
     fingerprint: str | None = None
+
+
+@dataclass(frozen=True)
+class FunctionSemantics:
+    """从原函数 AST 提取、可用于假阳性收敛的最小语义证据。"""
+
+    function_name: str
+    explicit_raise_types: frozenset[str]
+    is_private: bool
+
+
+def _exception_ref_name(expression: ast.expr | None) -> str | None:
+    if isinstance(expression, ast.Call):
+        expression = expression.func
+    if isinstance(expression, ast.Name):
+        return expression.id
+    if isinstance(expression, ast.Attribute):
+        return expression.attr
+    return None
+
+
+def analyze_function_semantics(
+    source: str | None,
+    function_name: str | None,
+) -> FunctionSemantics:
+    """收集目标函数自身显式 ``raise`` 的异常类型并标记私有函数。
+
+    只遍历该函数体自身的节点，不把嵌套函数/类中的 raise 错算到外层；
+    源码缺失或语法错误时退化为空证据，不阻塞已有判定。
+    """
+    name = (function_name or "").rsplit(".", 1)[-1]
+    short = name.rsplit(".", 1)[-1]
+    is_private = short.startswith("_")
+    if not source or not short:
+        return FunctionSemantics(name, frozenset(), is_private)
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return FunctionSemantics(name, frozenset(), is_private)
+    definitions = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == short
+    ]
+    raised: set[str] = set()
+    for definition in definitions:
+        pending: list[ast.AST] = list(definition.body)
+        while pending:
+            node = pending.pop()
+            # 嵌套定义是独立函数单元，不能把其中的 raise 归到外层目标。
+            if isinstance(
+                node,
+                (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda),
+            ):
+                continue
+            if isinstance(node, ast.Raise):
+                raised_name = _exception_ref_name(node.exc)
+                if raised_name is not None:
+                    raised.add(raised_name)
+            pending.extend(ast.iter_child_nodes(node))
+    return FunctionSemantics(name, frozenset(raised), is_private)
+
+
+def _exception_type_from_message(message: str) -> str | None:
+    matched = _EXCEPTION_PREFIX.match(message)
+    if matched is None:
+        return None
+    return matched.group(1).rsplit(".", 1)[-1]
+
+
+def _contains_nul_payload(message: str) -> bool:
+    lower = message.casefold()
+    return "\x00" in message or "\\x00" in lower or "\\u0000" in lower
 
 
 def finding_fingerprint(
@@ -102,7 +184,11 @@ def _contract_label(contract: ContractCandidate) -> str:
     return f"{contract.origin}/{contract.kind} 契约 {contract.predicate!r}（{contract.evidence}）"
 
 
-def _judge(counterexample: Counterexample, contract: ContractCandidate) -> tuple[Verdict, Confidence, str]:
+def _judge(
+    counterexample: Counterexample,
+    contract: ContractCandidate,
+    semantics: FunctionSemantics,
+) -> tuple[Verdict, Confidence, str]:
     message = counterexample.message
     lower = message.casefold()
     label = _contract_label(contract)
@@ -112,6 +198,32 @@ def _judge(counterexample: Counterexample, contract: ContractCandidate) -> tuple
             "bad_contract",
             "high",
             f"{label} 在求值时自身报错，应修正契约谓词而不是归因于实现。",
+        )
+
+    if _contains_nul_payload(message):
+        return (
+            "bad_contract",
+            "high",
+            "反例含 NUL 控制字符，是符号执行在缺少现实域前置约束时生成的无效输入；"
+            f"应先收窄前置契约，不能据此把实现判为真 bug：{label}。",
+        )
+
+    exception_type = _exception_type_from_message(message)
+    if exception_type is not None and exception_type in semantics.explicit_raise_types:
+        return (
+            "bad_contract",
+            "high",
+            f"原函数 {semantics.function_name or '目标函数'} 的源码显式 raise "
+            f"{exception_type}，反例命中的是函数正常的校验/错误语义；"
+            f"自动生成的返回值契约未建模异常路径：{label}。",
+        )
+
+    if semantics.is_private:
+        return (
+            "bad_contract",
+            "medium",
+            f"{semantics.function_name or '目标函数'} 是私有辅助函数（前导下划线）；"
+            f"自动契约反例不构成公开 API 缺陷声明：{label}。",
         )
 
     explicit_precondition = _PRECONDITION.search(message) is not None
@@ -175,6 +287,8 @@ def decide_verdict(
     *,
     project: str = "",
     existing_fingerprints: Iterable[str] = (),
+    function_source: str | None = None,
+    function_name: str | None = None,
 ) -> tuple[VerdictDecision, ...]:
     """把一次 :class:`ExecutionResult` 转换为零条或多条 verdict。
 
@@ -183,6 +297,8 @@ def decide_verdict(
     - ``execution_error`` 或不自洽的 ``counterexample`` 结果抛 ``VerdictError``；
     - 每个 ``error`` 反例分别判定，并按 ``existing_fingerprints`` 与本批次内
       已见摘要标出 ``duplicate``。
+    - 可选 ``function_source`` / ``function_name`` 提供原函数 AST 证据；
+      ``hunt`` 会传入它们，直接调用方不传时保持原有保守规则。
     """
     if result.status == "execution_error":
         raise VerdictError(f"crosshair 执行环境异常，不能生成 finding：{result.stderr[-300:]}")
@@ -208,6 +324,10 @@ def decide_verdict(
         raise VerdictError("status=counterexample 但缺少可解析的反例诊断")
 
     contract_pool = tuple(contracts)
+    called_name = function_name
+    if called_name is None and result.counterexamples:
+        called_name = result.counterexamples[0].called_function
+    semantics = analyze_function_semantics(function_source, called_name)
     seen = set(existing_fingerprints)
     decisions: list[VerdictDecision] = []
     for counterexample in result.counterexamples:
@@ -225,7 +345,7 @@ def decide_verdict(
             )
             continue
         seen.add(fingerprint)
-        verdict, confidence, reason = _judge(counterexample, contract)
+        verdict, confidence, reason = _judge(counterexample, contract, semantics)
         decisions.append(
             VerdictDecision(
                 verdict=verdict,

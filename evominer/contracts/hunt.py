@@ -444,7 +444,13 @@ def _evaluate_candidate(
 
     contracts = blocks[0].contracts
     try:
-        decisions = decide_verdict(result, contracts, project=project)
+        decisions = decide_verdict(
+            result,
+            contracts,
+            project=project,
+            function_source=source,
+            function_name=candidate.func_name,
+        )
     except VerdictError as exc:
         return [_outcome(candidate, "verdict_error", detail=str(exc))]
 
