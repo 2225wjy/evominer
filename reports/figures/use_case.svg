@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="640" viewBox="0 0 1040 640">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="520" y="34" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#111827">EvoMiner 系统用例图</text>
+<rect x="250" y="70" width="540" height="520" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="520" y="94" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="13" fill="#475569">EvoMiner 平台边界</text>
+<circle cx="90" cy="174" r="14" fill="none" stroke="#1f2937" stroke-width="2"/>
+<line x1="90" y1="188" x2="90" y2="220" stroke="#1f2937" stroke-width="2"/>
+<line x1="66" y1="200" x2="114" y2="200" stroke="#1f2937" stroke-width="2"/>
+<line x1="90" y1="220" x2="70" y2="248" stroke="#1f2937" stroke-width="2"/>
+<line x1="90" y1="220" x2="110" y2="248" stroke="#1f2937" stroke-width="2"/>
+<text x="90" y="270" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#111827">研究者 / 平台开发者</text>
+<circle cx="950" cy="214" r="14" fill="none" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="228" x2="950" y2="260" stroke="#1f2937" stroke-width="2"/>
+<line x1="926" y1="240" x2="974" y2="240" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="260" x2="930" y2="288" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="260" x2="970" y2="288" stroke="#1f2937" stroke-width="2"/>
+<text x="950" y="310" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#111827">目标项目维护者</text>
+<circle cx="950" cy="384" r="14" fill="none" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="398" x2="950" y2="430" stroke="#1f2937" stroke-width="2"/>
+<line x1="926" y1="410" x2="974" y2="410" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="430" x2="930" y2="458" stroke="#1f2937" stroke-width="2"/>
+<line x1="950" y1="430" x2="970" y2="458" stroke="#1f2937" stroke-width="2"/>
+<text x="950" y="480" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#111827">课程验收（组长 / 助教）</text>
+<ellipse cx="520" cy="180" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="175" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-1 演化挖掘</text>
+<text x="520" y="194" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M1：commits / issues / metrics</text>
+<ellipse cx="520" cy="250" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="245" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-2 候选定位</text>
+<text x="520" y="264" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M2：AST/CST 打分与动态验证</text>
+<ellipse cx="520" cy="320" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="315" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-3 契约 hunt</text>
+<text x="520" y="334" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M3：注入 → crosshair → verdict</text>
+<ellipse cx="520" cy="390" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="385" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-4 质量门禁</text>
+<text x="520" y="404" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M4：pytest + coverage ≥ 80%</text>
+<ellipse cx="520" cy="460" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="455" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-5 实证分析</text>
+<text x="520" y="474" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M4：notebook 取数 + 关系代数</text>
+<ellipse cx="520" cy="530" rx="190" ry="30" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="520" y="525" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">UC-6 报告统稿</text>
+<text x="520" y="544" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">M4：章节合并、图表编号与导出</text>
+<line x1="128" y1="205" x2="330" y2="180" stroke="#64748b" stroke-width="1.2"/>
+<line x1="128" y1="205" x2="330" y2="250" stroke="#64748b" stroke-width="1.2"/>
+<line x1="128" y1="205" x2="330" y2="320" stroke="#64748b" stroke-width="1.2"/>
+<line x1="128" y1="205" x2="330" y2="390" stroke="#64748b" stroke-width="1.2"/>
+<line x1="128" y1="205" x2="330" y2="460" stroke="#64748b" stroke-width="1.2"/>
+<line x1="128" y1="205" x2="330" y2="530" stroke="#64748b" stroke-width="1.2"/>
+<line x1="912" y1="245" x2="710" y2="320" stroke="#64748b" stroke-width="1.2"/>
+<text x="800" y="272" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">审计 finding</text>
+<line x1="912" y1="415" x2="710" y2="392" stroke="#64748b" stroke-width="1.2"/>
+<line x1="912" y1="430" x2="710" y2="460" stroke="#64748b" stroke-width="1.2"/>
+<line x1="912" y1="445" x2="710" y2="530" stroke="#64748b" stroke-width="1.2"/>
+<text x="800" y="480" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#475569">核查 issue / PR / CI</text>
+<line x1="520" y1="210" x2="520" y2="220" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="520" y1="280" x2="520" y2="290" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="520" y1="350" x2="520" y2="430" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="520" y1="490" x2="520" y2="500" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+<text x="540" y="565" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="11" fill="#0f766e">依赖：前一级产物经存证库 data/evidence.db 流入下一级</text>
+</svg>
