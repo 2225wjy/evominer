@@ -37,6 +37,7 @@ SECTION_NO = re.compile(r"\d+(?:\.\d+)*")
 
 M1 = "报告_成员1章节.md"
 M2 = "报告_成员2章节.md"
+M3 = "报告_成员3章节.md"
 M4 = "报告_成员4章节.md"
 
 
@@ -271,6 +272,7 @@ def build() -> tuple[str, list[str], list[str]]:
     """装配全文，返回 (正文, 装配清单, 缺口清单)。"""
     m1 = parse(DOCS / M1)
     m2 = parse(DOCS / M2)
+    m3 = parse(DOCS / M3) if (DOCS / M3).exists() else []
     m4 = parse(DOCS / M4) if (DOCS / M4).exists() else []
     manifest: list[str] = []
     gaps: list[str] = []
@@ -341,30 +343,28 @@ def build() -> tuple[str, list[str], list[str]]:
         render(extract(m2, r"4\.2"), retitle="4.2 M2 程序结构分析子系统", fallback=3),
         "§4.2 M2 ← 报告_成员2章节.md（成稿）",
     )
-    add(
-        placeholder(
-            "4.3 M3 契约注入与符号执行子系统",
-            3,
-            "成员3（胡盼盼）",
-            "本节正文仓库内仍不存在，需从零撰写约 1800 字。建议结构参照 §4.1 / §4.2：方法 → 实现 → 实测 → 局限。\n"
-            "> 必须包含：契约模板的三级来源（类型注解 / 原有 assert / docstring 自然语言约束）及各自置信度；"
-            "crosshair 在何种情况下给不出反例（超时、C 扩展、动态属性、IO）——这是本节技术含量的主要来源；"
-            "PR #54 新增的假阳性收敛逻辑（`analyze_function_semantics`：显式 raise、含 NUL 的无效输入、"
-            "私有函数改判 `bad_contract`）应当写进实现与实测两节。\n"
-            "> 环境口径需注明 `known_defects.md` 记录的是成员3 本机 Windows / Python 3.12.13，"
-            "与团队参考环境及 Linux CI 不同。\n"
-            "> **如实写明**：三枚回归夹具是人工构造的，不是真实开源项目缺陷；真实项目已提交上游 issue 为 **0 条**。",
-            [
-                "`reports/repro/known_defects.md` — 夹具回归 3/3 通过",
-                "`reports/repro/upstream_issues.md` — 上游提交规范与准入清单（已写明 0 条）",
-                "`reports/repro/hunt_triage.md` — 19 条 finding 人工分诊",
-                "`reports/repro/findings_2026-12-25.json` — 19 条 finding 原始记录",
-                "代码：`evominer/contracts/{templates,injector,runner,minimize,verdict,hunt,package,fixtures}/`",
-            ],
-        ),
-        "§4.3 M3 = 占位",
-        "§4.3 M3 正文缺失（成员3）—— 唯一完全空缺章节",
-    )
+    m3ch4 = extract(m3, r"4\.3")
+    if m3ch4:
+        add(
+            render(
+                m3ch4,
+                retitle="4.3 M3 契约注入与符号执行子系统",
+                fallback=3,
+            ),
+            "§4.3 M3 ← 报告_成员3章节.md（成稿）",
+        )
+    else:
+        add(
+            placeholder(
+                "4.3 M3 契约注入与符号执行子系统",
+                3,
+                "成员3（胡盼盼）",
+                "源章节文件缺失或缺少 4.3 标题。",
+                ["从 `docs/报告_成员3章节.md` 重新装配"],
+            ),
+            "§4.3 M3 = 占位",
+            "§4.3 M3 正文缺失（成员3）",
+        )
     add(
         render(extract(m4, r"^第\s*4\.4\s*节"), retitle="4.4 M4 质量保障与实证报告子系统", fallback=3),
         "§4.4 M4 ← 报告_成员4章节.md（成稿）",
