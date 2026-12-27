@@ -8,8 +8,9 @@
 - **[分工方案](docs/分工方案.md)** — 组员信息、模块划分、两周时间线、提交规范（先读这个）
 - **[协作规范](CONTRIBUTING.md)** — 分支、commit message、PR 评审
 - **[接口约定](docs/接口约定.md)** — 模块间冻结的数据类与数据库 schema
-- **[需求分析（报告第 2 章初稿）](docs/需求分析.md)** — 四位成员需求合并稿
-- **[质量保障（报告第 5 章初稿）](docs/质量保障.md)** — 测试策略、用例表、覆盖率门禁与分析能力口径
+- **[需求分析（报告第 2 章）](docs/需求分析.md)** — 四位成员需求合并稿（定稿）
+- **[质量保障（报告第 5 章）](docs/质量保障.md)** — 测试策略、用例表、覆盖率门禁与分析能力口径（定稿）
+- **[成员4 负责章节](docs/报告_成员4章节.md)** — 摘要、第 2 章、§4.4、第 5 章、§6.4/§6.5、附录 E
 
 ## 模块
 
@@ -28,7 +29,7 @@
 | M1 演化挖掘 | **已合入 main** | `evominer/mining/` 六个子命令与重命名归并，三项目真实数据已入库 |
 | M2 结构分析 | **已合入 main** | `evominer/structure/` 静态指标、6 条模式规则、churn 融合排序、pysnooper 验证、lolviz 可视化 |
 | M3 契约与符号执行 | **已合入 main** | `evominer/contracts/` 模板库、注入、crosshair 执行、最小化、verdict 与 hunt 持久化 |
-| M4 质量保障与报告 | **进行中** | 测试套件已合入 main（PR #25）；分析能力度量 `evominer/quality/reach.py`、关系代数层 `evominer/quality/algebra.py`（coddpiece）、演化统计 `notebooks/01_evolution.ipynb`、缺陷发现分析 `notebooks/03_findings.ipynb`；本地 Windows（无 graphviz dot）：435 passed / 7 skipped、行覆盖率 96%（门禁 80%，Linux CI 见 Actions 日志）；需求分析初稿见 `docs/需求分析.md`，质量保障初稿见 `docs/质量保障.md` |
+| M4 质量保障与报告 | **已成稿（PR #52 待合入）** | 测试套件（PR #25）与 reach / algebra / notebook 01、03（PR #37）已合入 main；2026-12-25 基线（`main` `9922253`）本地 Windows 451 passed / 7 skipped、行覆盖率 95%（3195 statements / 166 miss，门禁 80%），Linux CI 458 passed / 0 failed；摘要、第 2/5 章、§4.4、§6.4/§6.5、附录 E 见 `docs/报告_成员4章节.md`；命名偏差与 PDF 导出待组长/助教确认 |
 
 M1 的方法、实测结论与踩坑记录见 **[docs/M1_实现说明.md](docs/M1_实现说明.md)**。
 本地已克隆三个目标项目后即可复现全部数字：
