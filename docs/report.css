@@ -1,0 +1,124 @@
+/* 大作业报告 PDF 排版样式（配合 scripts/export_pdf.sh 使用）
+ *
+ * 用中易宋体作为正文西文/中文字体：Word 导出的 PDF 会把约 10% 的汉字
+ * 映射到康熙部首区码位（文→⽂、行→⾏），视觉正确但文本层损坏，搜索与
+ * 查重抽取都会出错。改走 pandoc → HTML → 无头 Edge 打印，文本层正常。
+ */
+
+@page {
+  size: A4;
+  margin: 2.5cm 2cm 2.2cm 2cm;
+}
+
+body {
+  font-family: "Songti SC", "宋体-简", "STSong", "SimSun", serif;
+  font-size: 12pt;
+  line-height: 1.65;
+  color: #000;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Songti SC", "宋体-简", "STHeiti", "SimHei", serif;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 1.2em;
+  margin-bottom: 0.6em;
+}
+
+/* 文档主标题 */
+h1.title {
+  font-size: 20pt;
+  text-align: center;
+  margin-top: 0;
+}
+
+/* 章（二级标题）另起一页 */
+h1 {
+  font-size: 18pt;
+  text-align: center;
+  page-break-before: always;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 15pt;
+  page-break-before: always;
+  border-bottom: 1.5pt solid #000;
+  padding-bottom: 3pt;
+}
+
+h3 { font-size: 13.5pt; }
+h4 { font-size: 12.5pt; }
+h5, h6 { font-size: 12pt; }
+
+/* 目录本身不另起页 */
+nav#TOC { page-break-after: always; }
+nav#TOC ul { list-style: none; padding-left: 1.2em; font-size: 11pt; }
+nav#TOC > ul { padding-left: 0; }
+
+p { margin: 0 0 0.7em 0; text-align: justify; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 10pt;
+  margin: 0.8em 0 1.2em 0;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 0.6pt solid #444;
+  padding: 3pt 5pt;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: #eee; font-weight: 700; }
+
+code, pre {
+  font-family: "Menlo", "Consolas", "Courier New", monospace;
+  font-size: 9.5pt;
+}
+
+code { background: #f4f4f4; padding: 0 2pt; }
+
+pre {
+  background: #f6f6f6;
+  border: 0.5pt solid #ccc;
+  border-radius: 2pt;
+  padding: 6pt 8pt;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  page-break-inside: avoid;
+}
+
+pre code { background: none; padding: 0; }
+
+blockquote {
+  border-left: 2.5pt solid #888;
+  margin: 0.8em 0 0.8em 0;
+  padding: 2pt 0 2pt 10pt;
+  color: #333;
+  font-size: 11pt;
+  page-break-inside: avoid;
+}
+
+blockquote p { margin-bottom: 0.4em; }
+
+img {
+  max-width: 100%;
+  display: block;
+  margin: 0.8em auto;
+  page-break-inside: avoid;
+}
+
+hr { border: none; border-top: 0.5pt solid #aaa; margin: 1.2em 0; }
+
+ul, ol { margin: 0.4em 0 0.8em 0; padding-left: 1.8em; }
+li { margin-bottom: 0.25em; }
+
+a { color: #000; text-decoration: none; }
