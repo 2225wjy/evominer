@@ -50,8 +50,10 @@ from .templates import (
     extract_function_contracts,
 )
 from .verdict import (
+    FunctionSemantics,
     VerdictDecision,
     VerdictError,
+    analyze_function_semantics,
     decide_verdict,
     finding_fingerprint,
 )
@@ -69,6 +71,7 @@ __all__ = [
     "ExecutionResult",
     "FixtureCheck",
     "FixtureSpec",
+    "FunctionSemantics",
     "FunctionContracts",
     "HuntError",
     "HuntOutcome",
@@ -79,6 +82,7 @@ __all__ = [
     "ParsedInvocation",
     "VerdictDecision",
     "VerdictError",
+    "analyze_function_semantics",
     "build_crosshair_command",
     "decide_verdict",
     "extract_invocation",

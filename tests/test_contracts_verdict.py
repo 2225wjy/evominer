@@ -8,8 +8,10 @@ from evominer.contracts import (
     ContractCandidate,
     Counterexample,
     ExecutionResult,
+    FunctionSemantics,
     VerdictDecision,
     VerdictError,
+    analyze_function_semantics,
     decide_verdict,
     finding_fingerprint,
 )
@@ -246,3 +248,115 @@ def test_same_call_in_another_project_is_not_duplicate():
         existing_fingerprints=[fingerprint],
     )
     assert decision.verdict == "real_bug"
+
+
+def test_function_semantics_collects_only_own_explicit_raises_and_private_flag():
+    source = (
+        "import requests\n"
+        "def check_header(value):\n"
+        "    if value == '':\n"
+        "        raise ValueError('empty')\n"
+        "    if value == 'bad':\n"
+        "        raise requests.exceptions.InvalidHeader('bad')\n"
+        "    def nested():\n"
+        "        raise TypeError('nested is a separate function')\n"
+        "    class Local:\n"
+        "        def method(self):\n"
+        "            raise LookupError('class is a separate scope')\n"
+        "    return None\n"
+        "def _private_helper():\n"
+        "    raise KeyError('private')\n"
+    )
+    semantics = analyze_function_semantics(source, "check_header")
+    assert isinstance(semantics, FunctionSemantics)
+    assert semantics.explicit_raise_types == frozenset({"ValueError", "InvalidHeader"})
+    assert semantics.is_private is False
+    private = analyze_function_semantics(source, "_private_helper")
+    assert private.explicit_raise_types == frozenset({"KeyError"})
+    assert private.is_private is True
+    assert analyze_function_semantics("def broken(:", "x").explicit_raise_types == frozenset()
+    assert analyze_function_semantics(None, "_only_name").is_private is True
+
+
+def test_explicit_validation_raise_is_bad_contract_not_real_bug():
+    source = (
+        "class InvalidHeader(Exception):\n"
+        "    pass\n"
+        "def check_header_validity(value) -> None:\n"
+        "    if not value:\n"
+        "        raise InvalidHeader('invalid')\n"
+        "    return None\n"
+    )
+    contract = _contract(
+        "type_annotation", "ensure", "lambda result: result is None", "high"
+    )
+    message = "InvalidHeader: invalid when calling check_header_validity('')"
+    [decision] = decide_verdict(
+        _result("counterexample", message),
+        [contract],
+        function_source=source,
+        function_name="check_header_validity",
+    )
+    assert (decision.verdict, decision.confidence) == ("bad_contract", "high")
+    assert "显式 raise InvalidHeader" in decision.reason
+    assert "校验/错误语义" in decision.reason
+
+
+def test_unrelated_exception_type_is_not_masked_by_other_explicit_raises():
+    source = (
+        "def f(value) -> None:\n"
+        "    if value == 0:\n"
+        "        raise ValueError('validation')\n"
+        "    return None\n"
+    )
+    contract = _contract(
+        "type_annotation", "ensure", "lambda result: result is None", "high"
+    )
+    [decision] = decide_verdict(
+        _result(
+            "counterexample",
+            "TypeError: unrelated failure when calling f(object())",
+        ),
+        [contract],
+        function_source=source,
+        function_name="f",
+    )
+    assert (decision.verdict, decision.confidence) == ("real_bug", "medium")
+
+
+@pytest.mark.parametrize("payload", ["'\\x00'", "'\\u0000'", "'" + "\x00" + "'"])
+def test_nul_control_character_counterexample_is_bad_contract(payload):
+    contract = _contract(
+        "type_annotation", "ensure", "lambda result: isinstance(result, str)", "high"
+    )
+    message = f"ValueError: invalid when calling f({payload})"
+    [decision] = decide_verdict(_result("counterexample", message), [contract], function_name="f")
+    assert (decision.verdict, decision.confidence) == ("bad_contract", "high")
+    assert "NUL 控制字符" in decision.reason
+    assert "前置契约" in decision.reason
+
+
+def test_private_helper_is_conservatively_bad_contract_without_source():
+    contract = _contract(
+        "type_annotation", "ensure", "lambda result: isinstance(result, int)", "high"
+    )
+    message = "ValueError: invalid when calling _internal_helper(1)"
+    [decision] = decide_verdict(_result("counterexample", message), [contract])
+    assert (decision.verdict, decision.confidence) == ("bad_contract", "medium")
+    assert "私有辅助函数" in decision.reason
+
+
+def test_explicit_raise_has_higher_precedence_than_private_helper():
+    source = (
+        "def _internal_helper(value):\n"
+        "    raise ValueError('validation')\n"
+    )
+    contract = _contract("type_annotation", "ensure", "lambda result: result is None", "high")
+    [decision] = decide_verdict(
+        _result("counterexample", "ValueError: validation when calling _internal_helper(1)"),
+        [contract],
+        function_source=source,
+        function_name="_internal_helper",
+    )
+    assert (decision.verdict, decision.confidence) == ("bad_contract", "high")
+    assert "显式 raise ValueError" in decision.reason

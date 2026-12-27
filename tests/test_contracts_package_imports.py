@@ -101,6 +101,13 @@ def test_src_layout_relative_import_runs_real_pipeline_and_package_script_reprod
             per_condition_timeout=10.0,
             minimization_timeout_seconds=15.0,
         )
+        if first.outcomes and first.outcomes[0].status == "execution_error":
+            detail = first.outcomes[0].detail.casefold()
+            if any(
+                marker in detail
+                for marker in ("dll load failed", "libz3.dll", "no module named crosshair")
+            ):
+                pytest.skip("本机无法加载 crosshair/z3 原生扩展；相对导入全链路由 Linux CI 验证")
         assert [item.status for item in first.outcomes] == ["saved"], first.outcomes
         assert first.outcomes[0].detail == (
             "满足前置条件的调用违反声明式返回值契约："

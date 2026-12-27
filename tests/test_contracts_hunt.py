@@ -515,6 +515,59 @@ def test_unexpected_minimizer_exception_becomes_execution_error_outcome(tmp_path
         assert len(payload["processed"]) == 1
 
 
+def test_hunt_passes_source_evidence_and_does_not_persist_validation_raise_as_real_bug(
+    tmp_path: Path,
+):
+    source = (
+        "class InvalidValue(Exception):\n"
+        "    pass\n\n"
+        "def validate_positive(x: int) -> None:\n"
+        "    '拒绝非正数。'\n"
+        "    if x <= 0:\n"
+        "        raise InvalidValue('must be positive')\n"
+        "    return None\n"
+    )
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "validate.py").write_text(source, encoding="utf-8")
+    project = "acme/validation"
+    with EvidenceStore(tmp_path / "q.db") as store:
+        store.candidate_functions(
+            [
+                _candidate(
+                    project,
+                    "validate.py",
+                    source,
+                    "validate_positive",
+                    10,
+                )
+            ]
+        )
+        result = hunt(
+            store,
+            project,
+            repo,
+            run_id="validation-run",
+            output_root=tmp_path / "out",
+            runner=lambda target, **kwargs: _result(
+                target,
+                "counterexample",
+                ("InvalidValue: must be positive when calling validate_positive(0)",),
+            ),
+            minimization_timeout_seconds=15,
+        )
+        assert len(result.outcomes) == 1
+        outcome = result.outcomes[0]
+        assert outcome.status == "saved"
+        assert (outcome.verdict, outcome.confidence) == ("bad_contract", "high")
+        assert "显式 raise InvalidValue" in outcome.detail
+        [finding] = store.findings("validation-run")
+        assert (finding.verdict, finding.confidence) == ("bad_contract", "high")
+        assert finding.func_name == "validate_positive"
+        assert finding.contract_src == "@_evominer_icontract.ensure(lambda result: result is None)"
+        assert len(finding.counterexample.splitlines()) == 4
+
+
 def test_real_crosshair_hunt_smoke(tmp_path: Path):
     """真实求解全链路；本机原生扩展被策略拦截时按明确原因跳过，Linux CI 执行。"""
     source = "def reciprocal(x: int) -> str:\n    return 100 // x\n"
