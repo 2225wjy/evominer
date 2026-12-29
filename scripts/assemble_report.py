@@ -156,12 +156,12 @@ def member_table() -> str:
 
 CH6_LEAD = """## 第 6 章 实证分析结果
 
-> **责任人：成员3 + 成员4。** 本章数据表由脚本与存证库生成，禁止手填。
-> §6.4 / §6.5 正文取自 `docs/报告_成员4章节.md`（成员4 已独立复算并标注数据口径）。
+> 本章数据表由脚本与存证库生成，数字口径随文标注；§6.4 / §6.5 正文取自
+> `docs/报告_成员4章节.md`（成员4 已独立复算并标注数据口径）。
 
 ### 6.1 演化规律
 
-【已备】三项目全表见 `reports/metrics_{flask,jinja,requests}.md`，合计 **10892 条非合并提交**
+三项目全表见 `reports/metrics_{flask,jinja,requests}.md`，合计 **10892 条非合并提交**
 （复现：`python -m evominer.mining metrics`）。
 
 最有价值的实测结果是**同一假设在三个项目上结论不一致**——「高 churn 文件更容易出缺陷」
@@ -200,7 +200,7 @@ requests 与 jinja 说明 churn 的区分力依赖项目的模块结构。reques
 
 ### 6.2 结构风险分布
 
-【已备】`reports/structure_summary.md`：
+三项目候选函数与模式命中统计见 `reports/structure_summary.md`：
 
 | 项目 | 候选函数 | 源码文件 | 命中模式函数 | except-pass | unchecked-index | 最高分 | 耗时 |
 |---|---|---|---|---|---|---|---|
@@ -210,7 +210,7 @@ requests 与 jinja 说明 churn 的区分力依赖项目的模块结构。reques
 
 pysnooper 动态触达（`reports/structure_jinja_trace.md`，jinja）：候选 778 → 实际被执行 **545，触达率 70.05%**，
 未触达 233 个按 0.5 降权；追踪耗时 117.1s；jinja 自身 pytest 910 passed / 1 failed
-（pysnooper 内部 IndexError，属工具限制，正文要说明，不要藏）。
+（pysnooper 内部 IndexError，属工具限制）。
 
 ### 6.3 缺陷发现结果
 
@@ -226,12 +226,10 @@ pysnooper 动态触达（`reports/structure_jinja_trace.md`，jinja）：候选 
 逐条执行反例并阅读目标函数后，**可提交上游的为 0 条**
 （`reports/repro/hunt_triage.md`：垃圾输入 8 / 设计如此 3 / 私有函数 2 / 待人工复核 6）。
 
-> **口径必须与 `reports/repro/upstream_issues.md` 一致**：真实上游 issue **0 条**，夹具不冒充发现。
-> 加分项没拿到就是没拿到，虚报被发现的代价远大于没有加分。
+> **口径说明**：口径与 `reports/repro/upstream_issues.md` 一致——真实上游 issue **0 条**，夹具回归不计入发现。
 >
 > **flask 那一列是无效值，不是 0 缺陷**：flask 及其依赖（werkzeug / itsdangerous / click / blinker）
-> 未装入分析 venv，crosshair 无法 import 目标模块，整轮仅耗时 49.5s。
-> 报告必须写「flask 未被有效分析」，绝不能写「flask 0 缺陷」。
+> 未装入分析 venv，crosshair 无法 import 目标模块，整轮仅耗时 49.5s，因此 flask 未被有效分析。
 
 ![图 6-5 finding 按 verdict 分组](../reports/figures/findings_by_verdict.svg)
 

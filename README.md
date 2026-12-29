@@ -29,7 +29,7 @@
 | M1 演化挖掘 | **已合入 main** | `evominer/mining/` 六个子命令与重命名归并，三项目真实数据已入库 |
 | M2 结构分析 | **已合入 main** | `evominer/structure/` 静态指标、6 条模式规则、churn 融合排序、pysnooper 验证、lolviz 可视化 |
 | M3 契约与符号执行 | **已合入 main** | `evominer/contracts/` 模板库、注入、crosshair 执行、最小化、verdict 与 hunt 持久化 |
-| M4 质量保障与报告 | **已成稿（PR #52 待合入）** | 测试套件（PR #25）与 reach / algebra / notebook 01、03（PR #37）已合入 main；2026-12-25 基线（`main` `9922253`）本地 Windows 451 passed / 7 skipped、行覆盖率 95%（3195 statements / 166 miss，门禁 80%），Linux CI 458 passed / 0 failed；摘要、第 2/5 章、§4.4、§6.4/§6.5、附录 E 见 `docs/报告_成员4章节.md`；命名偏差与 PDF 导出待组长/助教确认 |
+| M4 质量保障与报告 | **已成稿（已合入 main）** | 测试套件（PR #25）、reach / algebra / notebook 01、03（PR #37）、第 2/5 章与报告章节（PR #52、#57）均已合入 main；2026-12-29 基线 469 passed / 0 skipped、行覆盖率 95.15%（3259 statements / 158 miss，门禁 80%）；当前 `main` CI 的 smoke 通过，`test` job 受 M3 F3 夹具与 crosshair-tool 0.0.119 兼容问题影响未通过（见报告 §5.3.2）；摘要、第 2/5 章、§4.4、§6.4/§6.5、附录 E 见 `docs/报告_成员4章节.md`；命名偏差与 PDF 导出待组长/助教确认 |
 
 M1 的方法、实测结论与踩坑记录见 **[docs/M1_实现说明.md](docs/M1_实现说明.md)**。
 本地已克隆三个目标项目后即可复现全部数字：
